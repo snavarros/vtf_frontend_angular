@@ -60,13 +60,13 @@ export class ListaConveniosComponent implements OnInit {
     });
   }
 
-  eliminarConvenio(id: number, nombre: string): void {
+  eliminarConvenio(id: string, entidadNombre: string, establecimientoNombre: string): void {
     if (!this.puedeEliminar()) {
       alert('No tienes permisos para eliminar convenios');
       return;
     }
 
-    if (confirm(`¿Estás seguro de eliminar el convenio "${nombre}"?`)) {
+    if (confirm(`¿Estás seguro de eliminar el convenio entre ${entidadNombre} y ${establecimientoNombre}?`)) {
       this.convenioService.eliminarConvenio(id).subscribe({
         next: () => {
           this.cargarConvenios();
@@ -79,15 +79,29 @@ export class ListaConveniosComponent implements OnInit {
     }
   }
 
-  formatearMonto(monto: number): string {
-    return new Intl.NumberFormat('es-CL', {
-      style: 'currency',
-      currency: 'CLP'
-    }).format(monto);
-  }
-
-  formatearFecha(fecha: string): string {
+  formatearFecha(fecha: string | null): string {
+    if (!fecha) return 'Sin definir';
     const date = new Date(fecha);
     return new Intl.DateTimeFormat('es-CL').format(date);
+  }
+
+  estaVigente(convenio: Convenio): boolean {
+    if (!convenio.activo) return false;
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    const fechaInicio = new Date(convenio.fecha_inicio);
+    fechaInicio.setHours(0, 0, 0, 0);
+
+    if (fechaInicio > hoy) return false;
+
+    if (convenio.fecha_termino) {
+      const fechaTermino = new Date(convenio.fecha_termino);
+      fechaTermino.setHours(0, 0, 0, 0);
+      return fechaTermino >= hoy;
+    }
+
+    return true;
   }
 }

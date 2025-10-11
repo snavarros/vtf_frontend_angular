@@ -23,30 +23,58 @@ export class ConvenioService {
   }
 
   /**
-   * Obtener convenio por ID
+   * Obtener convenios activos
    */
-  getConvenio(id: number): Observable<Convenio> {
+  getConveniosActivos(): Observable<Convenio[]> {
+    return this.http.get<Convenio[]>(`${this.apiUrl}/activos`);
+  }
+
+  /**
+   * Obtener convenios vigentes
+   */
+  getConveniosVigentes(): Observable<Convenio[]> {
+    return this.http.get<Convenio[]>(`${this.apiUrl}/vigentes`);
+  }
+
+  /**
+   * Obtener convenios por entidad
+   */
+  getConveniosPorEntidad(entidadId: number): Observable<Convenio[]> {
+    return this.http.get<Convenio[]>(`${this.apiUrl}/entidad/${entidadId}`);
+  }
+
+  /**
+   * Obtener convenios por establecimiento
+   */
+  getConveniosPorEstablecimiento(codigo: string): Observable<Convenio[]> {
+    return this.http.get<Convenio[]>(`${this.apiUrl}/establecimiento/${codigo}`);
+  }
+
+  /**
+   * Obtener convenio por ID (UUID)
+   */
+  getConvenio(id: string): Observable<Convenio> {
     return this.http.get<Convenio>(`${this.apiUrl}/${id}`);
   }
 
   /**
    * Crear nuevo convenio
    */
-  crearConvenio(data: CrearConvenioRequest): Observable<void> {
-    return this.http.post<void>(this.apiUrl, data);
+  crearConvenio(data: CrearConvenioRequest): Observable<Convenio> {
+    return this.http.post<Convenio>(this.apiUrl, data);
   }
 
   /**
    * Actualizar convenio existente
    */
-  actualizarConvenio(id: number, data: ActualizarConvenioRequest): Observable<void> {
+  actualizarConvenio(id: string, data: ActualizarConvenioRequest): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}`, data);
   }
 
   /**
    * Eliminar convenio
    */
-  eliminarConvenio(id: number): Observable<void> {
+  eliminarConvenio(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
