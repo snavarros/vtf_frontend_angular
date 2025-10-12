@@ -1,0 +1,152 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-6">
+      <button
+        (click)="volver()"
+        class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-4"
+      >
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Volver al Dashboard
+      </button>
+      <h1 class="text-3xl font-bold text-gray-900">Mi Perfil</h1>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex items-center justify-center py-12">
+        <div class="text-center">
+          <svg class="animate-spin h-12 w-12 text-indigo-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="text-gray-600">Cargando información...</p>
+        </div>
+      </div>
+    }
+
+    <!-- User Profile -->
+    @if (!loading() && currentUser(); as user) {
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Columna principal -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Información Personal -->
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Información Personal</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-sm text-gray-500">Nombre completo</p>
+                <p class="text-gray-900 font-medium">{{ user.nombre }} {{ user.primer_apellido }} {{ user.segundo_apellido }}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">RUT</p>
+                <p class="text-gray-900 font-medium">{{ user.rut }}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Email</p>
+                <p class="text-gray-900 font-medium">{{ user.email }}</p>
+              </div>
+              @if (user.telefono) {
+                <div>
+                  <p class="text-sm text-gray-500">Teléfono</p>
+                  <p class="text-gray-900 font-medium">{{ user.telefono }}</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Rol -->
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Rol</h2>
+            <div>
+              <p class="text-sm text-gray-500 mb-2">Rol Asignado</p>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+                @switch (user.rol) {
+                  @case ('ENCARGADO_DIRNAC') { Encargado DIRNAC }
+                  @case ('COORDINADOR_REGIONAL') { Coordinador Regional }
+                  @case ('USUARIO_REGIONAL') { Usuario Regional }
+                  @case ('ENCARGADO_ENTIDAD') { Encargado Entidad }
+                  @case ('USUARIO_ENTIDAD') { Usuario Entidad }
+                  @case ('ENCARGADO_ESTABLECIMIENTO') { Encargado Establecimiento }
+                  @case ('USUARIO_ESTABLECIMIENTO') { Usuario Establecimiento }
+                  @default { {{ user.rol }} }
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna lateral -->
+        <div class="space-y-6">
+          <!-- Estado de la Cuenta -->
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Estado de la Cuenta</h2>
+            <div class="space-y-4">
+              <div>
+                <p class="text-sm text-gray-500">Estado</p>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" [class.bg-green-100]="user.activo" [class.text-green-800]="user.activo" [class.bg-red-100]="!user.activo" [class.text-red-800]="!user.activo">
+                  {{ user.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Email Verificado</p>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" [class.bg-green-100]="user.email_verificado" [class.text-green-800]="user.email_verificado" [class.bg-yellow-100]="!user.email_verificado" [class.text-yellow-800]="!user.email_verificado">
+                  {{ user.email_verificado ? 'Verificado' : 'Pendiente' }}
+                </span>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Fecha de Creación</p>
+                <p class="text-gray-900 font-medium">{{ user.fecha_creacion | date: 'dd/MM/yyyy HH:mm' }}</p>
+              </div>
+              @if (user.ultima_conexion) {
+                <div>
+                  <p class="text-sm text-gray-500">Última Conexión</p>
+                  <p class="text-gray-900 font-medium">{{ user.ultima_conexion | date: 'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Avatar -->
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Avatar</h2>
+            <div class="flex flex-col items-center">
+              <div class="h-32 w-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4">
+                <span class="text-white font-bold text-4xl">
+                  {{ user.nombre.charAt(0) }}{{ user.primer_apellido.charAt(0) }}
+                </span>
+              </div>
+              <p class="text-sm text-gray-500 text-center">
+                Tu avatar se genera automáticamente con tus iniciales
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (!loading() && !currentUser()) {
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-yellow-800">No se pudo cargar la información del usuario</h3>
+            <div class="mt-2 text-sm text-yellow-700">
+              <p>Por favor, intenta cerrar sesión y volver a iniciar sesión.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>

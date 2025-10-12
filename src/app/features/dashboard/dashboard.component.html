@@ -84,7 +84,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-500">Convenios</p>
-                <p class="text-2xl font-bold text-gray-900">-</p>
+                <p class="text-2xl font-bold text-gray-900">{{ totalConvenios() }}</p>
                 <p class="text-xs text-gray-400 mt-1">Gestionar convenios</p>
               </div>
               <div class="bg-purple-100 rounded-lg p-3">
@@ -136,25 +136,6 @@
           </a>
         }
 
-        @if (user.rol_info.permisos.includes('documentacion:leer') || user.rol_info.permisos.includes('documentacion:gestionar')) {
-          <a
-            routerLink="/documentos"
-            class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-150 cursor-pointer block"
-          >
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-sm text-gray-500">Documentos</p>
-                <p class="text-2xl font-bold text-gray-900">-</p>
-                <p class="text-xs text-gray-400 mt-1">Gestionar documentación</p>
-              </div>
-              <div class="bg-pink-100 rounded-lg p-3">
-                <svg class="w-8 h-8 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                </svg>
-              </div>
-            </div>
-          </a>
-        }
       </div>
 
       <!-- Welcome Message -->

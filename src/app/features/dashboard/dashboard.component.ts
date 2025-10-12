@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { EntidadService } from '../../core/services/entidad.service';
 import { EstablecimientoService } from '../../core/services/establecimiento.service';
+import { ConvenioService } from '../../core/services/convenio.service';
 import { NavbarComponent } from '../../core/components/navbar/navbar.component';
 
 @Component({
@@ -16,6 +17,7 @@ export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly entidadService = inject(EntidadService);
   private readonly establecimientoService = inject(EstablecimientoService);
+  private readonly convenioService = inject(ConvenioService);
 
   currentUser = this.authService.currentUser;
   loading = signal(true);
@@ -23,6 +25,7 @@ export class DashboardComponent implements OnInit {
   // Totales
   totalEntidades = signal<number>(0);
   totalEstablecimientos = signal<number>(0);
+  totalConvenios = signal<number>(0);
 
   ngOnInit(): void {
     // Forzar la carga del perfil si no está disponible
@@ -57,6 +60,14 @@ export class DashboardComponent implements OnInit {
       this.entidadService.getEntidades().subscribe({
         next: (entidades) => this.totalEntidades.set(entidades.length),
         error: () => this.totalEntidades.set(0)
+      });
+    }
+
+    // Cargar convenios si tiene permisos
+    if (this.authService.hasAnyPermission(['convenio:leer', 'convenio:gestionar'])) {
+      this.convenioService.getConvenios().subscribe({
+        next: (convenios) => this.totalConvenios.set(convenios.length),
+        error: () => this.totalConvenios.set(0)
       });
     }
   }

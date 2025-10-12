@@ -9,13 +9,26 @@ import { Modalidad } from '../models/modalidad.model';
 })
 export class ModalidadService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/modalidades`;
+  private apiUrl = `${environment.apiUrl}`;
 
+  /**
+   * Obtener todas las modalidades
+   */
   getModalidades(): Observable<Modalidad[]> {
-    return this.http.get<Modalidad[]>(this.apiUrl);
+    return this.http.get<Modalidad[]>(`${this.apiUrl}/modalidades`);
   }
 
+  /**
+   * Obtener modalidades por ID de programa
+   */
+  getModalidadesPorPrograma(programaId: number): Observable<Modalidad[]> {
+    return this.http.get<Modalidad[]>(`${this.apiUrl}/programas/${programaId}/modalidades`);
+  }
+
+  /**
+   * Obtener una modalidad por ID
+   */
   getModalidad(id: number): Observable<Modalidad> {
-    return this.http.get<Modalidad>(`${this.apiUrl}/${id}`);
+    return this.http.get<Modalidad>(`${this.apiUrl}/modalidades/${id}`);
   }
 }

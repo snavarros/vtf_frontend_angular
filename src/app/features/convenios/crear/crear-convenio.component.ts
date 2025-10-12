@@ -4,9 +4,10 @@ import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ConvenioService } from '../../../core/services/convenio.service';
 import { EntidadService } from '../../../core/services/entidad.service';
+import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Entidad } from '../../../core/models/entidad.model';
-import { TipoConvenio, EstadoConvenio } from '../../../core/models/convenio.model';
+import { Establecimiento } from '../../../core/models/establecimiento.model';
 
 @Component({
   selector: 'app-crear-convenio',
@@ -20,39 +21,38 @@ export class CrearConvenioComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly convenioService = inject(ConvenioService);
   private readonly entidadService = inject(EntidadService);
+  private readonly establecimientoService = inject(EstablecimientoService);
 
   formulario!: FormGroup;
   loading = signal(false);
   error = signal('');
   entidades = signal<Entidad[]>([]);
-
-  tiposConvenio: TipoConvenio[] = ['Marco', 'Específico', 'Complementario'];
-  estadosConvenio: EstadoConvenio[] = ['Vigente', 'Vencido', 'Suspendido', 'Terminado'];
+  establecimientos = signal<Establecimiento[]>([]);
 
   ngOnInit(): void {
     this.inicializarFormulario();
-    this.cargarEntidades();
+    this.cargarDatos();
   }
 
   private inicializarFormulario(): void {
     this.formulario = this.fb.group({
-      numero: ['', [Validators.required, Validators.maxLength(50)]],
-      nombre: ['', [Validators.required, Validators.maxLength(200)]],
       entidad_id: ['', [Validators.required]],
-      tipo: ['', [Validators.required]],
+      establecimiento_codigo: ['', [Validators.required]],
       fecha_inicio: ['', [Validators.required]],
-      fecha_termino: ['', [Validators.required]],
-      monto: ['', [Validators.required, Validators.min(0)]],
-      estado: ['Vigente', [Validators.required]],
-      descripcion: [''],
-      resolucion: ['', [Validators.maxLength(100)]]
+      fecha_termino: [''],
+      activo: [true, [Validators.required]]
     });
   }
 
-  private cargarEntidades(): void {
+  private cargarDatos(): void {
     this.entidadService.getEntidades().subscribe({
       next: (data) => this.entidades.set(data.filter(e => e.activa)),
       error: (err) => console.error('Error al cargar entidades:', err)
+    });
+
+    this.establecimientoService.getEstablecimientos().subscribe({
+      next: (data) => this.establecimientos.set(data),
+      error: (err) => console.error('Error al cargar establecimientos:', err)
     });
   }
 
@@ -69,11 +69,11 @@ export class CrearConvenioComponent implements OnInit {
     const formValue = this.formulario.value;
 
     const data = {
-      ...formValue,
       entidad_id: Number(formValue.entidad_id),
-      monto: Number(formValue.monto),
+      establecimiento_codigo: formValue.establecimiento_codigo,
       fecha_inicio: formValue.fecha_inicio,
-      fecha_termino: formValue.fecha_termino
+      fecha_termino: formValue.fecha_termino || null,
+      activo: formValue.activo
     };
 
     this.convenioService.crearConvenio(data).subscribe({

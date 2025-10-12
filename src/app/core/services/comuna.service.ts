@@ -9,13 +9,26 @@ import { Comuna } from '../models/comuna.model';
 })
 export class ComunaService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/comunas`;
+  private apiUrl = `${environment.apiUrl}`;
 
+  /**
+   * Obtener todas las comunas
+   */
   getComunas(): Observable<Comuna[]> {
-    return this.http.get<Comuna[]>(this.apiUrl);
+    return this.http.get<Comuna[]>(`${this.apiUrl}/comunas`);
   }
 
+  /**
+   * Obtener comunas por ID de provincia
+   */
+  getComunasPorProvincia(provinciaId: number): Observable<Comuna[]> {
+    return this.http.get<Comuna[]>(`${this.apiUrl}/provincias/${provinciaId}/comunas`);
+  }
+
+  /**
+   * Obtener una comuna por ID
+   */
   getComuna(id: number): Observable<Comuna> {
-    return this.http.get<Comuna>(`${this.apiUrl}/${id}`);
+    return this.http.get<Comuna>(`${this.apiUrl}/comunas/${id}`);
   }
 }

@@ -8,14 +8,13 @@ import { ModalidadService } from '../../../core/services/modalidad.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Comuna } from '../../../core/models/comuna.model';
 import { Modalidad } from '../../../core/models/modalidad.model';
-import { Establecimiento } from '../../../core/models/establecimiento.model';
+import { Establecimiento, ActualizarEstablecimientoRequest } from '../../../core/models/establecimiento.model';
 
 @Component({
   selector: 'app-editar-establecimiento',
   standalone: true,
   imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
-  templateUrl: './editar-establecimiento.component.html',
-  styleUrl: './editar-establecimiento.component.css'
+  templateUrl: './editar-establecimiento.component.html'
 })
 export class EditarEstablecimientoComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -51,6 +50,7 @@ export class EditarEstablecimientoComponent implements OnInit {
       zona_extrema: [false, [Validators.required]],
       estado: ['', [Validators.required]],
       fecha_apertura: ['', [Validators.required]],
+      fecha_creacion: ['', [Validators.required]],
       telefono: [''],
       email: ['', [Validators.email]],
       comuna: ['', [Validators.required]],
@@ -59,11 +59,8 @@ export class EditarEstablecimientoComponent implements OnInit {
       jornada: ['', [Validators.required]],
       administracion: ['', [Validators.required]],
       financiamiento: ['', [Validators.required]],
-      capacidad_sala_cuna: ['', [Validators.min(0)]],
-      capacidad_medio_menor: ['', [Validators.min(0)]],
-      capacidad_medio_mayor: ['', [Validators.min(0)]],
-      capacidad_transicion_menor: ['', [Validators.min(0)]],
-      capacidad_transicion_mayor: ['', [Validators.min(0)]]
+      capacidad_atencion: ['', [Validators.required, Validators.min(0)]],
+      capacidad_fisica: ['', [Validators.required, Validators.min(0)]]
     });
   }
 
@@ -95,8 +92,15 @@ export class EditarEstablecimientoComponent implements OnInit {
   }
 
   private cargarFormulario(establecimiento: Establecimiento): void {
-    // Extraer solo la fecha (YYYY-MM-DD) de fecha_apertura
-    const fechaApertura = establecimiento.fecha_apertura.split(' ')[0];
+    // Extraer solo la fecha (YYYY-MM-DD) de las fechas
+    const extraerFecha = (fecha: string) => {
+      if (!fecha) return '';
+      // Puede venir como "YYYY-MM-DD" o "YYYY-MM-DD HH:MM:SS" o "YYYY-MM-DDTHH:MM:SS"
+      return fecha.split('T')[0].split(' ')[0];
+    };
+
+    const fechaApertura = extraerFecha(establecimiento.fecha_apertura);
+    const fechaCreacion = extraerFecha(establecimiento.fecha_creacion);
 
     this.formulario.patchValue({
       rbd: establecimiento.rbd,
@@ -109,19 +113,17 @@ export class EditarEstablecimientoComponent implements OnInit {
       zona_extrema: establecimiento.zona_extrema,
       estado: establecimiento.estado,
       fecha_apertura: fechaApertura,
+      fecha_creacion: fechaCreacion,
       telefono: establecimiento.telefono || '',
       email: establecimiento.email || '',
-      comuna: establecimiento.comuna,
-      modalidad: establecimiento.modalidad,
+      comuna: establecimiento.comuna.id,
+      modalidad: establecimiento.modalidad.id,
       dependencia: establecimiento.dependencia,
       jornada: establecimiento.jornada,
       administracion: establecimiento.administracion,
       financiamiento: establecimiento.financiamiento,
-      capacidad_sala_cuna: establecimiento.capacidad_sala_cuna || '',
-      capacidad_medio_menor: establecimiento.capacidad_medio_menor || '',
-      capacidad_medio_mayor: establecimiento.capacidad_medio_mayor || '',
-      capacidad_transicion_menor: establecimiento.capacidad_transicion_menor || '',
-      capacidad_transicion_mayor: establecimiento.capacidad_transicion_mayor || ''
+      capacidad_atencion: establecimiento.capacidad_atencion,
+      capacidad_fisica: establecimiento.capacidad_fisica
     });
   }
 
@@ -137,35 +139,42 @@ export class EditarEstablecimientoComponent implements OnInit {
 
     const formValue = this.formulario.value;
 
-    // Convertir fecha a formato "YYYY-MM-DD HH:MM:SS"
+    // Convertir fecha a formato ISO 8601 (YYYY-MM-DDTHH:MM:SS)
     const formatearFecha = (fecha: string) => {
-      return fecha ? `${fecha} 00:00:00` : '';
+      return fecha ? `${fecha}T00:00:00` : '';
     };
 
-    const data = {
-      rbd: formValue.rbd,
+    // Normalizar texto: convertir a minúsculas y quitar acentos
+    const normalizar = (texto: string) => {
+      return texto
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    };
+
+    const data: ActualizarEstablecimientoRequest = {
+      codigo: this.codigo,
+      rbd: formValue.rbd || null,
       nombre: formValue.nombre,
-      direccion: formValue.direccion,
-      direccion_numero: Number(formValue.direccion_numero),
-      latitud: formValue.latitud ? Number(formValue.latitud) : undefined,
-      longitud: formValue.longitud ? Number(formValue.longitud) : undefined,
+      direccion: formValue.direccion || null,
+      direccion_numero: formValue.direccion_numero ? Number(formValue.direccion_numero) : null,
+      latitud: formValue.latitud ? Number(formValue.latitud) : null,
+      longitud: formValue.longitud ? Number(formValue.longitud) : null,
       ruralidad: formValue.ruralidad,
-      zona_extrema: formValue.zona_extrema,
+      zona_extrema: formValue.zona_extrema === true || formValue.zona_extrema === 'true',
       estado: formValue.estado,
+      fecha_creacion: formatearFecha(formValue.fecha_creacion),
       fecha_apertura: formatearFecha(formValue.fecha_apertura),
-      telefono: formValue.telefono || undefined,
-      email: formValue.email || undefined,
+      telefono: formValue.telefono || null,
+      email: formValue.email || null,
       comuna: Number(formValue.comuna),
       modalidad: Number(formValue.modalidad),
-      dependencia: formValue.dependencia,
-      jornada: formValue.jornada,
-      administracion: formValue.administracion,
-      financiamiento: formValue.financiamiento,
-      capacidad_sala_cuna: formValue.capacidad_sala_cuna ? Number(formValue.capacidad_sala_cuna) : undefined,
-      capacidad_medio_menor: formValue.capacidad_medio_menor ? Number(formValue.capacidad_medio_menor) : undefined,
-      capacidad_medio_mayor: formValue.capacidad_medio_mayor ? Number(formValue.capacidad_medio_mayor) : undefined,
-      capacidad_transicion_menor: formValue.capacidad_transicion_menor ? Number(formValue.capacidad_transicion_menor) : undefined,
-      capacidad_transicion_mayor: formValue.capacidad_transicion_mayor ? Number(formValue.capacidad_transicion_mayor) : undefined
+      dependencia: normalizar(formValue.dependencia),
+      jornada: normalizar(formValue.jornada),
+      administracion: normalizar(formValue.administracion),
+      financiamiento: normalizar(formValue.financiamiento),
+      capacidad_atencion: Number(formValue.capacidad_atencion),
+      capacidad_fisica: Number(formValue.capacidad_fisica)
     };
 
     this.establecimientoService.actualizarEstablecimiento(this.codigo, data).subscribe({

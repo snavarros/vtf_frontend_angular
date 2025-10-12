@@ -34,6 +34,12 @@ export const routes: Routes = [
       import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
     canActivate: [authGuard]
   },
+  {
+    path: 'perfil',
+    loadComponent: () =>
+      import('./features/perfil/perfil.component').then(m => m.PerfilComponent),
+    canActivate: [authGuard]
+  },
 
   // Establecimientos
   {
@@ -60,7 +66,16 @@ export const routes: Routes = [
       import('./features/establecimientos/editar/editar-establecimiento.component').then(m => m.EditarEstablecimientoComponent),
     canActivate: [authGuard, anyPermissionGuard],
     data: {
-      permissions: ['establecimiento:actualizar', 'establecimiento:gestionar']
+      permissions: ['establecimiento:editar', 'establecimiento:gestionar']
+    }
+  },
+  {
+    path: 'establecimientos/:codigo',
+    loadComponent: () =>
+      import('./features/establecimientos/detalle/detalle-establecimiento.component').then(m => m.DetalleEstablecimientoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['establecimiento:leer', 'establecimiento:gestionar']
     }
   },
 
@@ -90,6 +105,44 @@ export const routes: Routes = [
     canActivate: [authGuard, anyPermissionGuard],
     data: {
       permissions: ['convenio:actualizar', 'convenio:gestionar']
+    }
+  },
+
+  // Entidades
+  {
+    path: 'entidades',
+    loadComponent: () =>
+      import('./features/entidades/lista/lista-entidades.component').then(m => m.ListaEntidadesComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:leer', 'entidad:gestionar']
+    }
+  },
+  {
+    path: 'entidades/crear',
+    loadComponent: () =>
+      import('./features/entidades/crear/crear-entidad.component').then(m => m.CrearEntidadComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:crear', 'entidad:gestionar']
+    }
+  },
+  {
+    path: 'entidades/detalle/:id',
+    loadComponent: () =>
+      import('./features/entidades/detalle/detalle-entidad.component').then(m => m.DetalleEntidadComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:leer', 'entidad:gestionar']
+    }
+  },
+  {
+    path: 'entidades/editar/:id',
+    loadComponent: () =>
+      import('./features/entidades/editar/editar-entidad.component').then(m => m.EditarEntidadComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:editar', 'entidad:gestionar']
     }
   },
 

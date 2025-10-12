@@ -36,7 +36,7 @@ export class ListaEstablecimientosComponent implements OnInit {
       this.authService.hasAnyPermission(['establecimiento:crear', 'establecimiento:gestionar'])
     );
     this.puedeEditar.set(
-      this.authService.hasAnyPermission(['establecimiento:actualizar', 'establecimiento:gestionar'])
+      this.authService.hasAnyPermission(['establecimiento:editar', 'establecimiento:gestionar'])
     );
     this.puedeEliminar.set(
       this.authService.hasAnyPermission(['establecimiento:eliminar', 'establecimiento:gestionar'])
