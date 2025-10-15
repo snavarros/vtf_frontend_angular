@@ -76,6 +76,26 @@
           </a>
         }
 
+        @if (user.rol_info.permisos.includes('entidad:leer') || user.rol_info.permisos.includes('entidad:gestionar')) {
+          <a
+            routerLink="/entidades-regionales"
+            class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-150 cursor-pointer block"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Entidades Regionales</p>
+                <p class="text-2xl font-bold text-gray-900">{{ totalEntidadesRegionales() }}</p>
+                <p class="text-xs text-gray-400 mt-1">Gestionar entidades regionales</p>
+              </div>
+              <div class="bg-green-100 rounded-lg p-3">
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+              </div>
+            </div>
+          </a>
+        }
+
         @if (user.rol_info.permisos.includes('convenio:leer') || user.rol_info.permisos.includes('convenio:gestionar')) {
           <a
             routerLink="/convenios"
@@ -104,7 +124,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-500">Funcionarios</p>
-                <p class="text-2xl font-bold text-gray-900">-</p>
+                <p class="text-2xl font-bold text-gray-900">{{ totalFuncionarios() }}</p>
                 <p class="text-xs text-gray-400 mt-1">Gestionar funcionarios</p>
               </div>
               <div class="bg-yellow-100 rounded-lg p-3">
@@ -124,7 +144,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-500">Contratos</p>
-                <p class="text-2xl font-bold text-gray-900">-</p>
+                <p class="text-2xl font-bold text-gray-900">{{ totalContratos() }}</p>
                 <p class="text-xs text-gray-400 mt-1">Gestionar contratos</p>
               </div>
               <div class="bg-red-100 rounded-lg p-3">

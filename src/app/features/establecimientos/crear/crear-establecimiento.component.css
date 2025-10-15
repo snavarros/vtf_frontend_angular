@@ -1,1 +1,8 @@
 /* Tailwind CSS maneja todos los estilos */
+input::placeholder {
+  color: gray; /* or a specific shade like #808080 or lightgray */
+}
+
+textarea::placeholder {
+  color: gray;
+}

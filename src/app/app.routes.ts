@@ -104,7 +104,16 @@ export const routes: Routes = [
       import('./features/convenios/editar/editar-convenio.component').then(m => m.EditarConvenioComponent),
     canActivate: [authGuard, anyPermissionGuard],
     data: {
-      permissions: ['convenio:actualizar', 'convenio:gestionar']
+      permissions: ['convenio:editar', 'convenio:gestionar']
+    }
+  },
+  {
+    path: 'convenios/:id',
+    loadComponent: () =>
+      import('./features/convenios/detalle/detalle-convenios.component').then(m => m.DetalleConvenioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['convenio:leer', 'convenio:gestionar']
     }
   },
 

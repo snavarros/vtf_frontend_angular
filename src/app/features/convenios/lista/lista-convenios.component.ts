@@ -36,7 +36,7 @@ export class ListaConveniosComponent implements OnInit {
       this.authService.hasAnyPermission(['convenio:crear', 'convenio:gestionar'])
     );
     this.puedeEditar.set(
-      this.authService.hasAnyPermission(['convenio:actualizar', 'convenio:gestionar'])
+      this.authService.hasAnyPermission(['convenio:editar', 'convenio:gestionar'])
     );
     this.puedeEliminar.set(
       this.authService.hasAnyPermission(['convenio:eliminar', 'convenio:gestionar'])

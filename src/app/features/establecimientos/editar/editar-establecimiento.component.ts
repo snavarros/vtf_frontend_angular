@@ -141,7 +141,7 @@ export class EditarEstablecimientoComponent implements OnInit {
 
     // Convertir fecha a formato ISO 8601 (YYYY-MM-DDTHH:MM:SS)
     const formatearFecha = (fecha: string) => {
-      return fecha ? `${fecha}T00:00:00` : '';
+      return fecha ? `${fecha} 00:00:00` : '';
     };
 
     // Normalizar texto: convertir a minúsculas y quitar acentos

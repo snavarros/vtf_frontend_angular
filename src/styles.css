@@ -1,2 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+input::placeholder {
+  color: gray; /* or a specific shade like #808080 or lightgray */
+}
+
+textarea::placeholder {
+  color: gray;
+}
