@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, ActivatedRouteSnapshot } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { map, catchError, of } from 'rxjs';
 
 /**
  * Guard para proteger rutas que requieren cualquiera de varios permisos
@@ -24,12 +25,29 @@ export const anyPermissionGuard: CanActivateFn = (route: ActivatedRouteSnapshot)
     return false;
   }
 
-  // Verificar si el usuario tiene alguno de los permisos
-  if (authService.hasAnyPermission(requiredPermissions)) {
-    return true;
+  // Si el usuario ya está cargado, verificar permisos directamente
+  if (authService.currentUser()) {
+    if (authService.hasAnyPermission(requiredPermissions)) {
+      return true;
+    }
+    router.navigate(['/unauthorized']);
+    return false;
   }
 
-  // Si no tiene ninguno de los permisos, redirigir a página de no autorizado
-  router.navigate(['/unauthorized']);
-  return false;
+  // Si el usuario no está cargado aún, cargar el perfil primero
+  return authService.loadUserProfile().pipe(
+    map(() => {
+      // Después de cargar el perfil, verificar permisos
+      if (authService.hasAnyPermission(requiredPermissions)) {
+        return true;
+      }
+      router.navigate(['/unauthorized']);
+      return false;
+    }),
+    catchError(() => {
+      // Si falla la carga del perfil, redirigir a login
+      router.navigate(['/login']);
+      return of(false);
+    })
+  );
 };

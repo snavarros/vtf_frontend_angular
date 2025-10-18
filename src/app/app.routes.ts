@@ -155,6 +155,35 @@ export const routes: Routes = [
     }
   },
 
+  // Entidades Regionales
+  {
+    path: 'entidades-regionales',
+    loadComponent: () =>
+      import('./features/entidades-regionales/lista/lista-entidades-regionales.component').then(m => m.ListaEntidadesRegionalesComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:leer', 'entidad:gestionar']
+    }
+  },
+  {
+    path: 'entidades-regionales/crear',
+    loadComponent: () =>
+      import('./features/entidades-regionales/crear/crear-entidad-regional.component').then(m => m.CrearEntidadRegionalComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:crear', 'entidad:gestionar']
+    }
+  },
+  {
+    path: 'entidades-regionales/editar/:id',
+    loadComponent: () =>
+      import('./features/entidades-regionales/editar/editar-entidad-regional.component').then(m => m.EditarEntidadRegionalComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:editar', 'entidad:gestionar']
+    }
+  },
+
   {
     path: 'unauthorized',
     loadComponent: () =>

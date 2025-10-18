@@ -43,19 +43,6 @@
         <h2 class="text-xl font-semibold text-gray-900 mb-4">Información Básica</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">ID *</label>
-            <input
-              type="number"
-              formControlName="id"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="ID numérico"
-            />
-            @if (formulario.get('id')?.touched && formulario.get('id')?.errors) {
-              <p class="mt-1 text-sm text-red-600">ID requerido y debe ser mayor a 0</p>
-            }
-          </div>
-
-          <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">RUT *</label>
             <input
               type="text"
@@ -65,32 +52,6 @@
             />
             @if (formulario.get('rut')?.touched && formulario.get('rut')?.errors) {
               <p class="mt-1 text-sm text-red-600">RUT requerido</p>
-            }
-          </div>
-
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre *</label>
-            <input
-              type="text"
-              formControlName="nombre"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Nombre de la entidad"
-            />
-            @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors) {
-              <p class="mt-1 text-sm text-red-600">Nombre requerido</p>
-            }
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Subtítulo *</label>
-            <input
-              type="number"
-              formControlName="subtitulo"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Número de subtítulo"
-            />
-            @if (formulario.get('subtitulo')?.touched && formulario.get('subtitulo')?.errors) {
-              <p class="mt-1 text-sm text-red-600">Subtítulo requerido</p>
             }
           </div>
 
@@ -110,19 +71,16 @@
             }
           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Comuna *</label>
-            <select
-              formControlName="comuna_id"
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre *</label>
+            <input
+              type="text"
+              formControlName="nombre"
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">Seleccionar comuna</option>
-              @for (comuna of comunas(); track comuna.id) {
-                <option [value]="comuna.id">{{ comuna.nombre }}</option>
-              }
-            </select>
-            @if (formulario.get('comuna_id')?.touched && formulario.get('comuna_id')?.errors) {
-              <p class="mt-1 text-sm text-red-600">Comuna requerida</p>
+              placeholder="Nombre de la entidad"
+            />
+            @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Nombre requerido</p>
             }
           </div>
 
@@ -135,6 +93,60 @@
               />
               <span class="ml-2 text-sm font-medium text-gray-700">Entidad activa</span>
             </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ubicación -->
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Ubicación</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Región *</label>
+            <select
+              formControlName="region"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar región</option>
+              @for (region of regiones(); track region.codigo) {
+                <option [value]="region.codigo">{{ region.nombre }}</option>
+              }
+            </select>
+            @if (formulario.get('region')?.touched && formulario.get('region')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Región requerida</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Provincia *</label>
+            <select
+              formControlName="provincia"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+            >
+              <option value="">{{ formulario.get('region')?.value ? 'Seleccionar provincia' : 'Primero seleccione una región' }}</option>
+              @for (provincia of provincias(); track provincia.id) {
+                <option [value]="provincia.id">{{ provincia.nombre }}</option>
+              }
+            </select>
+            @if (formulario.get('provincia')?.touched && formulario.get('provincia')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Provincia requerida</p>
+            }
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Comuna *</label>
+            <select
+              formControlName="comuna_id"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+            >
+              <option value="">{{ formulario.get('provincia')?.value ? 'Seleccionar comuna' : 'Primero seleccione una provincia' }}</option>
+              @for (comuna of comunas(); track comuna.id) {
+                <option [value]="comuna.id">{{ comuna.nombre }}</option>
+              }
+            </select>
+            @if (formulario.get('comuna_id')?.touched && formulario.get('comuna_id')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Comuna requerida</p>
+            }
           </div>
         </div>
       </div>
@@ -169,70 +181,37 @@
             }
           </div>
 
-          <!-- Emails -->
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Emails *</label>
-            @for (email of emailsRepresentante.controls; track $index; let i = $index) {
-              <div class="flex gap-2 mb-2">
-                <input
-                  type="email"
-                  [formControl]="$any(email)"
-                  class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="email@ejemplo.cl"
-                />
-                @if (emailsRepresentante.length > 1) {
-                  <button
-                    type="button"
-                    (click)="eliminarEmail(i)"
-                    class="px-3 py-2 text-red-600 hover:text-red-800"
-                  >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                  </button>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+            <input
+              type="email"
+              formControlName="email_representante"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="email@ejemplo.cl"
+            />
+            @if (formulario.get('email_representante')?.touched && formulario.get('email_representante')?.errors) {
+              <p class="mt-1 text-sm text-red-600">
+                @if (formulario.get('email_representante')?.errors?.['required']) {
+                  Email requerido
                 }
-              </div>
+                @if (formulario.get('email_representante')?.errors?.['email']) {
+                  Email inválido
+                }
+              </p>
             }
-            <button
-              type="button"
-              (click)="agregarEmail()"
-              class="mt-2 text-sm text-blue-600 hover:text-blue-800"
-            >
-              + Agregar email
-            </button>
           </div>
 
-          <!-- Teléfonos -->
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Teléfonos *</label>
-            @for (telefono of telefonosRepresentante.controls; track $index; let i = $index) {
-              <div class="flex gap-2 mb-2">
-                <input
-                  type="tel"
-                  [formControl]="$any(telefono)"
-                  class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="+56912345678"
-                />
-                @if (telefonosRepresentante.length > 1) {
-                  <button
-                    type="button"
-                    (click)="eliminarTelefono(i)"
-                    class="px-3 py-2 text-red-600 hover:text-red-800"
-                  >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                  </button>
-                }
-              </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono *</label>
+            <input
+              type="tel"
+              formControlName="telefono_representante"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="+56912345678"
+            />
+            @if (formulario.get('telefono_representante')?.touched && formulario.get('telefono_representante')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Teléfono requerido</p>
             }
-            <button
-              type="button"
-              (click)="agregarTelefono()"
-              class="mt-2 text-sm text-blue-600 hover:text-blue-800"
-            >
-              + Agregar teléfono
-            </button>
           </div>
         </div>
       </div>

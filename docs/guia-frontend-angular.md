@@ -364,7 +364,21 @@ El backend sigue **Arquitectura Hexagonal (Ports & Adapters)** con los siguiente
 
 **GET `/api/establecimientos`** - Listar todos los establecimientos
 
+**GET `/api/establecimientos/activos`** - Listar solo establecimientos activos
+
 **GET `/api/establecimientos/{codigo}`** - Obtener por código
+
+**GET `/api/entidades-regionales/{id}/establecimientos`** - Listar establecimientos por entidad regional
+
+**GET `/api/regiones/{codigo}/establecimientos`** - Listar establecimientos por región
+
+**GET `/api/programas/{id}/establecimientos`** - Listar establecimientos por programa
+
+**GET `/api/modalidades/{id}/establecimientos`** - Listar establecimientos por modalidad
+
+**GET `/api/convenios/{id}/establecimientos`** - Listar establecimientos por convenio
+
+**GET `/api/contratos/{id}/establecimiento`** - Obtener establecimiento asociado a un contrato (retorna un solo establecimiento)
 
 **POST `/api/establecimientos`** - Crear establecimiento
 
@@ -1241,28 +1255,56 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class EstablecimientoService {
-  private apiUrl = 'http://localhost:8080/api/establecimientos';
+  private apiUrl = 'http://localhost:8080/api';
 
   constructor(private http: HttpClient) {}
 
   getEstablecimientos(): Observable<Establecimiento[]> {
-    return this.http.get<Establecimiento[]>(this.apiUrl);
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/establecimientos`);
+  }
+
+  getEstablecimientosActivos(): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/establecimientos/activos`);
   }
 
   getEstablecimiento(codigo: string): Observable<Establecimiento> {
-    return this.http.get<Establecimiento>(`${this.apiUrl}/${codigo}`);
+    return this.http.get<Establecimiento>(`${this.apiUrl}/establecimientos/${codigo}`);
+  }
+
+  getEstablecimientosPorEntidadRegional(entidadRegionalId: string): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/entidades-regionales/${entidadRegionalId}/establecimientos`);
+  }
+
+  getEstablecimientosPorRegion(regionCodigo: number): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/regiones/${regionCodigo}/establecimientos`);
+  }
+
+  getEstablecimientosPorPrograma(programaId: number): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/programas/${programaId}/establecimientos`);
+  }
+
+  getEstablecimientosPorModalidad(modalidadId: number): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/modalidades/${modalidadId}/establecimientos`);
+  }
+
+  getEstablecimientosPorConvenio(convenioId: string): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrl}/convenios/${convenioId}/establecimientos`);
+  }
+
+  getEstablecimientoPorContrato(contratoId: string): Observable<Establecimiento> {
+    return this.http.get<Establecimiento>(`${this.apiUrl}/contratos/${contratoId}/establecimiento`);
   }
 
   crearEstablecimiento(data: CrearEstablecimientoRequest): Observable<void> {
-    return this.http.post<void>(this.apiUrl, data);
+    return this.http.post<void>(`${this.apiUrl}/establecimientos`, data);
   }
 
   actualizarEstablecimiento(codigo: string, data: CrearEstablecimientoRequest): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${codigo}`, data);
+    return this.http.put<void>(`${this.apiUrl}/establecimientos/${codigo}`, data);
   }
 
   eliminarEstablecimiento(codigo: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${codigo}`);
+    return this.http.delete<void>(`${this.apiUrl}/establecimientos/${codigo}`);
   }
 }
 ```

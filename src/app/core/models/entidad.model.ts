@@ -20,15 +20,14 @@ export interface Entidad {
 export type TipoEntidad = 'ONG' | 'Municipalidad' | 'CorporacionMunicipal' | 'UniversidadPrivada' | 'SLEP' | 'UniversidadEstatal';
 
 export interface CrearEntidadRequest {
-  id: number;
   rut: string;
   nombre: string;
   tipo: TipoEntidad;
   comuna_id: number;
   rut_representante: string;
   nombre_representante: string;
-  email_representante: string[];
-  telefono_representante: string[];
+  email_representante: string;
+  telefono_representante: string;
   activa: boolean;
 }
 
@@ -39,8 +38,8 @@ export interface ActualizarEntidadRequest {
   comuna_id: number;
   rut_representante: string;
   nombre_representante: string;
-  email_representante: string[];
-  telefono_representante: string[];
+  email_representante: string;
+  telefono_representante: string;
   activa: boolean;
 }
 
@@ -58,7 +57,6 @@ export interface EntidadRegional {
 }
 
 export interface CrearEntidadRegionalRequest {
-  id: number;
   entidad_id: number;
   region_codigo: number;
   fecha_inicio: string; // "YYYY-MM-DD"
