@@ -1,0 +1,321 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Editar Funcionario</h1>
+      <p class="mt-2 text-gray-600">Modifica los datos del funcionario</p>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <form [formGroup]="formulario" (ngSubmit)="onSubmit()">
+        <!-- Información Personal -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Información Personal</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                RUT <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="rut"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="12.345.678-9"
+              />
+              @if (formulario.get('rut')?.touched && formulario.get('rut')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El RUT es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Nombre <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="nombre"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Juan"
+              />
+              @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El nombre es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Primer Apellido <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="primer_apellido"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Pérez"
+              />
+              @if (formulario.get('primer_apellido')?.touched && formulario.get('primer_apellido')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El primer apellido es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Segundo Apellido
+              </label>
+              <input
+                type="text"
+                formControlName="segundo_apellido"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="González"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Email <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                formControlName="email"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="juan.perez@ejemplo.cl"
+              />
+              @if (formulario.get('email')?.touched && formulario.get('email')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Email válido es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Teléfono <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="tel"
+                formControlName="telefono"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="+56912345678"
+              />
+              @if (formulario.get('telefono')?.touched && formulario.get('telefono')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El teléfono es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Fecha de Nacimiento <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="date"
+                formControlName="fecha_nacimiento"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              @if (formulario.get('fecha_nacimiento')?.touched && formulario.get('fecha_nacimiento')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La fecha de nacimiento es requerida</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Sexo <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="sexo"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione...</option>
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+                <option value="O">Otro</option>
+              </select>
+              @if (formulario.get('sexo')?.touched && formulario.get('sexo')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El sexo es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Nacionalidad <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="nacionalidad"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Chilena"
+              />
+              @if (formulario.get('nacionalidad')?.touched && formulario.get('nacionalidad')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La nacionalidad es requerida</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Etnia
+              </label>
+              <input
+                type="text"
+                formControlName="etnia"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Opcional"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Estado Civil <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="estado_civil"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione...</option>
+                <option value="Soltero/a">Soltero/a</option>
+                <option value="Casado/a">Casado/a</option>
+                <option value="Viudo/a">Viudo/a</option>
+                <option value="Divorciado/a">Divorciado/a</option>
+                <option value="Conviviente">Conviviente</option>
+              </select>
+              @if (formulario.get('estado_civil')?.touched && formulario.get('estado_civil')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El estado civil es requerido</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Dirección -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Dirección</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Región <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="region"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione región...</option>
+                @for (region of regiones(); track region.codigo) {
+                  <option [value]="region.codigo">{{ region.nombre }}</option>
+                }
+              </select>
+              @if (formulario.get('region')?.touched && formulario.get('region')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La región es requerida</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Provincia <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="provincia"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione provincia...</option>
+                @for (provincia of provincias(); track provincia.id) {
+                  <option [value]="provincia.id">{{ provincia.nombre }}</option>
+                }
+              </select>
+              @if (formulario.get('provincia')?.touched && formulario.get('provincia')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La provincia es requerida</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Comuna <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="comuna_id"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione comuna...</option>
+                @for (comuna of comunas(); track comuna.id) {
+                  <option [value]="comuna.id">{{ comuna.nombre }}</option>
+                }
+              </select>
+              @if (formulario.get('comuna_id')?.touched && formulario.get('comuna_id')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La comuna es requerida</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Dirección <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="direccion"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Calle Principal"
+              />
+              @if (formulario.get('direccion')?.touched && formulario.get('direccion')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La dirección es requerida</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Número <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="direccion_numero"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="123"
+              />
+              @if (formulario.get('direccion_numero')?.touched && formulario.get('direccion_numero')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El número es requerido</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end space-x-4">
+          <a
+            routerLink="/funcionarios"
+            class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
+          >
+            Cancelar
+          </a>
+          <button
+            type="submit"
+            [disabled]="formulario.invalid || saving()"
+            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (saving()) {
+              <span class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Guardando...
+              </span>
+            } @else {
+              Actualizar Funcionario
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>

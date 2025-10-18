@@ -184,6 +184,64 @@ export const routes: Routes = [
     }
   },
 
+  // Funcionarios
+  {
+    path: 'funcionarios',
+    loadComponent: () =>
+      import('./features/funcionarios/lista/lista-funcionarios.component').then(m => m.ListaFuncionariosComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['funcionario:leer', 'funcionario:gestionar']
+    }
+  },
+  {
+    path: 'funcionarios/crear',
+    loadComponent: () =>
+      import('./features/funcionarios/crear/crear-funcionario.component').then(m => m.CrearFuncionarioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['funcionario:crear', 'funcionario:gestionar']
+    }
+  },
+  {
+    path: 'funcionarios/editar/:id',
+    loadComponent: () =>
+      import('./features/funcionarios/editar/editar-funcionario.component').then(m => m.EditarFuncionarioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['funcionario:editar', 'funcionario:gestionar']
+    }
+  },
+
+  // Contratos
+  {
+    path: 'contratos',
+    loadComponent: () =>
+      import('./features/contratos/lista/lista-contratos.component').then(m => m.ListaContratosComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['contrato:leer', 'contrato:gestionar']
+    }
+  },
+  {
+    path: 'contratos/crear',
+    loadComponent: () =>
+      import('./features/contratos/crear/crear-contrato.component').then(m => m.CrearContratoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['contrato:crear', 'contrato:gestionar']
+    }
+  },
+  {
+    path: 'contratos/editar/:id',
+    loadComponent: () =>
+      import('./features/contratos/editar/editar-contrato.component').then(m => m.EditarContratoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['contrato:editar', 'contrato:gestionar']
+    }
+  },
+
   {
     path: 'unauthorized',
     loadComponent: () =>
