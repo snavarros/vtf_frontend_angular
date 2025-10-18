@@ -65,7 +65,7 @@ export class ListaContratosComponent implements OnInit {
       return;
     }
 
-    if (confirm(`¿Estás seguro de eliminar el contrato de "${funcionarioNombre}"?`)) {
+    if (confirm(`Â¿EstÃ¡s seguro de eliminar el contrato de "${funcionarioNombre}"?`)) {
       this.contratoService.eliminarContrato(id).subscribe({
         next: () => {
           this.cargarContratos();
