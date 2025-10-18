@@ -1,0 +1,239 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Crear Contrato</h1>
+      <p class="mt-2 text-gray-600">Registra un nuevo contrato en el sistema</p>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <form [formGroup]="formulario" (ngSubmit)="onSubmit()">
+        <!-- Información del Contrato -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Información del Contrato</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Funcionario -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Funcionario <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="funcionario_id"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione funcionario...</option>
+                @for (funcionario of funcionarios(); track funcionario.id) {
+                  <option [value]="funcionario.id">
+                    {{ funcionario.nombre }} {{ funcionario.primer_apellido }} {{ funcionario.segundo_apellido }} - {{ funcionario.rut }}
+                  </option>
+                }
+              </select>
+              @if (formulario.get('funcionario_id')?.touched && formulario.get('funcionario_id')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El funcionario es requerido</p>
+              }
+            </div>
+
+            <!-- Establecimiento -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Establecimiento <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="establecimiento_codigo"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione establecimiento...</option>
+                @for (establecimiento of establecimientos(); track establecimiento.codigo) {
+                  <option [value]="establecimiento.codigo">
+                    {{ establecimiento.nombre }} - {{ establecimiento.codigo }}
+                  </option>
+                }
+              </select>
+              @if (formulario.get('establecimiento_codigo')?.touched && formulario.get('establecimiento_codigo')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El establecimiento es requerido</p>
+              }
+            </div>
+
+            <!-- Entidad -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Entidad <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="entidad_id"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione entidad...</option>
+                @for (entidad of entidades(); track entidad.id) {
+                  <option [value]="entidad.id">
+                    {{ entidad.nombre }} - {{ entidad.rut }}
+                  </option>
+                }
+              </select>
+              @if (formulario.get('entidad_id')?.touched && formulario.get('entidad_id')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La entidad es requerida</p>
+              }
+            </div>
+
+            <!-- Tipo de Contrato -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Tipo de Contrato <span class="text-red-500">*</span>
+              </label>
+              <select
+                formControlName="tipo_contrato"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Seleccione tipo...</option>
+                <option value="Indefinido">Indefinido</option>
+                <option value="Plazo Fijo">Plazo Fijo</option>
+                <option value="Honorarios">Honorarios</option>
+                <option value="Reemplazo">Reemplazo</option>
+              </select>
+              @if (formulario.get('tipo_contrato')?.touched && formulario.get('tipo_contrato')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El tipo de contrato es requerido</p>
+              }
+            </div>
+
+            <!-- Cargo -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Cargo <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="cargo"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Educador/a de Párvulos"
+              />
+              @if (formulario.get('cargo')?.touched && formulario.get('cargo')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El cargo es requerido</p>
+              }
+            </div>
+
+            <!-- Fecha Inicio -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Fecha de Inicio <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="date"
+                formControlName="fecha_inicio"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              @if (formulario.get('fecha_inicio')?.touched && formulario.get('fecha_inicio')?.errors) {
+                <p class="mt-1 text-sm text-red-600">La fecha de inicio es requerida</p>
+              }
+            </div>
+
+            <!-- Fecha Término -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Fecha de Término
+              </label>
+              <input
+                type="date"
+                formControlName="fecha_termino"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+
+            <!-- Sueldo Bruto -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Sueldo Bruto <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                formControlName="sueldo_bruto"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="500000"
+                min="0"
+              />
+              @if (formulario.get('sueldo_bruto')?.touched && formulario.get('sueldo_bruto')?.errors) {
+                <p class="mt-1 text-sm text-red-600">El sueldo bruto es requerido</p>
+              }
+            </div>
+
+            <!-- Horas Semanales -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Horas Semanales <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                formControlName="horas_semanales"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="44"
+                min="1"
+                max="168"
+              />
+              @if (formulario.get('horas_semanales')?.touched && formulario.get('horas_semanales')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Las horas semanales son requeridas</p>
+              }
+            </div>
+
+            <!-- Activo -->
+            <div class="flex items-center">
+              <input
+                type="checkbox"
+                formControlName="activo"
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                id="activo"
+              />
+              <label for="activo" class="ml-2 block text-sm text-gray-700">
+                Contrato Activo
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end space-x-4">
+          <a
+            routerLink="/contratos"
+            class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
+          >
+            Cancelar
+          </a>
+          <button
+            type="submit"
+            [disabled]="formulario.invalid || loading()"
+            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (loading()) {
+              <span class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Guardando...
+              </span>
+            } @else {
+              Crear Contrato
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
