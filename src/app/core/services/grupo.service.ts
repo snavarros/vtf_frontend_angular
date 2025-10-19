@@ -35,8 +35,8 @@ export class GrupoService {
   /**
    * Crear un nuevo grupo
    */
-  crearGrupo(data: CrearGrupoRequest): Observable<void> {
-    return this.http.post<void>(this.apiUrl, data);
+  crearGrupo(data: CrearGrupoRequest): Observable<Grupo> {
+    return this.http.post<Grupo>(this.apiUrl, data);
   }
 
   /**
