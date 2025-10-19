@@ -61,6 +61,152 @@
     <!-- Content -->
     @if (!loading() && convenio()) {
       <div class="space-y-6">
+        <!-- Información Básica del Convenio -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Información del Convenio
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <p class="text-sm font-medium text-gray-500 mb-1">ID del Convenio</p>
+              <p class="text-base text-gray-900 font-mono">{{ convenio()!.id }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Inicio</p>
+              <p class="text-base text-gray-900">{{ formatearFecha(convenio()!.fecha_inicio) }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Término</p>
+              <p class="text-base text-gray-900">{{ convenio()!.fecha_termino ? formatearFecha(convenio()!.fecha_termino!) : 'Sin fecha de término' }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Estado</p>
+              <span [class]="getEstadoConvenio().clase">
+                {{ getEstadoConvenio().texto }}
+              </span>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Creación</p>
+              <p class="text-base text-gray-900">{{ formatearFecha(convenio()!.created_at) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información de la Entidad Regional -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            Entidad Regional
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <p class="text-sm font-medium text-gray-500 mb-1">Entidad</p>
+              <p class="text-base text-gray-900 font-semibold">{{ convenio()!.entidad_regional.entidad.nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">RUT</p>
+              <p class="text-base text-gray-900">{{ convenio()!.entidad_regional.entidad.rut }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Región</p>
+              <p class="text-base text-gray-900">{{ convenio()!.entidad_regional.region.nombre }} ({{ convenio()!.entidad_regional.region.abreviacion }})</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Comuna de la Entidad</p>
+              <p class="text-base text-gray-900">{{ convenio()!.entidad_regional.entidad.comuna.nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Tipo de Entidad</p>
+              <p class="text-base text-gray-900">{{ convenio()!.entidad_regional.entidad.tipo }}</p>
+            </div>
+            <div class="md:col-span-2">
+              <p class="text-sm font-medium text-gray-500 mb-1">Representante</p>
+              <p class="text-base text-gray-900 font-semibold">{{ convenio()!.entidad_regional.entidad.nombre_representante }}</p>
+              <p class="text-sm text-gray-600">RUT: {{ convenio()!.entidad_regional.entidad.rut_representante }}</p>
+            </div>
+            @if (convenio()!.entidad_regional.entidad.email_representante && convenio()!.entidad_regional.entidad.email_representante.length > 0) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Emails del Representante</p>
+                <div class="space-y-1">
+                  @for (email of convenio()!.entidad_regional.entidad.email_representante; track $index) {
+                    <p class="text-base text-blue-600 hover:text-blue-800">
+                      <a [href]="'mailto:' + email">{{ email }}</a>
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+            @if (convenio()!.entidad_regional.entidad.telefono_representante && convenio()!.entidad_regional.entidad.telefono_representante.length > 0) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Teléfonos del Representante</p>
+                <div class="space-y-1">
+                  @for (telefono of convenio()!.entidad_regional.entidad.telefono_representante; track $index) {
+                    <p class="text-base text-gray-900">{{ telefono }}</p>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Información del Establecimiento -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            Establecimiento
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <p class="text-sm font-medium text-gray-500 mb-1">Nombre</p>
+              <p class="text-base text-gray-900 font-semibold">{{ convenio()!.establecimiento.nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Código</p>
+              <p class="text-base text-gray-900">{{ convenio()!.establecimiento.codigo }}</p>
+            </div>
+            @if (convenio()!.establecimiento.rbd) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">RBD</p>
+                <p class="text-base text-gray-900">{{ convenio()!.establecimiento.rbd }}</p>
+              </div>
+            }
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Programa</p>
+              <p class="text-base text-gray-900">{{ convenio()!.establecimiento.modalidad.programa.nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Modalidad</p>
+              <p class="text-base text-gray-900">{{ convenio()!.establecimiento.modalidad.nombre }}</p>
+            </div>
+            @if (convenio()!.establecimiento.direccion) {
+              <div class="md:col-span-2">
+                <p class="text-sm font-medium text-gray-500 mb-1">Dirección</p>
+                <p class="text-base text-gray-900">
+                  {{ convenio()!.establecimiento.direccion }}
+                  @if (convenio()!.establecimiento.direccion_numero) {
+                    {{ convenio()!.establecimiento.direccion_numero }}
+                  }
+                </p>
+              </div>
+            }
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Comuna</p>
+              <p class="text-base text-gray-900">{{ convenio()!.establecimiento.comuna.nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Región</p>
+              <p class="text-base text-gray-900">{{ convenio()!.establecimiento.comuna.provincia.region.nombre }}</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Documentos -->
         <div class="bg-white shadow-md rounded-lg p-6">
           <div class="flex justify-between items-center mb-4">

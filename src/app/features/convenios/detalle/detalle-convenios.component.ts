@@ -175,13 +175,53 @@ export class DetalleConvenioComponent implements OnInit {
 
     formatearFecha(fecha: string): string {
         if (!fecha) return 'N/A';
-        const date = new Date(fecha);
-        return date.toLocaleDateString('es-CL');
+
+        // Extraer solo la fecha (YYYY-MM-DD) del string
+        const soloFecha = fecha.split('T')[0].split(' ')[0];
+        const [year, month, day] = soloFecha.split('-');
+
+        // Retornar en formato chileno dd-mm-yyyy
+        return `${day}-${month}-${year}`;
     }
 
     formatearTamano(_ruta: string): string {
         // Esta es una estimación simple, idealmente el backend debería proporcionar el tamaño
         return 'N/A';
+    }
+
+    getEstadoConvenio(): { texto: string, clase: string } {
+        const convenio = this.convenio();
+        if (!convenio) return { texto: 'N/A', clase: '' };
+
+        const ahora = new Date();
+        const fechaInicio = new Date(convenio.fecha_inicio);
+        const fechaTermino = convenio.fecha_termino ? new Date(convenio.fecha_termino) : null;
+
+        if (!convenio.activo) {
+            return {
+                texto: 'Inactivo',
+                clase: 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800'
+            };
+        }
+
+        if (ahora < fechaInicio) {
+            return {
+                texto: 'Pendiente',
+                clase: 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800'
+            };
+        }
+
+        if (fechaTermino && ahora > fechaTermino) {
+            return {
+                texto: 'Vencido',
+                clase: 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800'
+            };
+        }
+
+        return {
+            texto: 'Vigente',
+            clase: 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800'
+        };
     }
 
     volver(): void {
