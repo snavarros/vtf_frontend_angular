@@ -48,7 +48,7 @@ export interface ActualizarEntidadRequest {
 import { Region } from './region.model';
 
 export interface EntidadRegional {
-  id: number;
+  id: string;
   entidad: Entidad;
   region: Region;
   fecha_inicio: string;

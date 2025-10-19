@@ -28,10 +28,10 @@ export class EditarEntidadRegionalComponent implements OnInit {
 
   entidades = signal<Entidad[]>([]);
   regiones = signal<Region[]>([]);
-  entidadRegionalId!: number;
+  entidadRegionalId!: string;
 
   ngOnInit(): void {
-    this.entidadRegionalId = Number(this.route.snapshot.paramMap.get('id'));
+    this.entidadRegionalId = this.route.snapshot.paramMap.get('id')!;
     this.inicializarFormulario();
     this.cargarDatos();
   }
@@ -96,7 +96,7 @@ export class EditarEntidadRegionalComponent implements OnInit {
     const formValue = this.formulario.value;
 
     const data = {
-      entidad_id: Number(formValue.entidad_id),
+      entidad_id: formValue.entidad_id,
       region_codigo: Number(formValue.region_codigo),
       fecha_inicio: formValue.fecha_inicio,
       fecha_termino: formValue.fecha_termino || null,

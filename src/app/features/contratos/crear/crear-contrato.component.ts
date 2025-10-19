@@ -9,7 +9,7 @@ import { EntidadService } from '../../../core/services/entidad.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Funcionario } from '../../../core/models/funcionario.model';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
-import { Entidad } from '../../../core/models/entidad.model';
+import { EntidadRegional } from '../../../core/models/entidad.model';
 import { TipoContrato } from '../../../core/models/contrato.model';
 
 @Component({
@@ -32,7 +32,7 @@ export class CrearContratoComponent implements OnInit {
 
   funcionarios = signal<Funcionario[]>([]);
   establecimientos = signal<Establecimiento[]>([]);
-  entidades = signal<Entidad[]>([]);
+  entidadesRegionales = signal<EntidadRegional[]>([]);
 
   tiposContrato: TipoContrato[] = ['Indefinido', 'Plazo Fijo', 'Honorarios', 'Reemplazo'];
 
@@ -45,14 +45,13 @@ export class CrearContratoComponent implements OnInit {
     this.formulario = this.fb.group({
       funcionario_id: ['', [Validators.required]],
       establecimiento_codigo: ['', [Validators.required]],
-      entidad_id: ['', [Validators.required]],
+      entidad_regional_id: ['', [Validators.required]],
       fecha_inicio: ['', [Validators.required]],
       fecha_termino: [''],
-      sueldo_bruto: ['', [Validators.required, Validators.min(0)]],
-      tipo_contrato: ['', [Validators.required]],
-      cargo: ['', [Validators.required, Validators.maxLength(100)]],
-      horas_semanales: ['', [Validators.required, Validators.min(1), Validators.max(168)]],
-      activo: [true]
+      hora_inicio: ['', [Validators.required]],
+      hora_termino: ['', [Validators.required]],
+      sueldo_base: ['', [Validators.required, Validators.min(0)]],
+      tipo_contrato: ['', [Validators.required]]
     });
   }
 
@@ -67,9 +66,9 @@ export class CrearContratoComponent implements OnInit {
       error: (err) => console.error('Error al cargar establecimientos:', err)
     });
 
-    this.entidadService.getEntidades().subscribe({
-      next: (data) => this.entidades.set(data),
-      error: (err) => console.error('Error al cargar entidades:', err)
+    this.entidadService.getEntidadesRegionales().subscribe({
+      next: (data) => this.entidadesRegionales.set(data),
+      error: (err) => console.error('Error al cargar entidades regionales:', err)
     });
   }
 
@@ -88,14 +87,13 @@ export class CrearContratoComponent implements OnInit {
     const data = {
       funcionario_id: formValue.funcionario_id,
       establecimiento_codigo: formValue.establecimiento_codigo,
-      entidad_id: Number(formValue.entidad_id),
+      entidad_regional_id: formValue.entidad_regional_id,
       fecha_inicio: formValue.fecha_inicio,
       fecha_termino: formValue.fecha_termino || undefined,
-      sueldo_bruto: Number(formValue.sueldo_bruto),
-      tipo_contrato: formValue.tipo_contrato as TipoContrato,
-      cargo: formValue.cargo,
-      horas_semanales: Number(formValue.horas_semanales),
-      activo: formValue.activo
+      hora_inicio: formValue.hora_inicio,
+      hora_termino: formValue.hora_termino,
+      sueldo_base: Number(formValue.sueldo_base),
+      tipo_contrato: formValue.tipo_contrato as TipoContrato
     };
 
     this.contratoService.crearContrato(data).subscribe({

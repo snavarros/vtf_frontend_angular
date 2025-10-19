@@ -1,41 +1,74 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
+import { GrupoService } from '../../../core/services/grupo.service';
+import { NivelService } from '../../../core/services/nivel.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
+import { Grupo } from '../../../core/models/grupo.model';
+import { Nivel } from '../../../core/models/nivel.model';
 
 @Component({
   selector: 'app-detalle-establecimiento',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
   templateUrl: './detalle-establecimiento.component.html',
   styleUrl: './detalle-establecimiento.component.css'
 })
 export class DetalleEstablecimientoComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly fb = inject(FormBuilder);
   private readonly establecimientoService = inject(EstablecimientoService);
+  private readonly grupoService = inject(GrupoService);
+  private readonly nivelService = inject(NivelService);
   private readonly authService = inject(AuthService);
 
   establecimiento = signal<Establecimiento | null>(null);
+  grupos = signal<Grupo[]>([]);
+  niveles = signal<Nivel[]>([]);
   loading = signal(true);
+  loadingGrupos = signal(false);
   error = signal('');
   codigo = '';
 
   puedeEditar = signal(false);
+  puedeGestionarGrupos = signal(false);
+
+  // Modal de agregar grupo
+  mostrarModalGrupo = signal(false);
+  formularioGrupo!: FormGroup;
+  guardandoGrupo = signal(false);
 
   ngOnInit(): void {
     this.codigo = this.route.snapshot.paramMap.get('codigo') || '';
     this.verificarPermisos();
+    this.inicializarFormularioGrupo();
     this.cargarEstablecimiento();
+    this.cargarGrupos();
+    this.cargarNiveles();
   }
 
   private verificarPermisos(): void {
     this.puedeEditar.set(
       this.authService.hasAnyPermission(['establecimiento:editar', 'establecimiento:gestionar'])
     );
+    this.puedeGestionarGrupos.set(
+      this.authService.hasAnyPermission(['grupo:crear', 'grupo:gestionar', 'establecimiento:gestionar'])
+    );
+  }
+
+  private inicializarFormularioGrupo(): void {
+    this.formularioGrupo = this.fb.group({
+      letra: ['', [Validators.required, Validators.maxLength(1), Validators.pattern(/^[A-Za-z]$/)]],
+      correl_grupo: ['', [Validators.required, Validators.min(1)]],
+      nivel_id: ['', [Validators.required]],
+      capacidad_atencion: ['', [Validators.required, Validators.min(0)]],
+      capacidad_fisica: ['', [Validators.required, Validators.min(0)]]
+    });
   }
 
   private cargarEstablecimiento(): void {
@@ -57,6 +90,89 @@ export class DetalleEstablecimientoComponent implements OnInit {
 
   volver(): void {
     this.router.navigate(['/establecimientos']);
+  }
+
+  private cargarGrupos(): void {
+    this.loadingGrupos.set(true);
+    this.grupoService.getGruposPorEstablecimiento(this.codigo).subscribe({
+      next: (data) => {
+        this.grupos.set(data);
+        this.loadingGrupos.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar grupos:', err);
+        this.loadingGrupos.set(false);
+      }
+    });
+  }
+
+  private cargarNiveles(): void {
+    this.nivelService.getNiveles().subscribe({
+      next: (data) => {
+        this.niveles.set(data);
+      },
+      error: (err) => {
+        console.error('Error al cargar niveles:', err);
+      }
+    });
+  }
+
+  abrirModalGrupo(): void {
+    this.formularioGrupo.reset();
+    this.mostrarModalGrupo.set(true);
+  }
+
+  cerrarModalGrupo(): void {
+    this.mostrarModalGrupo.set(false);
+    this.formularioGrupo.reset();
+  }
+
+  guardarGrupo(): void {
+    if (this.formularioGrupo.invalid) {
+      this.formularioGrupo.markAllAsTouched();
+      return;
+    }
+
+    this.guardandoGrupo.set(true);
+    const formValue = this.formularioGrupo.value;
+
+    const data = {
+      letra: formValue.letra.toUpperCase(),
+      correl_grupo: Number(formValue.correl_grupo),
+      nivel_id: Number(formValue.nivel_id),
+      establecimiento_codigo: this.codigo,
+      capacidad_atencion: Number(formValue.capacidad_atencion),
+      capacidad_fisica: Number(formValue.capacidad_fisica)
+    };
+
+    this.grupoService.crearGrupo(data).subscribe({
+      next: () => {
+        this.guardandoGrupo.set(false);
+        this.cerrarModalGrupo();
+        this.cargarGrupos();
+      },
+      error: (err) => {
+        console.error('Error al crear grupo:', err);
+        alert('Error al crear el grupo. Por favor, intenta nuevamente.');
+        this.guardandoGrupo.set(false);
+      }
+    });
+  }
+
+  eliminarGrupo(id: number, letra: string): void {
+    if (!confirm(`¿Estás seguro de eliminar el grupo ${letra}?`)) {
+      return;
+    }
+
+    this.grupoService.eliminarGrupo(id).subscribe({
+      next: () => {
+        this.cargarGrupos();
+      },
+      error: (err) => {
+        console.error('Error al eliminar grupo:', err);
+        alert('Error al eliminar el grupo');
+      }
+    });
   }
 
   /**

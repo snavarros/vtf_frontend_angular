@@ -60,7 +60,7 @@ export class ListaEntidadesRegionalesComponent implements OnInit {
     });
   }
 
-  eliminarEntidadRegional(id: number, entidadNombre: string, regionNombre: string): void {
+  eliminarEntidadRegional(id: string, entidadNombre: string, regionNombre: string): void {
     if (!this.puedeEliminar()) {
       alert('No tienes permisos para eliminar entidades regionales');
       return;

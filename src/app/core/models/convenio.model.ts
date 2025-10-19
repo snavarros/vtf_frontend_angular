@@ -1,9 +1,9 @@
-import { Entidad } from './entidad.model';
+import { EntidadRegional } from './entidad.model';
 import { Establecimiento } from './establecimiento.model';
 
 export interface Convenio {
   id: string; // UUID
-  entidad: Entidad;
+  entidad_regional: EntidadRegional;
   establecimiento: Establecimiento;
   fecha_inicio: string;
   fecha_termino: string | null;
@@ -12,7 +12,7 @@ export interface Convenio {
 }
 
 export interface CrearConvenioRequest {
-  entidad_id: number;
+  entidad_regional_id: string;
   establecimiento_codigo: string;
   fecha_inicio: string; // YYYY-MM-DD
   fecha_termino: string | null; // YYYY-MM-DD o null
@@ -20,7 +20,7 @@ export interface CrearConvenioRequest {
 }
 
 export interface ActualizarConvenioRequest {
-  entidad_id: number;
+  entidad_regional_id: string;
   establecimiento_codigo: string;
   fecha_inicio: string; // YYYY-MM-DD
   fecha_termino: string | null; // YYYY-MM-DD o null

@@ -37,10 +37,10 @@ export class ConvenioService {
   }
 
   /**
-   * Obtener convenios por entidad
+   * Obtener convenios por entidad regional
    */
-  getConveniosPorEntidad(entidadId: number): Observable<Convenio[]> {
-    return this.http.get<Convenio[]>(`${this.apiUrl}/entidad/${entidadId}`);
+  getConveniosPorEntidadRegional(entidadRegionalId: string): Observable<Convenio[]> {
+    return this.http.get<Convenio[]>(`${this.apiUrl}/entidad-regional/${entidadRegionalId}`);
   }
 
   /**

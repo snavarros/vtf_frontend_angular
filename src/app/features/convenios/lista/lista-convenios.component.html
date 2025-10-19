@@ -102,8 +102,9 @@
                 @for (convenio of convenios(); track convenio.id) {
                   <tr class="hover:bg-gray-50 transition duration-150">
                     <td class="px-6 py-4">
-                      <div class="text-sm font-medium text-gray-900">{{ convenio.entidad.nombre }}</div>
-                      <div class="text-sm text-gray-500">RUT: {{ convenio.entidad.rut }}</div>
+                      <div class="text-sm font-medium text-gray-900">{{ convenio.entidad_regional.entidad.nombre }}</div>
+                      <div class="text-sm text-gray-500">RUT: {{ convenio.entidad_regional.entidad.rut }}</div>
+                      <div class="text-sm text-gray-500">Región: {{ convenio.entidad_regional.region.nombre }}</div>
                     </td>
                     <td class="px-6 py-4">
                       <div class="text-sm font-medium text-gray-900">{{ convenio.establecimiento.nombre }}</div>
@@ -156,7 +157,7 @@
                           }
                           @if (puedeEliminar()) {
                             <button
-                              (click)="eliminarConvenio(convenio.id, convenio.entidad.nombre, convenio.establecimiento.nombre)"
+                              (click)="eliminarConvenio(convenio.id, convenio.entidad_regional.entidad.nombre, convenio.establecimiento.nombre)"
                               class="text-red-600 hover:text-red-900 transition duration-150"
                               title="Eliminar"
                             >

@@ -6,7 +6,7 @@ import { ConvenioService } from '../../../core/services/convenio.service';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
-import { Entidad } from '../../../core/models/entidad.model';
+import { EntidadRegional } from '../../../core/models/entidad.model';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 
 @Component({
@@ -26,7 +26,7 @@ export class CrearConvenioComponent implements OnInit {
   formulario!: FormGroup;
   loading = signal(false);
   error = signal('');
-  entidades = signal<Entidad[]>([]);
+  entidadesRegionales = signal<EntidadRegional[]>([]);
   establecimientos = signal<Establecimiento[]>([]);
 
   ngOnInit(): void {
@@ -36,7 +36,7 @@ export class CrearConvenioComponent implements OnInit {
 
   private inicializarFormulario(): void {
     this.formulario = this.fb.group({
-      entidad_id: ['', [Validators.required]],
+      entidad_regional_id: ['', [Validators.required]],
       establecimiento_codigo: ['', [Validators.required]],
       fecha_inicio: ['', [Validators.required]],
       fecha_termino: [''],
@@ -45,9 +45,9 @@ export class CrearConvenioComponent implements OnInit {
   }
 
   private cargarDatos(): void {
-    this.entidadService.getEntidades().subscribe({
-      next: (data) => this.entidades.set(data.filter(e => e.activa)),
-      error: (err) => console.error('Error al cargar entidades:', err)
+    this.entidadService.getEntidadesRegionales().subscribe({
+      next: (data) => this.entidadesRegionales.set(data.filter(er => er.activa)),
+      error: (err) => console.error('Error al cargar entidades regionales:', err)
     });
 
     this.establecimientoService.getEstablecimientos().subscribe({
@@ -69,7 +69,7 @@ export class CrearConvenioComponent implements OnInit {
     const formValue = this.formulario.value;
 
     const data = {
-      entidad_id: Number(formValue.entidad_id),
+      entidad_regional_id: formValue.entidad_regional_id,
       establecimiento_codigo: formValue.establecimiento_codigo,
       fecha_inicio: formValue.fecha_inicio,
       fecha_termino: formValue.fecha_termino || null,

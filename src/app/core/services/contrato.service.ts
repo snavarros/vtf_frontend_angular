@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { environment } from "../../../environments/environment";
 import { Observable } from "rxjs";
-import { Contrato, CrearContratoRequest } from "../models/contrato.model";
+import { Contrato, CrearContratoRequest, ActualizarContratoRequest } from "../models/contrato.model";
 
 @Injectable({
   providedIn: 'root'
@@ -42,7 +42,7 @@ export class ContratoService {
   /**
    * Actualizar un contrato existente
    */
-  actualizarContrato(id: string, data: CrearContratoRequest): Observable<void> {
+  actualizarContrato(id: string, data: ActualizarContratoRequest): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}`, data);
   }
 

@@ -69,7 +69,7 @@ export class CrearEntidadRegionalComponent implements OnInit {
     const formValue = this.formulario.value;
 
     const data = {
-      entidad_id: Number(formValue.entidad_id),
+      entidad_id: formValue.entidad_id,
       region_codigo: Number(formValue.region_codigo),
       fecha_inicio: formValue.fecha_inicio,
       fecha_termino: formValue.fecha_termino || null,

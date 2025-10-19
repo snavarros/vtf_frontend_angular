@@ -6,7 +6,7 @@ import { ConvenioService } from '../../../core/services/convenio.service';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
-import { Entidad } from '../../../core/models/entidad.model';
+import { EntidadRegional } from '../../../core/models/entidad.model';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 import { Convenio } from '../../../core/models/convenio.model';
 
@@ -29,7 +29,7 @@ export class EditarConvenioComponent implements OnInit {
   loading = signal(true);
   saving = signal(false);
   error = signal('');
-  entidades = signal<Entidad[]>([]);
+  entidadesRegionales = signal<EntidadRegional[]>([]);
   establecimientos = signal<Establecimiento[]>([]);
   id = '';
 
@@ -41,7 +41,7 @@ export class EditarConvenioComponent implements OnInit {
 
   private inicializarFormulario(): void {
     this.formulario = this.fb.group({
-      entidad_id: ['', [Validators.required]],
+      entidad_regional_id: ['', [Validators.required]],
       establecimiento_codigo: ['', [Validators.required]],
       fecha_inicio: ['', [Validators.required]],
       fecha_termino: [''],
@@ -50,10 +50,10 @@ export class EditarConvenioComponent implements OnInit {
   }
 
   private cargarDatos(): void {
-    // Cargar entidades
-    this.entidadService.getEntidades().subscribe({
-      next: (data) => this.entidades.set(data.filter(e => e.activa)),
-      error: (err) => console.error('Error al cargar entidades:', err)
+    // Cargar entidades regionales
+    this.entidadService.getEntidadesRegionales().subscribe({
+      next: (data) => this.entidadesRegionales.set(data.filter(er => er.activa)),
+      error: (err) => console.error('Error al cargar entidades regionales:', err)
     });
 
     // Cargar establecimientos
@@ -82,7 +82,7 @@ export class EditarConvenioComponent implements OnInit {
     const fechaTermino = convenio.fecha_termino ? convenio.fecha_termino.split('T')[0] : '';
 
     this.formulario.patchValue({
-      entidad_id: convenio.entidad.id,
+      entidad_regional_id: convenio.entidad_regional.id,
       establecimiento_codigo: convenio.establecimiento.codigo,
       fecha_inicio: fechaInicio,
       fecha_termino: fechaTermino,
@@ -103,7 +103,7 @@ export class EditarConvenioComponent implements OnInit {
     const formValue = this.formulario.value;
 
     const data = {
-      entidad_id: Number(formValue.entidad_id),
+      entidad_regional_id: formValue.entidad_regional_id,
       establecimiento_codigo: formValue.establecimiento_codigo,
       fecha_inicio: formValue.fecha_inicio,
       fecha_termino: formValue.fecha_termino || null,
