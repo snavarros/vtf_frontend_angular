@@ -50,6 +50,6 @@ export class GrupoService {
    * Eliminar un grupo
    */
   eliminarGrupo(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
   }
 }

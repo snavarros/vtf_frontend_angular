@@ -43,7 +43,7 @@ export class DocumentoService {
    * Eliminar un documento
    */
   eliminarDocumento(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
   }
 
   /**
@@ -71,7 +71,7 @@ export class DocumentoService {
    * Desasociar documento de un convenio
    */
   desasociarDocumentoDeConvenio(convenioId: string, documentoId: number): Observable<any> {
-    return this.http.delete<any>(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`);
+    return this.http.delete(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`, { responseType: 'text' });
   }
 
   /**
