@@ -42,14 +42,14 @@ export class GrupoService {
   /**
    * Actualizar un grupo existente
    */
-  actualizarGrupo(id: number, data: ActualizarGrupoRequest): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}`, data);
+  actualizarGrupo(id: number, data: ActualizarGrupoRequest): Observable<Grupo> {
+    return this.http.put<Grupo>(`${this.apiUrl}/${id}`, data);
   }
 
   /**
    * Eliminar un grupo
    */
-  eliminarGrupo(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  eliminarGrupo(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 }
