@@ -180,8 +180,8 @@ export class CrearEntidadComponent implements OnInit {
       comuna_id: Number(formValue.comuna_id),
       rut_representante: formValue.rut_representante,
       nombre_representante: formValue.nombre_representante,
-      email_representante: formValue.email_representante,
-      telefono_representante: formValue.telefono_representante,
+      email_representante: [formValue.email_representante], // Convertir a array
+      telefono_representante: [formValue.telefono_representante], // Convertir a array
       activa: formValue.activa
     };
 

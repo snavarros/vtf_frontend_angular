@@ -26,8 +26,8 @@ export interface CrearEntidadRequest {
   comuna_id: number;
   rut_representante: string;
   nombre_representante: string;
-  email_representante: string;
-  telefono_representante: string;
+  email_representante: string[];
+  telefono_representante: string[];
   activa: boolean;
 }
 
@@ -38,8 +38,8 @@ export interface ActualizarEntidadRequest {
   comuna_id: number;
   rut_representante: string;
   nombre_representante: string;
-  email_representante: string;
-  telefono_representante: string;
+  email_representante: string[];
+  telefono_representante: string[];
   activa: boolean;
 }
 
