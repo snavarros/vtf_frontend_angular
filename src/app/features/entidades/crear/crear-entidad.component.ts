@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { RegionService } from '../../../core/services/region.service';
 import { ProvinciaService } from '../../../core/services/provincia.service';
@@ -60,8 +60,8 @@ export class CrearEntidadComponent implements OnInit {
       comuna_id: [{ value: '', disabled: true }, [Validators.required]],
       rut_representante: ['', [Validators.required, Validators.maxLength(12)]],
       nombre_representante: ['', [Validators.required, Validators.maxLength(255)]],
-      email_representante: ['', [Validators.required, Validators.email]],
-      telefono_representante: ['', [Validators.required]],
+      email_representante: this.fb.array([this.fb.control('', [Validators.required, Validators.email])]),
+      telefono_representante: this.fb.array([this.fb.control('', [Validators.required])]),
       activa: [true, [Validators.required]]
     });
 
@@ -144,6 +144,37 @@ export class CrearEntidadComponent implements OnInit {
     });
   }
 
+  // Getters para FormArrays
+  get emailsRepresentante(): FormArray {
+    return this.formulario.get('email_representante') as FormArray;
+  }
+
+  get telefonosRepresentante(): FormArray {
+    return this.formulario.get('telefono_representante') as FormArray;
+  }
+
+  // Métodos para emails
+  agregarEmail(): void {
+    this.emailsRepresentante.push(this.fb.control('', [Validators.required, Validators.email]));
+  }
+
+  eliminarEmail(index: number): void {
+    if (this.emailsRepresentante.length > 1) {
+      this.emailsRepresentante.removeAt(index);
+    }
+  }
+
+  // Métodos para teléfonos
+  agregarTelefono(): void {
+    this.telefonosRepresentante.push(this.fb.control('', [Validators.required]));
+  }
+
+  eliminarTelefono(index: number): void {
+    if (this.telefonosRepresentante.length > 1) {
+      this.telefonosRepresentante.removeAt(index);
+    }
+  }
+
   onSubmit(): void {
     // Validar manualmente los campos deshabilitados
     const provinciaControl = this.formulario.get('provincia');
@@ -180,8 +211,8 @@ export class CrearEntidadComponent implements OnInit {
       comuna_id: Number(formValue.comuna_id),
       rut_representante: formValue.rut_representante,
       nombre_representante: formValue.nombre_representante,
-      email_representante: [formValue.email_representante], // Convertir a array
-      telefono_representante: [formValue.telefono_representante], // Convertir a array
+      email_representante: formValue.email_representante.filter((e: string) => e.trim() !== ''),
+      telefono_representante: formValue.telefono_representante.filter((t: string) => t.trim() !== ''),
       activa: formValue.activa
     };
 
