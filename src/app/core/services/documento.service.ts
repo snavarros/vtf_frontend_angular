@@ -28,22 +28,22 @@ export class DocumentoService {
   /**
    * Crear un nuevo documento
    */
-  crearDocumento(data: CrearDocumentoRequest): Observable<void> {
-    return this.http.post<void>(this.apiUrl, data);
+  crearDocumento(data: CrearDocumentoRequest): Observable<Documento> {
+    return this.http.post<Documento>(this.apiUrl, data);
   }
 
   /**
    * Actualizar un documento existente
    */
-  actualizarDocumento(id: number, data: ActualizarDocumentoRequest): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}`, data);
+  actualizarDocumento(id: number, data: ActualizarDocumentoRequest): Observable<Documento> {
+    return this.http.put<Documento>(`${this.apiUrl}/${id}`, data);
   }
 
   /**
    * Eliminar un documento
    */
-  eliminarDocumento(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  eliminarDocumento(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 
   /**
@@ -63,15 +63,15 @@ export class DocumentoService {
   /**
    * Asociar documento a un convenio
    */
-  asociarDocumentoAConvenio(convenioId: string, documentoId: number): Observable<void> {
-    return this.http.post<void>(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`, {});
+  asociarDocumentoAConvenio(convenioId: string, documentoId: number): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`, {});
   }
 
   /**
    * Desasociar documento de un convenio
    */
-  desasociarDocumentoDeConvenio(convenioId: string, documentoId: number): Observable<void> {
-    return this.http.delete<void>(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`);
+  desasociarDocumentoDeConvenio(convenioId: string, documentoId: number): Observable<any> {
+    return this.http.delete<any>(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`);
   }
 
   /**
