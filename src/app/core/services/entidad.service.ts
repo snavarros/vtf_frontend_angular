@@ -38,7 +38,7 @@ export class EntidadService {
   /**
    * Obtener entidad por ID
    */
-  getEntidad(id: number): Observable<Entidad> {
+  getEntidad(id: string): Observable<Entidad> {
     return this.http.get<Entidad>(`${this.apiUrl}/${id}`);
   }
 
@@ -59,14 +59,14 @@ export class EntidadService {
   /**
    * Actualizar entidad existente
    */
-  actualizarEntidad(id: number, data: ActualizarEntidadRequest): Observable<void> {
+  actualizarEntidad(id: string, data: ActualizarEntidadRequest): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}`, data);
   }
 
   /**
    * Eliminar entidad
    */
-  eliminarEntidad(id: number): Observable<void> {
+  eliminarEntidad(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
@@ -89,7 +89,7 @@ export class EntidadService {
   /**
    * Obtener regiones donde opera una entidad
    */
-  getRegionesByEntidad(entidadId: number): Observable<EntidadRegional[]> {
+  getRegionesByEntidad(entidadId: string): Observable<EntidadRegional[]> {
     return this.http.get<EntidadRegional[]>(`${this.apiUrl}/${entidadId}/regiones`);
   }
 

@@ -59,7 +59,7 @@ export class ListaEntidadesComponent implements OnInit {
     });
   }
 
-  eliminarEntidad(id: number, nombre: string): void {
+  eliminarEntidad(id: string, nombre: string): void {
     if (!this.puedeEliminar()) {
       alert('No tienes permisos para eliminar entidades');
       return;

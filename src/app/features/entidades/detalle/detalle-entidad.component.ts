@@ -21,12 +21,12 @@ export class DetalleEntidadComponent implements OnInit {
   entidad = signal<Entidad | null>(null);
   loading = signal(true);
   error = signal('');
-  id = 0;
+  id = '';
 
   puedeEditar = signal(false);
 
   ngOnInit(): void {
-    this.id = Number(this.route.snapshot.paramMap.get('id') || '0');
+    this.id = this.route.snapshot.paramMap.get('id') || '';
     this.verificarPermisos();
     this.cargarEntidad();
   }

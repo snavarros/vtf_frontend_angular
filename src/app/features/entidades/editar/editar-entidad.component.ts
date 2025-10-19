@@ -26,7 +26,7 @@ export class EditarEntidadComponent implements OnInit {
   saving = signal(false);
   error = signal('');
   comunas = signal<Comuna[]>([]);
-  id = 0;
+  id = '';
 
   tiposEntidad: { value: TipoEntidad; label: string }[] = [
     { value: 'ONG', label: 'ONG' },
@@ -38,7 +38,7 @@ export class EditarEntidadComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.id = Number(this.route.snapshot.paramMap.get('id') || '0');
+    this.id = this.route.snapshot.paramMap.get('id') || '';
     this.inicializarFormulario();
     this.cargarDatos();
   }

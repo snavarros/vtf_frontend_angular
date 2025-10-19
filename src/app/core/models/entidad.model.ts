@@ -3,7 +3,7 @@
 import { Comuna } from './comuna.model';
 
 export interface Entidad {
-  id: number;
+  id: string;
   rut: string;
   nombre: string;
   tipo: TipoEntidad;
@@ -57,7 +57,7 @@ export interface EntidadRegional {
 }
 
 export interface CrearEntidadRegionalRequest {
-  entidad_id: number;
+  entidad_id: string;
   region_codigo: number;
   fecha_inicio: string; // "YYYY-MM-DD"
   fecha_termino: string | null; // "YYYY-MM-DD" o null
@@ -65,7 +65,7 @@ export interface CrearEntidadRegionalRequest {
 }
 
 export interface ActualizarEntidadRegionalRequest {
-  entidad_id: number;
+  entidad_id: string;
   region_codigo: number;
   fecha_inicio: string;
   fecha_termino: string | null;
