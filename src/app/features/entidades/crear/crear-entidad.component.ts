@@ -11,11 +11,13 @@ import { Region } from '../../../core/models/region.model';
 import { Provincia } from '../../../core/models/provincia.model';
 import { Comuna } from '../../../core/models/comuna.model';
 import { TipoEntidad } from '../../../core/models/entidad.model';
+import { CustomValidators } from '../../../core/validators/custom-validators';
+import { RutFormatDirective } from '../../../core/directives/rut-format.directive';
 
 @Component({
   selector: 'app-crear-entidad',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent, RutFormatDirective],
   templateUrl: './crear-entidad.component.html'
 })
 export class CrearEntidadComponent implements OnInit {
@@ -51,17 +53,17 @@ export class CrearEntidadComponent implements OnInit {
 
   private inicializarFormulario(): void {
     this.formulario = this.fb.group({
-      rut: ['', [Validators.required, Validators.maxLength(12)]],
+      rut: ['', [Validators.required, Validators.maxLength(12), CustomValidators.rut()]],
       nombre: ['', [Validators.required, Validators.maxLength(255)]],
       tipo: ['', [Validators.required]],
       // Selección en cascada: Región → Provincia → Comuna
       region: ['', [Validators.required]],
       provincia: [{ value: '', disabled: true }, [Validators.required]],
       comuna_id: [{ value: '', disabled: true }, [Validators.required]],
-      rut_representante: ['', [Validators.required, Validators.maxLength(12)]],
+      rut_representante: ['', [Validators.required, Validators.maxLength(12), CustomValidators.rut()]],
       nombre_representante: ['', [Validators.required, Validators.maxLength(255)]],
       email_representante: this.fb.array([this.fb.control('', [Validators.required, Validators.email])]),
-      telefono_representante: this.fb.array([this.fb.control('', [Validators.required])]),
+      telefono_representante: this.fb.array([this.fb.control('', [Validators.required, CustomValidators.telefonoCelular()])]),
       activa: [true, [Validators.required]]
     });
 
@@ -166,7 +168,7 @@ export class CrearEntidadComponent implements OnInit {
 
   // Métodos para teléfonos
   agregarTelefono(): void {
-    this.telefonosRepresentante.push(this.fb.control('', [Validators.required]));
+    this.telefonosRepresentante.push(this.fb.control('', [Validators.required, CustomValidators.telefonoCelular()]));
   }
 
   eliminarTelefono(index: number): void {

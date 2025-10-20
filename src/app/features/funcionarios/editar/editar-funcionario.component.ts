@@ -148,7 +148,7 @@ export class EditarFuncionarioComponent implements OnInit {
 
   private cargarFormulario(funcionario: Funcionario): void {
     // Primero cargar la comuna para obtener su jerarquia
-    this.comunaService.getComuna(funcionario.comuna_id).subscribe({
+    this.comunaService.getComuna(funcionario.comuna.id).subscribe({
       next: (comuna) => {
         // Cargar provincias de la region
         this.provinciaService.getProvinciasPorRegion(comuna.provincia.region.codigo).subscribe({
@@ -162,6 +162,8 @@ export class EditarFuncionarioComponent implements OnInit {
                 this.comunas.set(comunas);
                 this.formulario.get('comuna_id')?.enable();
 
+                console.log(typeof funcionario.comuna.id);
+
                 // Establecer valores del formulario
                 this.formulario.patchValue({
                   rut: funcionario.rut,
@@ -174,7 +176,7 @@ export class EditarFuncionarioComponent implements OnInit {
                   direccion_numero: funcionario.direccion_numero,
                   region: comuna.provincia.region.codigo,
                   provincia: comuna.provincia.id,
-                  comuna_id: funcionario.comuna_id,
+                  comuna_id: String(funcionario.comuna.id),
                   fecha_nacimiento: funcionario.fecha_nacimiento,
                   sexo: funcionario.sexo,
                   nacionalidad: funcionario.nacionalidad,
@@ -216,7 +218,7 @@ export class EditarFuncionarioComponent implements OnInit {
       telefono: formValue.telefono,
       direccion: formValue.direccion,
       direccion_numero: formValue.direccion_numero,
-      comuna_id: Number(formValue.comuna_id),
+      comuna_id: formValue.comuna_id,
       fecha_nacimiento: formValue.fecha_nacimiento,
       sexo: formValue.sexo,
       nacionalidad: formValue.nacionalidad,

@@ -234,14 +234,6 @@ export class CrearEstablecimientoComponent implements OnInit {
       return fecha ? `${fecha} 00:00:00` : '';
     };
 
-    // Normalizar texto: convertir a minúsculas y quitar acentos
-    const normalizar = (texto: string) => {
-      return texto
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    };
-
     const data = {
       codigo: formValue.codigo,
       rbd: formValue.rbd,
@@ -259,10 +251,10 @@ export class CrearEstablecimientoComponent implements OnInit {
       email: formValue.email || null,
       comuna: Number(formValue.comuna),
       modalidad: Number(formValue.modalidad),
-      dependencia: normalizar(formValue.dependencia),
-      jornada: normalizar(formValue.jornada),
-      administracion: normalizar(formValue.administracion),
-      financiamiento: normalizar(formValue.financiamiento),
+      dependencia: formValue.dependencia,
+      jornada: formValue.jornada,
+      administracion: formValue.administracion,
+      financiamiento: formValue.financiamiento,
       capacidad_atencion: 0, // Agregar estos campos según necesites
       capacidad_fisica: 0
     };

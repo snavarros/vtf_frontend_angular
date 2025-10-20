@@ -1,0 +1,177 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <button
+            (click)="volver()"
+            class="mr-4 text-gray-500 hover:text-gray-700"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">Detalle de Funcionario</h1>
+            @if (funcionario()) {
+              <p class="mt-2 text-gray-600">{{ funcionario()!.nombre }} {{ funcionario()!.primer_apellido }} {{ funcionario()!.segundo_apellido }}</p>
+            }
+          </div>
+        </div>
+        @if (puedeEditar() && funcionario()) {
+          <a
+            [routerLink]="['/funcionarios/editar', funcionario()!.id]"
+            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Editar
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error Message -->
+    @if (error() && !loading()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Content -->
+    @if (!loading() && funcionario()) {
+      <div class="space-y-6">
+        <!-- Información Personal -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            Información Personal
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">RUT</p>
+              <p class="text-base text-gray-900">{{ funcionario()!.rut }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Nombre Completo</p>
+              <p class="text-base text-gray-900 font-semibold">
+                {{ funcionario()!.nombre }} {{ funcionario()!.primer_apellido }} {{ funcionario()!.segundo_apellido || '' }}
+              </p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Nacimiento</p>
+              <p class="text-base text-gray-900">{{ formatearFecha(funcionario()!.fecha_nacimiento) }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Sexo</p>
+              <p class="text-base text-gray-900">{{ formatearSexo(funcionario()!.sexo) }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Nacionalidad</p>
+              <p class="text-base text-gray-900">{{ funcionario()!.nacionalidad || 'N/A' }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Estado Civil</p>
+              <p class="text-base text-gray-900">{{ funcionario()!.estado_civil || 'N/A' }}</p>
+            </div>
+            @if (funcionario()!.etnia) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Etnia</p>
+                <p class="text-base text-gray-900">{{ funcionario()!.etnia }}</p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Información de Contacto -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            Información de Contacto
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-sm font-medium text-gray-500 mb-1">Email</p>
+              <a href="mailto:{{ funcionario()!.email }}" class="text-base text-blue-600 hover:text-blue-800">{{ funcionario()!.email }}</a>
+            </div>
+            @if (funcionario()!.telefono) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Teléfono</p>
+                <a href="tel:{{ funcionario()!.telefono }}" class="text-base text-blue-600 hover:text-blue-800">{{ funcionario()!.telefono }}</a>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Dirección -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Dirección
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <p class="text-sm font-medium text-gray-500 mb-1">Dirección</p>
+              <p class="text-base text-gray-900">{{ funcionario()!.direccion }} {{ funcionario()!.direccion_numero }}</p>
+            </div>
+            @if (loadingComuna()) {
+              <div class="md:col-span-2">
+                <div class="flex items-center">
+                  <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600 mr-2"></div>
+                  <p class="text-sm text-gray-500">Cargando información de ubicación...</p>
+                </div>
+              </div>
+            }
+            @if (!loadingComuna() && comuna()) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Comuna</p>
+                <p class="text-base text-gray-900">{{ comuna()!.nombre }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Provincia</p>
+                <p class="text-base text-gray-900">{{ comuna()!.provincia.nombre }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Región</p>
+                <p class="text-base text-gray-900">{{ comuna()!.provincia.region.nombre }} ({{ comuna()!.provincia.region.abreviacion }})</p>
+              </div>
+            }
+            @if (!loadingComuna() && !comuna()) {
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Comuna</p>
+                <p class="text-base text-gray-900">{{ funcionario()!.comuna.nombre }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>

@@ -144,14 +144,6 @@ export class EditarEstablecimientoComponent implements OnInit {
       return fecha ? `${fecha} 00:00:00` : '';
     };
 
-    // Normalizar texto: convertir a minúsculas y quitar acentos
-    const normalizar = (texto: string) => {
-      return texto
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    };
-
     const data: ActualizarEstablecimientoRequest = {
       codigo: this.codigo,
       rbd: formValue.rbd || null,
@@ -169,10 +161,10 @@ export class EditarEstablecimientoComponent implements OnInit {
       email: formValue.email || null,
       comuna: Number(formValue.comuna),
       modalidad: Number(formValue.modalidad),
-      dependencia: normalizar(formValue.dependencia),
-      jornada: normalizar(formValue.jornada),
-      administracion: normalizar(formValue.administracion),
-      financiamiento: normalizar(formValue.financiamiento),
+      dependencia: formValue.dependencia,
+      jornada: formValue.jornada,
+      administracion: formValue.administracion,
+      financiamiento: formValue.financiamiento,
       capacidad_atencion: Number(formValue.capacidad_atencion),
       capacidad_fisica: Number(formValue.capacidad_fisica)
     };

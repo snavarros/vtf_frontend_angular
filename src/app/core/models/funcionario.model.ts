@@ -1,3 +1,6 @@
+
+import { Comuna } from './comuna.model';
+
 export interface Funcionario {
   id: string; // UUID
   rut: string;
@@ -8,8 +11,7 @@ export interface Funcionario {
   telefono: string  | null;
   direccion: string;
   direccion_numero: number;
-  comuna_id: number;
-  comuna_nombre: string;
+  comuna: Comuna;
   fecha_nacimiento: string | null;
   sexo: string;
   nacionalidad: string | null;

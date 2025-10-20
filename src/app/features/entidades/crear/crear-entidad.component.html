@@ -47,11 +47,19 @@
             <input
               type="text"
               formControlName="rut"
+              rutFormat
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="12.345.678-9"
             />
             @if (formulario.get('rut')?.touched && formulario.get('rut')?.errors) {
-              <p class="mt-1 text-sm text-red-600">RUT requerido</p>
+              <p class="mt-1 text-sm text-red-600">
+                @if (formulario.get('rut')?.errors?.['required']) {
+                  RUT requerido
+                }
+                @if (formulario.get('rut')?.errors?.['rut']) {
+                  {{ formulario.get('rut')?.errors?.['rut'].message }}
+                }
+              </p>
             }
           </div>
 
@@ -160,11 +168,19 @@
             <input
               type="text"
               formControlName="rut_representante"
+              rutFormat
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="12.345.678-9"
             />
             @if (formulario.get('rut_representante')?.touched && formulario.get('rut_representante')?.errors) {
-              <p class="mt-1 text-sm text-red-600">RUT requerido</p>
+              <p class="mt-1 text-sm text-red-600">
+                @if (formulario.get('rut_representante')?.errors?.['required']) {
+                  RUT requerido
+                }
+                @if (formulario.get('rut_representante')?.errors?.['rut']) {
+                  {{ formulario.get('rut_representante')?.errors?.['rut'].message }}
+                }
+              </p>
             }
           </div>
 
@@ -262,7 +278,14 @@
                   }
                 </div>
                 @if (telefonosRepresentante.at($index).touched && telefonosRepresentante.at($index).errors) {
-                  <p class="mt-1 text-sm text-red-600">Teléfono requerido</p>
+                  <p class="mt-1 text-sm text-red-600">
+                    @if (telefonosRepresentante.at($index).errors?.['required']) {
+                      Teléfono requerido
+                    }
+                    @if (telefonosRepresentante.at($index).errors?.['telefonoCelular']) {
+                      {{ telefonosRepresentante.at($index).errors?.['telefonoCelular'].message }}
+                    }
+                  </p>
                 }
               }
             </div>

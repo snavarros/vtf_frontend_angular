@@ -183,6 +183,15 @@ export const routes: Routes = [
       permissions: ['entidad:editar', 'entidad:gestionar']
     }
   },
+  {
+    path: 'entidades-regionales/:id',
+    loadComponent: () =>
+      import('./features/entidades-regionales/detalle/detalle-entidad-regional.component').then(m => m.DetalleEntidadRegionalComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['entidad:leer', 'entidad:gestionar']
+    }
+  },
 
   // Funcionarios
   {
@@ -210,6 +219,15 @@ export const routes: Routes = [
     canActivate: [authGuard, anyPermissionGuard],
     data: {
       permissions: ['funcionario:editar', 'funcionario:gestionar']
+    }
+  },
+  {
+    path: 'funcionarios/:id',
+    loadComponent: () =>
+      import('./features/funcionarios/detalle/detalle-funcionario.component').then(m => m.DetalleFuncionarioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['funcionario:leer', 'funcionario:gestionar']
     }
   },
 
