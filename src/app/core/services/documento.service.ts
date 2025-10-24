@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Documento, CrearDocumentoRequest, ActualizarDocumentoRequest } from '../models/documento.model';
+import { ConvenioDocumentacion } from '../models/convenio-documentacion.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -21,7 +22,7 @@ export class DocumentoService {
   /**
    * Obtener un documento por ID
    */
-  getDocumento(id: number): Observable<Documento> {
+  getDocumento(id: string): Observable<Documento> {
     return this.http.get<Documento>(`${this.apiUrl}/${id}`);
   }
 
@@ -35,14 +36,14 @@ export class DocumentoService {
   /**
    * Actualizar un documento existente
    */
-  actualizarDocumento(id: number, data: ActualizarDocumentoRequest): Observable<Documento> {
+  actualizarDocumento(id: string, data: ActualizarDocumentoRequest): Observable<Documento> {
     return this.http.put<Documento>(`${this.apiUrl}/${id}`, data);
   }
 
   /**
    * Eliminar un documento
    */
-  eliminarDocumento(id: number): Observable<any> {
+  eliminarDocumento(id: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
   }
 
@@ -54,23 +55,23 @@ export class DocumentoService {
   }
 
   /**
-   * Obtener documentos de un convenio
+   * Obtener documentos de un convenio con información completa
    */
-  getDocumentosDeConvenio(convenioId: string): Observable<Documento[]> {
-    return this.http.get<Documento[]>(`${environment.apiUrl}/convenios/${convenioId}/documentos`);
+  getDocumentosDeConvenio(convenioId: string): Observable<ConvenioDocumentacion[]> {
+    return this.http.get<ConvenioDocumentacion[]>(`${environment.apiUrl}/convenios/${convenioId}/documentos`);
   }
 
   /**
    * Asociar documento a un convenio
    */
-  asociarDocumentoAConvenio(convenioId: string, documentoId: number): Observable<any> {
+  asociarDocumentoAConvenio(convenioId: string, documentoId: string): Observable<any> {
     return this.http.post<any>(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`, {});
   }
 
   /**
    * Desasociar documento de un convenio
    */
-  desasociarDocumentoDeConvenio(convenioId: string, documentoId: number): Observable<any> {
+  desasociarDocumentoDeConvenio(convenioId: string, documentoId: string): Observable<any> {
     return this.http.delete(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`, { responseType: 'text' });
   }
 
@@ -101,7 +102,9 @@ export class DocumentoService {
    * Obtener icono según el tipo de archivo
    */
   getIconoPorTipo(nombre: string): string {
+    console.log('Obteniendo icono para el archivo:', nombre);
     const extension = nombre.split('.').pop()?.toLowerCase();
+    console.log('Extensión del archivo:', extension);
 
     switch (extension) {
       case 'pdf':

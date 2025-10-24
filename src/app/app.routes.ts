@@ -108,6 +108,15 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'convenios/:id/agregar-documento',
+    loadComponent: () =>
+      import('./features/convenios/agregar-documento/agregar-documento-convenio.component').then(m => m.AgregarDocumentoConvenioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:crear', 'documentacion:gestionar']
+    }
+  },
+  {
     path: 'convenios/:id',
     loadComponent: () =>
       import('./features/convenios/detalle/detalle-convenios.component').then(m => m.DetalleConvenioComponent),
