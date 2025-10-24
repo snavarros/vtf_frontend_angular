@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Establecimiento,
   CrearEstablecimientoRequest,
   ActualizarEstablecimientoRequest
 } from '../models/establecimiento.model';
+import { EstablecimientoAutocomplete } from '../models/establecimiento-autocomplete.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -48,5 +49,18 @@ export class EstablecimientoService {
    */
   eliminarEstablecimiento(codigo: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${codigo}`);
+  }
+
+  /**
+   * Buscar establecimientos para autocomplete
+   * @param termino Término de búsqueda (código, nombre, RBD, comuna)
+   * @param limite Límite de resultados (opcional, por defecto 15)
+   */
+  buscarEstablecimientos(termino: string, limite?: number): Observable<EstablecimientoAutocomplete[]> {
+    let params = new HttpParams().set('q', termino);
+    if (limite) {
+      params = params.set('limit', limite.toString());
+    }
+    return this.http.get<EstablecimientoAutocomplete[]>(`${this.apiUrl}/buscar`, { params });
   }
 }
