@@ -46,45 +46,49 @@
                 <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
               </div>
             }
-          </div>
 
-          <!-- Autocomplete Results -->
-          @if (showAutocomplete() && searchResults().length > 0) {
-            <div class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-96 rounded-lg py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
-              @for (result of searchResults(); track result.codigo) {
-                <button
-                  (click)="selectEstablecimiento(result)"
-                  class="w-full text-left cursor-pointer select-none relative py-3 px-4 hover:bg-blue-50 transition duration-150"
-                >
-                  <div class="flex items-center justify-between">
-                    <div class="flex-1 min-w-0">
-                      <p class="text-sm font-medium text-gray-900 truncate">
-                        {{ result.nombre }}
-                      </p>
-                      <div class="flex items-center space-x-2 mt-1">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                          {{ result.codigo }}
-                        </span>
-                        @if (result.rbd) {
-                          <span class="text-xs text-gray-500">RBD: {{ result.rbd }}</span>
-                        }
-                        <span class="text-xs text-gray-500">{{ result.comuna }}, {{ result.region }}</span>
+            <!-- Autocomplete Results -->
+            @if (showAutocomplete() && searchResults().length > 0) {
+              <div class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-96 rounded-lg py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+                @for (result of searchResults(); track result.codigo) {
+                  <button
+                    (click)="selectEstablecimiento(result)"
+                    class="w-full text-left cursor-pointer select-none relative py-3 px-4 hover:bg-blue-50 transition duration-150"
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          {{ result.nombre }}
+                        </p>
+                        <div class="flex items-center space-x-2 mt-1">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                            {{ result.codigo }}
+                          </span>
+                          @if (result.rbd) {
+                            <span class="text-xs text-gray-500">RBD: {{ result.rbd }}</span>
+                          }
+                          <span class="text-xs text-gray-500">{{ result.comuna }}, {{ result.region }}</span>
+                        </div>
                       </div>
+                      <svg class="ml-3 h-5 w-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      </svg>
                     </div>
-                    <svg class="ml-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                  </div>
-                </button>
-              }
-            </div>
-          }
+                  </button>
+                }
+              </div>
+            }
 
-          @if (showAutocomplete() && searchTerm() && searchResults().length === 0 && !searchLoading()) {
-            <div class="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-lg py-3 px-4 text-sm text-gray-500">
-              No se encontraron establecimientos con el término "{{ searchTerm() }}"
-            </div>
-          }
+            @if (showAutocomplete() && searchTerm() && searchResults().length === 0 && !searchLoading()) {
+              <div class="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-lg py-4 text-center">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <p class="mt-2 text-sm font-medium text-gray-900">No se encontraron coincidencias</p>
+                <p class="mt-1 text-sm text-gray-500">No hay establecimientos que coincidan con "{{ searchTerm() }}"</p>
+              </div>
+            }
+          </div>
         </div>
       }
 

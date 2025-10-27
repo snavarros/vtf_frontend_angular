@@ -135,7 +135,7 @@ export class DashboardComponent implements OnInit {
     ).subscribe({
       next: (results) => {
         this.searchResults.set(results);
-        this.showAutocomplete.set(results.length > 0);
+        this.showAutocomplete.set(true);
         this.searchLoading.set(false);
       },
       error: (err) => {
