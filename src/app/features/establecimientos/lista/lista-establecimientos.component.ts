@@ -1,13 +1,11 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
-import { EstablecimientoAutocomplete } from '../../../core/models/establecimiento-autocomplete.model';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import * as XLSX from 'xlsx';
 
 type SortField = 'codigo' | 'nombre' | 'comuna' | 'modalidad' | 'estado' | 'dependencia';
 type SortDirection = 'asc' | 'desc';
@@ -22,19 +20,11 @@ type SortDirection = 'asc' | 'desc';
 export class ListaEstablecimientosComponent implements OnInit {
   private readonly establecimientoService = inject(EstablecimientoService);
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
   // Datos originales
   establecimientosOriginales = signal<Establecimiento[]>([]);
   loading = signal(true);
   error = signal('');
-
-  // Autocomplete
-  searchTerm = signal('');
-  searchResults = signal<EstablecimientoAutocomplete[]>([]);
-  showAutocomplete = signal(false);
-  searchLoading = signal(false);
-  private searchSubject = new Subject<string>();
 
   // Filtros
   filtroEstado = signal<string>('todos');
@@ -135,61 +125,6 @@ export class ListaEstablecimientosComponent implements OnInit {
   ngOnInit(): void {
     this.verificarPermisos();
     this.cargarEstablecimientos();
-    this.setupAutocomplete();
-  }
-
-  private setupAutocomplete(): void {
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged(),
-      switchMap(term => {
-        if (term.trim().length < 2) {
-          this.searchResults.set([]);
-          this.showAutocomplete.set(false);
-          return [];
-        }
-        this.searchLoading.set(true);
-        return this.establecimientoService.buscarEstablecimientos(term, 10);
-      })
-    ).subscribe({
-      next: (results) => {
-        this.searchResults.set(results);
-        this.showAutocomplete.set(results.length > 0);
-        this.searchLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Error en búsqueda:', err);
-        this.searchLoading.set(false);
-        this.searchResults.set([]);
-        this.showAutocomplete.set(false);
-      }
-    });
-  }
-
-  onSearchInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.searchTerm.set(value);
-    this.searchSubject.next(value);
-  }
-
-  selectEstablecimiento(establecimiento: EstablecimientoAutocomplete): void {
-    this.router.navigate(['/establecimientos', establecimiento.codigo]);
-    this.searchTerm.set('');
-    this.showAutocomplete.set(false);
-    this.searchResults.set([]);
-  }
-
-  clearSearch(): void {
-    this.searchTerm.set('');
-    this.searchResults.set([]);
-    this.showAutocomplete.set(false);
-  }
-
-  onSearchBlur(): void {
-    // Delay to allow click on autocomplete item
-    setTimeout(() => {
-      this.showAutocomplete.set(false);
-    }, 200);
   }
 
   private verificarPermisos(): void {
@@ -246,6 +181,93 @@ export class ListaEstablecimientosComponent implements OnInit {
     return this.filtroEstado() !== 'todos' ||
            this.filtroDependencia() !== 'todos' ||
            this.filtroTexto() !== '';
+  }
+
+  exportarAExcel(): void {
+    // Obtener los establecimientos actuales (respetando filtros)
+    const establecimientosAExportar = this.establecimientos();
+
+    if (establecimientosAExportar.length === 0) {
+      alert('No hay establecimientos para exportar');
+      return;
+    }
+
+    // Preparar los datos para Excel
+    const datosExcel = establecimientosAExportar.map(est => ({
+      'Código': est.codigo,
+      'RBD': est.rbd || '',
+      'Nombre': est.nombre,
+      'Dirección': est.direccion || '',
+      'Número': est.direccion_numero || '',
+      'Latitud': est.latitud || '',
+      'Longitud': est.longitud || '',
+      'Ruralidad': est.ruralidad,
+      'Zona Extrema': est.zona_extrema ? 'Sí' : 'No',
+      'Estado': est.estado,
+      'Fecha Creación': est.fecha_creacion,
+      'Fecha Apertura': est.fecha_apertura,
+      'Teléfono': est.telefono || '',
+      'Email': est.email || '',
+      'Modalidad': est.modalidad.nombre,
+      'Programa': est.modalidad.programa.nombre,
+      'Comuna': est.comuna.nombre,
+      'Provincia': est.comuna.provincia.nombre,
+      'Región': est.comuna.provincia.region.nombre,
+      'Código Región': est.comuna.provincia.region.codigo,
+      'Dependencia': est.dependencia,
+      'Jornada': est.jornada,
+      'Administración': est.administracion,
+      'Financiamiento': est.financiamiento,
+      'Capacidad Atención': est.capacidad_atencion,
+      'Capacidad Física': est.capacidad_fisica
+    }));
+
+    // Crear libro de trabajo
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExcel);
+    const workbook: XLSX.WorkBook = {
+      Sheets: { 'Establecimientos': worksheet },
+      SheetNames: ['Establecimientos']
+    };
+
+    // Ajustar anchos de columnas
+    const maxWidth = 50;
+    const wscols = [
+      { wch: 12 }, // Código
+      { wch: 12 }, // RBD
+      { wch: maxWidth }, // Nombre
+      { wch: maxWidth }, // Dirección
+      { wch: 10 }, // Número
+      { wch: 12 }, // Latitud
+      { wch: 12 }, // Longitud
+      { wch: 12 }, // Ruralidad
+      { wch: 12 }, // Zona Extrema
+      { wch: 12 }, // Estado
+      { wch: 18 }, // Fecha Creación
+      { wch: 18 }, // Fecha Apertura
+      { wch: 15 }, // Teléfono
+      { wch: 30 }, // Email
+      { wch: 30 }, // Modalidad
+      { wch: 30 }, // Programa
+      { wch: 25 }, // Comuna
+      { wch: 25 }, // Provincia
+      { wch: 30 }, // Región
+      { wch: 12 }, // Código Región
+      { wch: 15 }, // Dependencia
+      { wch: 15 }, // Jornada
+      { wch: 15 }, // Administración
+      { wch: 15 }, // Financiamiento
+      { wch: 15 }, // Capacidad Atención
+      { wch: 15 }, // Capacidad Física
+    ];
+    worksheet['!cols'] = wscols;
+
+    // Generar nombre de archivo con fecha
+    const fecha = new Date().toISOString().split('T')[0];
+    const filtrosActivos = this.tieneFiltrosActivos ? '_filtrado' : '';
+    const nombreArchivo = `establecimientos${filtrosActivos}_${fecha}.xlsx`;
+
+    // Descargar archivo
+    XLSX.writeFile(workbook, nombreArchivo);
   }
 
   eliminarEstablecimiento(codigo: string, nombre: string): void {

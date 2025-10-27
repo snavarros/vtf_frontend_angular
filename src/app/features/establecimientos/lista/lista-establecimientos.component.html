@@ -11,113 +11,34 @@
           <h1 class="text-3xl font-bold text-gray-900">Establecimientos</h1>
           <p class="mt-2 text-gray-600">Gestiona los establecimientos del sistema VTF</p>
         </div>
-        @if (puedeCrear()) {
-          <a
-            routerLink="/establecimientos/crear"
-            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
-          >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Nuevo Establecimiento
-          </a>
-        }
-      </div>
-
-      <!-- Search Autocomplete -->
-      <div class="mt-6 relative max-w-xl">
-        <div class="relative">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-          </div>
-          <input
-            type="text"
-            [value]="searchTerm()"
-            (input)="onSearchInput($event)"
-            (focus)="searchTerm() && showAutocomplete.set(true)"
-            (blur)="onSearchBlur()"
-            placeholder="Buscar por código, nombre, RBD o comuna..."
-            class="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
-          />
-          @if (searchTerm()) {
+        <div class="flex items-center space-x-3">
+          <!-- Botón Exportar a Excel -->
+          @if (establecimientosOriginales().length > 0) {
             <button
-              (click)="clearSearch()"
-              class="absolute inset-y-0 right-0 pr-3 flex items-center"
+              (click)="exportarAExcel()"
+              class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
+              title="Exportar a Excel"
             >
-              <svg class="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12.9,14.5L15.8,19H14L12,15.6L10,19H8.2L11.1,14.5L8.2,10H10L12,13.4L14,10H15.8L12.9,14.5Z"/>
               </svg>
+              Exportar Excel
             </button>
           }
-          @if (searchLoading()) {
-            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-              <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-            </div>
+          @if (puedeCrear()) {
+            <a
+              routerLink="/establecimientos/crear"
+              class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
+            >
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Nuevo Establecimiento
+            </a>
           }
         </div>
-
-        <!-- Autocomplete Results -->
-        @if (showAutocomplete() && searchResults().length > 0) {
-          <div class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-96 rounded-lg py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
-            @for (result of searchResults(); track result.codigo) {
-              <button
-                (click)="selectEstablecimiento(result)"
-                class="w-full text-left cursor-pointer select-none relative py-3 px-4 hover:bg-blue-50 transition duration-150"
-              >
-                <div class="flex items-center justify-between">
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate">
-                      {{ result.nombre }}
-                    </p>
-                    <div class="flex items-center space-x-2 mt-1">
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                        {{ result.codigo }}
-                      </span>
-                      @if (result.rbd) {
-                        <span class="text-xs text-gray-500">RBD: {{ result.rbd }}</span>
-                      }
-                      <span class="text-xs text-gray-500">{{ result.comuna }}, {{ result.region }}</span>
-                    </div>
-                  </div>
-                  <svg class="ml-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                  </svg>
-                </div>
-              </button>
-            }
-          </div>
-        }
-
-        @if (showAutocomplete() && searchTerm() && searchResults().length === 0 && !searchLoading()) {
-          <div class="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-lg py-3 px-4 text-sm text-gray-500">
-            No se encontraron establecimientos con el término "{{ searchTerm() }}"
-          </div>
-        }
       </div>
     </div>
-
-    <!-- Loading State -->
-    @if (loading()) {
-      <div class="flex justify-center items-center py-12">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    }
-
-    <!-- Error State -->
-    @if (error() && !loading()) {
-      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-        <div class="flex items-start">
-          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <div class="ml-3">
-            <p class="text-sm text-red-700">{{ error() }}</p>
-          </div>
-        </div>
-      </div>
-    }
 
     <!-- Filtros -->
     @if (!loading() && !error() && establecimientosOriginales().length > 0) {
@@ -194,7 +115,28 @@
       </div>
     }
 
-    <!-- Establecimientos List -->
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Empty States -->
     @if (!loading() && !error()) {
       @if (establecimientos().length === 0 && establecimientosOriginales().length === 0) {
         <div class="bg-white rounded-lg shadow p-8 text-center">

@@ -17,7 +17,7 @@ export interface Entidad {
   fecha_creacion: string;
 }
 
-export type TipoEntidad = 'ONG' | 'Municipalidad' | 'CorporacionMunicipal' | 'UniversidadPrivada' | 'SLEP' | 'UniversidadEstatal';
+export type TipoEntidad = 'ONG' | 'Municipalidad' | 'Corporacion Municipal' | 'Universidad Privada' | 'SLEP' | 'Universidad Estatal';
 
 export interface CrearEntidadRequest {
   rut: string;

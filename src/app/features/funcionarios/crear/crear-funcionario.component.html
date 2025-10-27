@@ -42,8 +42,12 @@
                 placeholder="12.345.678-9"
               />
               @if (formulario.get('rut')?.touched && formulario.get('rut')?.errors) {
-                <p class="mt-1 text-sm text-red-600">El RUT es requerido</p>
+                @if(formulario.get('rut')?.errors?.['required']) {<p class="mt-1 text-sm text-red-600"> El RUT es requerido.</p>}
+                @if(formulario.get('rut')?.errors?.['maxlength']) {<p class="mt-1 text-sm text-red-600"> El RUT no es demasiado largo.</p>}
+                @if(formulario.get('rut')?.errors?.['rut']) {<p class="mt-1 text-sm text-red-600"> El RUT no es válido.</p>}
               }
+
+              
             </div>
 
             <div>
@@ -114,7 +118,7 @@
                 placeholder="+56912345678"
               />
               @if (formulario.get('telefono')?.touched && formulario.get('telefono')?.errors) {
-                <p class="mt-1 text-sm text-red-600">El teléfono es requerido</p>
+                @if(formulario.get('telefono')?.errors?.['telefonoCelular']) {<p class="mt-1 text-sm text-red-600"> El telefono no es válido.</p>}
               }
             </div>
 

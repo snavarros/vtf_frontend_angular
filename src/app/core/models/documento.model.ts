@@ -1,5 +1,5 @@
 export interface Documento {
-  id: number;
+  id: string;
   tipo: string;
   nombre: string;
   descripcion: string | null;

@@ -13,6 +13,81 @@
         <p class="mt-2 text-gray-600">Aquí puedes gestionar todos los aspectos del Sistema VTF</p>
       </div>
 
+      <!-- Búsqueda de Establecimientos -->
+      @if (user.rol_info.permisos.includes('establecimiento:leer') || user.rol_info.permisos.includes('establecimiento:gestionar')) {
+        <div class="mb-6 bg-white rounded-lg shadow p-4">
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+            <input
+              type="text"
+              [value]="searchTerm()"
+              (input)="onSearchInput($event)"
+              (focus)="searchTerm() && showAutocomplete.set(true)"
+              (blur)="onSearchBlur()"
+              placeholder="Buscar establecimiento por código, nombre, RBD o comuna..."
+              class="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+            />
+            @if (searchTerm()) {
+              <button
+                (click)="clearSearch()"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                <svg class="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            }
+            @if (searchLoading()) {
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+              </div>
+            }
+          </div>
+
+          <!-- Autocomplete Results -->
+          @if (showAutocomplete() && searchResults().length > 0) {
+            <div class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-96 rounded-lg py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+              @for (result of searchResults(); track result.codigo) {
+                <button
+                  (click)="selectEstablecimiento(result)"
+                  class="w-full text-left cursor-pointer select-none relative py-3 px-4 hover:bg-blue-50 transition duration-150"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium text-gray-900 truncate">
+                        {{ result.nombre }}
+                      </p>
+                      <div class="flex items-center space-x-2 mt-1">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                          {{ result.codigo }}
+                        </span>
+                        @if (result.rbd) {
+                          <span class="text-xs text-gray-500">RBD: {{ result.rbd }}</span>
+                        }
+                        <span class="text-xs text-gray-500">{{ result.comuna }}, {{ result.region }}</span>
+                      </div>
+                    </div>
+                    <svg class="ml-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </div>
+                </button>
+              }
+            </div>
+          }
+
+          @if (showAutocomplete() && searchTerm() && searchResults().length === 0 && !searchLoading()) {
+            <div class="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-lg py-3 px-4 text-sm text-gray-500">
+              No se encontraron establecimientos con el término "{{ searchTerm() }}"
+            </div>
+          }
+        </div>
+      }
+
       <!-- Admin Section -->
       @if (user.rol === 'ENCARGADO_DIRNAC') {
         <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg shadow-lg p-6 mb-8">

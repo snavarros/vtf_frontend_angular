@@ -12,6 +12,8 @@ import {
 } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
+//TODO: Al crear una entidad si el token expiro arroja error y no lo crea porque expiro token y debe autenticarse nuevamente
+
 @Injectable({
   providedIn: 'root'
 })

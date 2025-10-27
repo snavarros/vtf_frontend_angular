@@ -40,10 +40,10 @@ export class CrearEntidadComponent implements OnInit {
   tiposEntidad: { value: TipoEntidad; label: string }[] = [
     { value: 'ONG', label: 'ONG' },
     { value: 'Municipalidad', label: 'Municipalidad' },
-    { value: 'CorporacionMunicipal', label: 'Corporación Municipal' },
-    { value: 'UniversidadPrivada', label: 'Universidad Privada' },
+    { value: 'Corporacion Municipal', label: 'Corporación Municipal' },
+    { value: 'Universidad Privada', label: 'Universidad Privada' },
     { value: 'SLEP', label: 'SLEP' },
-    { value: 'UniversidadEstatal', label: 'Universidad Estatal' }
+    { value: 'Universidad Estatal', label: 'Universidad Estatal' }
   ];
 
   ngOnInit(): void {

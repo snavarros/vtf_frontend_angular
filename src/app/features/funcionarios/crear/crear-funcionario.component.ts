@@ -10,6 +10,7 @@ import { NavbarComponent } from '../../../core/components/navbar/navbar.componen
 import { Region } from '../../../core/models/region.model';
 import { Provincia } from '../../../core/models/provincia.model';
 import { Comuna } from '../../../core/models/comuna.model';
+import { CustomValidators } from '../../../core/validators/custom-validators';
 
 @Component({
   selector: 'app-crear-funcionario',
@@ -36,16 +37,17 @@ export class CrearFuncionarioComponent implements OnInit {
   ngOnInit(): void {
     this.inicializarFormulario();
     this.cargarDatos();
+
   }
 
   private inicializarFormulario(): void {
     this.formulario = this.fb.group({
-      rut: ['', [Validators.required, Validators.maxLength(12)]],
+      rut: ['', [Validators.required, Validators.maxLength(12), CustomValidators.rut()]],
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
       primer_apellido: ['', [Validators.required, Validators.maxLength(100)]],
       segundo_apellido: [''],
       email: ['', [Validators.required, Validators.email]],
-      telefono: [''],
+      telefono: ['', [Validators.required,CustomValidators.telefonoCelular()]],
       direccion: ['', [Validators.required]],
       direccion_numero: ['', [Validators.required, Validators.min(0)]],
       region: ['', [Validators.required]],
@@ -57,6 +59,22 @@ export class CrearFuncionarioComponent implements OnInit {
       etnia: [''],
       estado_civil: ['']
     });
+
+    this.formulario.get('rut')?.valueChanges.subscribe(value => {
+      const formatted = CustomValidators.formatearRut(value);
+      if (value !== formatted) {
+        this.formulario.get('rut')?.setValue(formatted, { emitEvent: false });
+      }
+    });
+
+    this.formulario.get('telefono')?.valueChanges.subscribe(value => {
+      const formatted = CustomValidators.formatearTelefono(value);
+      if (value !== formatted) {
+        this.formulario.get('telefono')?.setValue(formatted, { emitEvent: false });
+      }
+    });
+
+   
 
     this.formulario.get('region')?.valueChanges.subscribe(regionCodigo => {
       this.onRegionChange(regionCodigo);

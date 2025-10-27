@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { EntidadService } from '../../core/services/entidad.service';
 import { EstablecimientoService } from '../../core/services/establecimiento.service';
@@ -8,6 +8,9 @@ import { ConvenioService } from '../../core/services/convenio.service';
 import { NavbarComponent } from '../../core/components/navbar/navbar.component';
 import { FuncionarioService } from '../../core/services/funcionario.service';
 import { ContratoService } from '../../core/services/contrato.service';
+import { EstablecimientoAutocomplete } from '../../core/models/establecimiento-autocomplete.model';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,8 +23,9 @@ export class DashboardComponent implements OnInit {
   private readonly entidadService = inject(EntidadService);
   private readonly establecimientoService = inject(EstablecimientoService);
   private readonly convenioService = inject(ConvenioService);
-  private readonly funcionarioService = inject(FuncionarioService)
-  private readonly contratoService = inject(ContratoService)
+  private readonly funcionarioService = inject(FuncionarioService);
+  private readonly contratoService = inject(ContratoService);
+  private readonly router = inject(Router);
 
   currentUser = this.authService.currentUser;
   loading = signal(true);
@@ -33,6 +37,13 @@ export class DashboardComponent implements OnInit {
   totalConvenios = signal<number>(0);
   totalFuncionarios = signal<number>(0);
   totalContratos = signal<number>(0);
+
+  // Autocomplete para búsqueda de establecimientos
+  searchTerm = signal('');
+  searchResults = signal<EstablecimientoAutocomplete[]>([]);
+  showAutocomplete = signal(false);
+  searchLoading = signal(false);
+  private searchSubject = new Subject<string>();
 
   ngOnInit(): void {
     // Forzar la carga del perfil si no está disponible
@@ -48,6 +59,7 @@ export class DashboardComponent implements OnInit {
       this.loading.set(false);
       this.cargarDatos();
     }
+    this.setupAutocomplete();
   }
 
   private cargarDatos(): void {
@@ -105,5 +117,59 @@ export class DashboardComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  private setupAutocomplete(): void {
+    this.searchSubject.pipe(
+      debounceTime(700),
+      distinctUntilChanged(),
+      switchMap(term => {
+        if (term.trim().length < 2) {
+          this.searchResults.set([]);
+          this.showAutocomplete.set(false);
+          return [];
+        }
+        this.searchLoading.set(true);
+        return this.establecimientoService.buscarEstablecimientos(term, 10);
+      })
+    ).subscribe({
+      next: (results) => {
+        this.searchResults.set(results);
+        this.showAutocomplete.set(results.length > 0);
+        this.searchLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error en búsqueda:', err);
+        this.searchLoading.set(false);
+        this.searchResults.set([]);
+        this.showAutocomplete.set(false);
+      }
+    });
+  }
+
+  onSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.searchTerm.set(value);
+    this.searchSubject.next(value);
+  }
+
+  selectEstablecimiento(establecimiento: EstablecimientoAutocomplete): void {
+    this.router.navigate(['/establecimientos', establecimiento.codigo]);
+    this.searchTerm.set('');
+    this.showAutocomplete.set(false);
+    this.searchResults.set([]);
+  }
+
+  clearSearch(): void {
+    this.searchTerm.set('');
+    this.searchResults.set([]);
+    this.showAutocomplete.set(false);
+  }
+
+  onSearchBlur(): void {
+    // Delay to allow click on autocomplete item
+    setTimeout(() => {
+      this.showAutocomplete.set(false);
+    }, 200);
   }
 }

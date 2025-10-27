@@ -6,6 +6,9 @@ import { Directive, HostListener, ElementRef } from '@angular/core';
  *
  * Uso: <input type="text" rutFormat />
  */
+
+//TODO: Esta generando error en la web F12
+
 @Directive({
   selector: '[rutFormat]',
   standalone: true

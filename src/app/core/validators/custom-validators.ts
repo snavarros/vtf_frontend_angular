@@ -95,21 +95,28 @@ export class CustomValidators {
    * Ejemplo: 912345678 -> +56 9 1234 5678
    */
   static formatearTelefono(telefono: string): string {
-    if (!telefono) return '';
+  if (!telefono) return '';
 
-    // Limpiar el teléfono
-    let cleaned = telefono.replace(/\s/g, '').replace(/\+/g, '');
+  // Limpiar el teléfono: quitar espacios, signos + y 56 inicial si están
+  let cleaned = telefono.replace(/\s/g, '').replace(/^\+?56/, '');
 
-    // Remover el prefijo 56 si existe
-    if (cleaned.startsWith('56')) {
-      cleaned = cleaned.substring(2);
-    }
+  // Si empieza con 9 y tiene 8 dígitos, agregamos +56 delante
+  if (cleaned.length === 9 && cleaned.startsWith('9')) {
+    return `+56${cleaned}`;
+  }
 
-    // Formatear: +56 9 1234 5678
-    if (cleaned.length === 9 && cleaned.startsWith('9')) {
-      return `+56 ${cleaned.substring(0, 1)} ${cleaned.substring(1, 5)} ${cleaned.substring(5)}`;
-    }
-
+  // Si el número ya está en formato correcto (+569XXXXXXXX)
+  if (/^\+569\d{8}$/.test(telefono)) {
     return telefono;
   }
+
+  // Si no cumple, devolvemos el valor limpio con +56 delante (por defecto)
+  if (/^9\d{8}$/.test(cleaned)) {
+    return `+56${cleaned}`;
+  }
+
+  // Si no, devolver el original sin cambios (o vacío)
+  return telefono;
+}
+
 }

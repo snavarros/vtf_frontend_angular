@@ -160,9 +160,7 @@ export class EditarFuncionarioComponent implements OnInit {
             this.comunaService.getComunasPorProvincia(comuna.provincia.id).subscribe({
               next: (comunas) => {
                 this.comunas.set(comunas);
-                this.formulario.get('comuna_id')?.enable();
-
-                console.log(typeof funcionario.comuna.id);
+                this.formulario.get('comuna_id')?.enable();               
 
                 // Establecer valores del formulario
                 this.formulario.patchValue({
@@ -176,13 +174,13 @@ export class EditarFuncionarioComponent implements OnInit {
                   direccion_numero: funcionario.direccion_numero,
                   region: comuna.provincia.region.codigo,
                   provincia: comuna.provincia.id,
-                  comuna_id: String(funcionario.comuna.id),
+                  comuna_id: Number(funcionario.comuna.id),
                   fecha_nacimiento: funcionario.fecha_nacimiento,
                   sexo: funcionario.sexo,
                   nacionalidad: funcionario.nacionalidad,
                   etnia: funcionario.etnia,
                   estado_civil: funcionario.estado_civil
-                });
+                }, { emitEvent: false }); // Esto evita que columna sea sobreescribida
 
                 this.loading.set(false);
               }
@@ -218,7 +216,7 @@ export class EditarFuncionarioComponent implements OnInit {
       telefono: formValue.telefono,
       direccion: formValue.direccion,
       direccion_numero: formValue.direccion_numero,
-      comuna_id: formValue.comuna_id,
+      comuna_id: Number(formValue.comuna_id),
       fecha_nacimiento: formValue.fecha_nacimiento,
       sexo: formValue.sexo,
       nacionalidad: formValue.nacionalidad,
