@@ -76,26 +76,79 @@ export class DocumentoService {
   }
 
   /**
-   * Obtener URL de descarga del documento
+   * Descargar documento usando el endpoint del backend
    */
-  getUrlDescarga(documento: Documento): string {
-    // Si el documento está en disco duro local, construir URL del servidor
-    if (documento.tipo_almacenamiento === 'DiscoDuro') {
-      return `${environment.apiUrl}/archivos/${documento.ruta_almacenamiento}`;
-    }
-    // Para otros tipos de almacenamiento, usar la ruta directamente
-    return documento.ruta_almacenamiento;
+  descargarDocumento(documento: Documento): void {
+    // Hacer la petición al backend para obtener el archivo
+    this.http.get(`${this.apiUrl}/${documento.id}/descargar`, {
+      responseType: 'blob',
+      observe: 'response'
+    }).subscribe({
+      next: (response) => {
+        // Obtener el blob del response
+        const blob = response.body;
+        if (!blob) {
+          console.error('No se recibió el archivo');
+          return;
+        }
+
+        // Crear un objeto URL temporal para el blob
+        const url = window.URL.createObjectURL(blob);
+
+        // Crear un elemento 'a' temporal para forzar la descarga
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = documento.nombre;
+
+        // Agregar al DOM, hacer click y remover
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Liberar el objeto URL
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        console.error('Error al descargar el documento:', err);
+        alert('Error al descargar el documento. Por favor, intenta nuevamente.');
+      }
+    });
   }
 
   /**
-   * Descargar documento
+   * Visualizar documento en una nueva pestaña (con autenticación)
    */
-  descargarDocumento(documento: Documento): void {
-    const url = this.getUrlDescarga(documento);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = documento.nombre;
-    link.click();
+  visualizarDocumento(documento: Documento): void {
+    // Hacer la petición al backend para obtener el archivo
+    this.http.get(`${this.apiUrl}/${documento.id}/descargar`, {
+      responseType: 'blob',
+      observe: 'response'
+    }).subscribe({
+      next: (response) => {
+        // Obtener el blob del response
+        const blob = response.body;
+        if (!blob) {
+          console.error('No se recibió el archivo');
+          return;
+        }
+
+        // Crear un objeto URL temporal para el blob
+        const url = window.URL.createObjectURL(blob);
+
+        // Abrir en una nueva pestaña
+        window.open(url, '_blank');
+
+        // Liberar el objeto URL después de un delay
+        // para dar tiempo a que se abra la ventana
+        setTimeout(() => {
+          window.URL.revokeObjectURL(url);
+        }, 100);
+      },
+      error: (err) => {
+        console.error('Error al visualizar el documento:', err);
+        alert('Error al visualizar el documento. Por favor, intenta nuevamente.');
+      }
+    });
   }
 
   /**

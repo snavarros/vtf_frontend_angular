@@ -87,6 +87,10 @@ export class DetalleConvenioComponent implements OnInit {
         this.documentoService.descargarDocumento(documento.documentacion);
     }
 
+    visualizarDocumento(documento: ConvenioDocumentacion): void {
+        this.documentoService.visualizarDocumento(documento.documentacion);
+    }
+
     eliminarDocumento(documento: ConvenioDocumentacion): void {
         if (!confirm(`¿Estás seguro de eliminar el documento "${documento.documentacion.nombre}"?`)) {
             return;
