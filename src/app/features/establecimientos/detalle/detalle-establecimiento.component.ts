@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
@@ -23,6 +23,7 @@ import { environment } from '../../../../environments/environment';
 export class DetalleEstablecimientoComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly fb = inject(FormBuilder);
   private readonly establecimientoService = inject(EstablecimientoService);
   private readonly grupoService = inject(GrupoService);
@@ -149,7 +150,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/establecimientos']);
+    this.location.back();
   }
 
   cambiarTab(tab: string): void {

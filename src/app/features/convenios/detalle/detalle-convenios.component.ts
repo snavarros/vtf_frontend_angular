@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+import { CommonModule, Location } from "@angular/common";
 import { Component, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
@@ -18,6 +18,7 @@ import { Documento } from "../../../core/models/documento.model";
 export class DetalleConvenioComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
+    private readonly location = inject(Location);
     private readonly convenioService = inject(ConvenioService);
     readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
@@ -163,6 +164,6 @@ export class DetalleConvenioComponent implements OnInit {
     }
 
     volver(): void {
-        this.router.navigate(['/convenios']);
+        this.location.back();
     }
 }
