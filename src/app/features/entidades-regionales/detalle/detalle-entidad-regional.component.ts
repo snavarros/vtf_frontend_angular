@@ -1,10 +1,11 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { EntidadRegional } from '../../../core/models/entidad.model';
+import { Establecimiento } from '../../../core/models/establecimiento.model';
 
 @Component({
   selector: 'app-detalle-entidad-regional',
@@ -15,6 +16,7 @@ import { EntidadRegional } from '../../../core/models/entidad.model';
 export class DetalleEntidadRegionalComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly entidadService = inject(EntidadService);
   private readonly authService = inject(AuthService);
 
@@ -24,6 +26,13 @@ export class DetalleEntidadRegionalComponent implements OnInit {
   id = '';
 
   puedeEditar = signal(false);
+
+  // Sistema de tabs
+  tabActual = signal<string>('informacion-basica');
+
+  // Establecimientos relacionados
+  establecimientos = signal<Establecimiento[]>([]);
+  loadingEstablecimientos = signal(false);
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') || '';
@@ -55,7 +64,30 @@ export class DetalleEntidadRegionalComponent implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/entidades-regionales']);
+    this.location.back();
+  }
+
+  cambiarTab(tab: string): void {
+    this.tabActual.set(tab);
+
+    // Cargar datos según la tab seleccionada
+    if (tab === 'establecimientos' && this.establecimientos().length === 0) {
+      this.cargarEstablecimientos();
+    }
+  }
+
+  private cargarEstablecimientos(): void {
+    this.loadingEstablecimientos.set(true);
+    this.entidadService.getEstablecimientosByEntidadRegional(this.id).subscribe({
+      next: (data) => {
+        this.establecimientos.set(data);
+        this.loadingEstablecimientos.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar establecimientos:', err);
+        this.loadingEstablecimientos.set(false);
+      }
+    });
   }
 
   /**

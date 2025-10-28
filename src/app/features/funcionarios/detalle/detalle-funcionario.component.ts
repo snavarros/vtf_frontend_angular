@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FuncionarioService } from '../../../core/services/funcionario.service';
 import { ComunaService } from '../../../core/services/comuna.service';
@@ -17,6 +17,7 @@ import { Comuna } from '../../../core/models/comuna.model';
 export class DetalleFuncionarioComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly funcionarioService = inject(FuncionarioService);
   private readonly comunaService = inject(ComunaService);
   private readonly authService = inject(AuthService);
@@ -78,7 +79,7 @@ export class DetalleFuncionarioComponent implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/funcionarios']);
+    this.location.back();
   }
 
   /**

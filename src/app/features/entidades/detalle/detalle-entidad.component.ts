@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -15,6 +15,7 @@ import { Entidad } from '../../../core/models/entidad.model';
 export class DetalleEntidadComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly entidadService = inject(EntidadService);
   private readonly authService = inject(AuthService);
 
@@ -55,7 +56,7 @@ export class DetalleEntidadComponent implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/entidades']);
+    this.location.back();
   }
 
   getTipoLabel(tipo: string): string {

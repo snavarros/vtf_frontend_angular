@@ -9,6 +9,7 @@ import {
   CrearEntidadRegionalRequest,
   ActualizarEntidadRegionalRequest
 } from '../models/entidad.model';
+import { Establecimiento } from '../models/establecimiento.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -119,5 +120,12 @@ export class EntidadService {
    */
   eliminarEntidadRegional(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrlRegionales}/${id}`);
+  }
+
+  /**
+   * Obtener establecimientos relacionados a una entidad regional
+   */
+  getEstablecimientosByEntidadRegional(id: string): Observable<Establecimiento[]> {
+    return this.http.get<Establecimiento[]>(`${this.apiUrlRegionales}/${id}/establecimientos`);
   }
 }
