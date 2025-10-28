@@ -33,6 +33,9 @@ export class DetalleConvenioComponent implements OnInit {
     puedeEditar = signal(false);
     puedeGestionarDocumentos = signal(false);
 
+    // Sistema de tabs
+    tabActual = signal<string>('informacion-basica');
+
     ngOnInit(): void {
         this.id = this.route.snapshot.paramMap.get('id') || '0';
         this.verificarPermisos();
@@ -165,5 +168,15 @@ export class DetalleConvenioComponent implements OnInit {
 
     volver(): void {
         this.location.back();
+    }
+
+    cambiarTab(tab: string): void {
+        // Si es una tab de navegación a documentos, redirigir
+        if (tab === 'documentos') {
+            this.router.navigate(['/convenios', this.id, 'documentos']);
+            return;
+        }
+        // Para tabs normales, simplemente cambiar la tab activa
+        this.tabActual.set(tab);
     }
 }

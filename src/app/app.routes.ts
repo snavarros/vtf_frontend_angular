@@ -144,6 +144,15 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'convenios/:id/documentos',
+    loadComponent: () =>
+      import('./features/convenios/documentos/documentos-convenio.component').then(m => m.DocumentosConvenioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['convenio:leer', 'convenio:gestionar']
+    }
+  },
+  {
     path: 'convenios/:id',
     loadComponent: () =>
       import('./features/convenios/detalle/detalle-convenios.component').then(m => m.DetalleConvenioComponent),
