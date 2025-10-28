@@ -60,9 +60,112 @@
 
     <!-- Content -->
     @if (!loading() && establecimiento()) {
+      <!-- Tabs Navigation -->
+      <div class="bg-white shadow-md rounded-lg mb-6">
+        <div class="border-b border-gray-200">
+          <nav class="-mb-px flex space-x-4 px-6" aria-label="Tabs">
+            <!-- Tab Información Básica -->
+            <button
+              (click)="cambiarTab('informacion-basica')"
+              [class]="tabActual() === 'informacion-basica'
+                ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'"
+            >
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Información Básica
+              </span>
+            </button>
+
+            <!-- Tab Ubicación -->
+            <button
+              (click)="cambiarTab('ubicacion')"
+              [class]="tabActual() === 'ubicacion'
+                ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'"
+            >
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Ubicación
+              </span>
+            </button>
+
+            <!-- Tab Información Administrativa -->
+            <button
+              (click)="cambiarTab('administrativa')"
+              [class]="tabActual() === 'administrativa'
+                ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'"
+            >
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Información Administrativa
+              </span>
+            </button>
+
+            <!-- Tab Grupos -->
+            <button
+              (click)="cambiarTab('grupos')"
+              class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+            >
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                Grupos
+                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </span>
+            </button>
+
+            <!-- Tab Funcionarios -->
+            <button
+              (click)="cambiarTab('funcionarios')"
+              class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+            >
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Funcionarios
+                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </span>
+            </button>
+
+            <!-- Tab Documentos -->
+            <button
+              (click)="cambiarTab('documentos')"
+              class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+            >
+              <span class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                Documentos
+                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Tab Content -->
       <div class="space-y-6">
-        <!-- Información Básica -->
-        <div class="bg-white shadow-md rounded-lg p-6">
+        <!-- Tab Información Básica -->
+        @if (tabActual() === 'informacion-basica') {
+          <div class="bg-white shadow-md rounded-lg p-6">
           <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
             <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
@@ -100,9 +203,11 @@
             </div>
           </div>
         </div>
+        }
 
-        <!-- Ubicación -->
-        <div class="bg-white shadow-md rounded-lg p-6">
+        <!-- Tab Ubicación -->
+        @if (tabActual() === 'ubicacion') {
+          <div class="bg-white shadow-md rounded-lg p-6">
           <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
             <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -146,10 +251,32 @@
               </div>
             }
           </div>
-        </div>
 
-        <!-- Información Administrativa -->
-        <div class="bg-white shadow-md rounded-lg p-6">
+          <!-- Mapa de Google -->
+          @if (establecimiento()!.latitud && establecimiento()!.longitud && markerPosition()) {
+            <div class="mt-6">
+              <h3 class="text-lg font-semibold text-gray-900 mb-3">Ubicación en el Mapa</h3>
+              <div class="rounded-lg overflow-hidden shadow-md border border-gray-200">
+                <google-map
+                  [center]="mapCenter()"
+                  [zoom]="mapZoom()"
+                  [options]="mapOptions"
+                  width="100%"
+                  height="400px">
+                  <map-marker
+                    [position]="markerPosition()!"
+                    [options]="markerOptions">
+                  </map-marker>
+                </google-map>
+              </div>
+            </div>
+          }
+        </div>
+        }
+
+        <!-- Tab Información Administrativa -->
+        @if (tabActual() === 'administrativa') {
+          <div class="bg-white shadow-md rounded-lg p-6">
           <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
             <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -190,12 +317,10 @@
               <p class="text-base text-gray-900">{{ formatearFecha(establecimiento()!.fecha_apertura) }}</p>
             </div>
           </div>
-        </div>
 
-        <!-- Información de Contacto -->
-        @if (establecimiento()!.telefono || establecimiento()!.email) {
-          <div class="bg-white shadow-md rounded-lg p-6">
-            <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+          <!-- Información de Contacto dentro del mismo tab -->
+          @if (establecimiento()!.telefono || establecimiento()!.email) {
+            <h2 class="text-xl font-semibold text-gray-900 mb-4 mt-6 flex items-center">
               <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
               </svg>
@@ -215,118 +340,9 @@
                 </div>
               }
             </div>
-          </div>
-        }
-
-        <!-- Grupos -->
-        <div class="bg-white shadow-md rounded-lg p-6">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 flex items-center">
-              <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-              </svg>
-              Grupos
-            </h2>
-            @if (puedeGestionarGrupos()) {
-              <button
-                (click)="abrirModalGrupo()"
-                class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
-              >
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                Agregar Grupo
-              </button>
-            }
-          </div>
-
-          @if (loadingGrupos()) {
-            <div class="flex justify-center items-center py-8">
-              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            </div>
-          }
-
-          @if (!loadingGrupos() && grupos().length > 0) {
-            <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                  <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Grupo</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nivel</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correlativo</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cap. Atención</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cap. Física</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Disponible</th>
-                    @if (puedeGestionarGrupos()) {
-                      <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
-                    }
-                  </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                  @for (grupo of grupos(); track grupo.id_grupo) {
-                    <tr class="hover:bg-gray-50">
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-800 font-semibold rounded-full">
-                          {{ grupo.letra }}
-                        </span>
-                      </td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ grupo.nivel_nombre }}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ grupo.correl_grupo }}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ grupo.capacidad_atencion }}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ grupo.capacidad_fisica }}</td>
-                      <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
-                              [class]="grupo.capacidad_disponible > 0
-                                ? 'bg-green-100 text-green-800'
-                                : grupo.capacidad_disponible === 0
-                                  ? 'bg-gray-200 text-gray-800'
-                                  : 'bg-red-100 text-red-800'">
-                          {{ grupo.capacidad_disponible }}
-                        </span>
-                      </td>
-                      @if (puedeGestionarGrupos()) {
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <button
-                            (click)="eliminarGrupo(grupo.id_grupo, grupo.letra)"
-                            class="text-red-600 hover:text-red-900"
-                            title="Eliminar"
-                          >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
-                          </button>
-                        </td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-
-          @if (!loadingGrupos() && grupos().length === 0) {
-            <div class="text-center py-8">
-              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-              </svg>
-              <h3 class="mt-2 text-sm font-medium text-gray-900">No hay grupos</h3>
-              <p class="mt-1 text-sm text-gray-500">Comienza agregando un grupo al establecimiento.</p>
-              @if (puedeGestionarGrupos()) {
-                <div class="mt-6">
-                  <button
-                    (click)="abrirModalGrupo()"
-                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                  >
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    Agregar Grupo
-                  </button>
-                </div>
-              }
-            </div>
           }
         </div>
+        }
       </div>
     }
   </main>

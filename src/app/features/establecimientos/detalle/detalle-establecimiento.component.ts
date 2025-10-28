@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { GoogleMapsModule } from '@angular/google-maps';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { GrupoService } from '../../../core/services/grupo.service';
 import { NivelService } from '../../../core/services/nivel.service';
@@ -14,7 +15,7 @@ import { Nivel } from '../../../core/models/nivel.model';
 @Component({
   selector: 'app-detalle-establecimiento',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent, GoogleMapsModule],
   templateUrl: './detalle-establecimiento.component.html',
   styleUrl: './detalle-establecimiento.component.css'
 })
@@ -37,6 +38,25 @@ export class DetalleEstablecimientoComponent implements OnInit {
 
   puedeEditar = signal(false);
   puedeGestionarGrupos = signal(false);
+
+  // Sistema de tabs
+  tabActual = signal<string>('informacion-basica');
+
+  // Configuración del mapa
+  mapCenter = signal<google.maps.LatLngLiteral>({ lat: -33.4489, lng: -70.6693 }); // Santiago por defecto
+  mapZoom = signal(15);
+  mapOptions: google.maps.MapOptions = {
+    disableDefaultUI: false,
+    zoomControl: true,
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: true
+  };
+  markerPosition = signal<google.maps.LatLngLiteral | null>(null);
+  markerOptions: google.maps.MarkerOptions = {
+    draggable: false,
+    animation: google.maps.Animation.DROP
+  };
 
   // Modal de agregar grupo
   mostrarModalGrupo = signal(false);
@@ -78,6 +98,17 @@ export class DetalleEstablecimientoComponent implements OnInit {
     this.establecimientoService.getEstablecimiento(this.codigo).subscribe({
       next: (data) => {
         this.establecimiento.set(data);
+
+        // Configurar mapa si hay coordenadas
+        if (data.latitud && data.longitud) {
+          const coords = {
+            lat: typeof data.latitud === 'string' ? parseFloat(data.latitud) : data.latitud,
+            lng: typeof data.longitud === 'string' ? parseFloat(data.longitud) : data.longitud
+          };
+          this.mapCenter.set(coords);
+          this.markerPosition.set(coords);
+        }
+
         this.loading.set(false);
       },
       error: (err) => {
@@ -90,6 +121,24 @@ export class DetalleEstablecimientoComponent implements OnInit {
 
   volver(): void {
     this.router.navigate(['/establecimientos']);
+  }
+
+  cambiarTab(tab: string): void {
+    // Si es una tab de navegación, redirigir
+    if (tab === 'grupos') {
+      this.router.navigate(['/establecimientos', this.codigo, 'grupos']);
+      return;
+    }
+    if (tab === 'funcionarios') {
+      this.router.navigate(['/establecimientos', this.codigo, 'funcionarios']);
+      return;
+    }
+    if (tab === 'documentos') {
+      this.router.navigate(['/establecimientos', this.codigo, 'documentos']);
+      return;
+    }
+    // Para tabs normales, simplemente cambiar la tab activa
+    this.tabActual.set(tab);
   }
 
   private cargarGrupos(): void {
