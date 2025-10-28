@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
-import { HttpClient } from '@angular/common/http';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { GrupoService } from '../../../core/services/grupo.service';
 import { NivelService } from '../../../core/services/nivel.service';
@@ -25,7 +24,6 @@ export class DetalleEstablecimientoComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
-  private readonly httpClient = inject(HttpClient);
   private readonly establecimientoService = inject(EstablecimientoService);
   private readonly grupoService = inject(GrupoService);
   private readonly nivelService = inject(NivelService);
@@ -54,12 +52,10 @@ export class DetalleEstablecimientoComponent implements OnInit {
     zoomControl: true,
     mapTypeControl: false,
     streetViewControl: false,
-    fullscreenControl: true
+    fullscreenControl: true,
+    mapId: 'DEMO_MAP_ID' // Requerido para AdvancedMarkerElement
   };
   markerPosition = signal<google.maps.LatLngLiteral | null>(null);
-  markerOptions: google.maps.MarkerOptions = {
-    draggable: false
-  };
 
   // Modal de agregar grupo
   mostrarModalGrupo = signal(false);
@@ -77,17 +73,32 @@ export class DetalleEstablecimientoComponent implements OnInit {
   }
 
   private cargarGoogleMapsApi(): void {
-    if (environment.googleMapsApiKey) {
-      this.httpClient.jsonp(`https://maps.googleapis.com/maps/api/js?key=${environment.googleMapsApiKey}`, 'callback')
-        .subscribe({
-          next: () => {
-            this.apiLoaded.set(true);
-          },
-          error: (err) => {
-            console.error('Error al cargar Google Maps API:', err);
-          }
-        });
+    if (!environment.googleMapsApiKey) {
+      console.warn('No se ha configurado la API key de Google Maps');
+      return;
     }
+
+    // Verificar si ya está cargada
+    if (typeof google !== 'undefined' && google.maps) {
+      this.apiLoaded.set(true);
+      return;
+    }
+
+    // Crear script tag dinámicamente para evitar problemas con interceptores
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${environment.googleMapsApiKey}&loading=async&libraries=marker`;
+    script.async = true;
+    script.defer = true;
+
+    script.onload = () => {
+      this.apiLoaded.set(true);
+    };
+
+    script.onerror = () => {
+      console.error('Error al cargar Google Maps API');
+    };
+
+    document.head.appendChild(script);
   }
 
   private verificarPermisos(): void {
