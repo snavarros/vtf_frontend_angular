@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
+import { HttpClient } from '@angular/common/http';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { GrupoService } from '../../../core/services/grupo.service';
 import { NivelService } from '../../../core/services/nivel.service';
@@ -11,6 +12,7 @@ import { NavbarComponent } from '../../../core/components/navbar/navbar.componen
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 import { Grupo } from '../../../core/models/grupo.model';
 import { Nivel } from '../../../core/models/nivel.model';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-detalle-establecimiento',
@@ -23,6 +25,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
+  private readonly httpClient = inject(HttpClient);
   private readonly establecimientoService = inject(EstablecimientoService);
   private readonly grupoService = inject(GrupoService);
   private readonly nivelService = inject(NivelService);
@@ -43,6 +46,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   tabActual = signal<string>('informacion-basica');
 
   // Configuración del mapa
+  apiLoaded = signal(false);
   mapCenter = signal<google.maps.LatLngLiteral>({ lat: -33.4489, lng: -70.6693 }); // Santiago por defecto
   mapZoom = signal(15);
   mapOptions: google.maps.MapOptions = {
@@ -70,6 +74,21 @@ export class DetalleEstablecimientoComponent implements OnInit {
     this.cargarEstablecimiento();
     this.cargarGrupos();
     this.cargarNiveles();
+    this.cargarGoogleMapsApi();
+  }
+
+  private cargarGoogleMapsApi(): void {
+    if (environment.googleMapsApiKey) {
+      this.httpClient.jsonp(`https://maps.googleapis.com/maps/api/js?key=${environment.googleMapsApiKey}`, 'callback')
+        .subscribe({
+          next: () => {
+            this.apiLoaded.set(true);
+          },
+          error: (err) => {
+            console.error('Error al cargar Google Maps API:', err);
+          }
+        });
+    }
   }
 
   private verificarPermisos(): void {
