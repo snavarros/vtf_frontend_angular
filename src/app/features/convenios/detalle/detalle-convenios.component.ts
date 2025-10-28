@@ -5,6 +5,7 @@ import { NavbarComponent } from "../../../core/components/navbar/navbar.componen
 import { ConvenioService } from "../../../core/services/convenio.service";
 import { DocumentoService } from "../../../core/services/documento.service";
 import { AuthService } from "../../../core/services/auth.service";
+import { NotificationService } from "../../../core/services/notification.service";
 import { Convenio } from "../../../core/models/convenio.model";
 import { ConvenioDocumentacion } from "../../../core/models/convenio-documentacion.model";
 import { Documento } from "../../../core/models/documento.model";
@@ -22,6 +23,7 @@ export class DetalleConvenioComponent implements OnInit {
     private readonly convenioService = inject(ConvenioService);
     readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
+    private readonly notificationService = inject(NotificationService);
 
     convenio = signal<Convenio | null>(null);
     documentos = signal<ConvenioDocumentacion[]>([]);
@@ -61,10 +63,9 @@ export class DetalleConvenioComponent implements OnInit {
                 this.convenio.set(data);
                 this.loading.set(false);
             },
-            error: (err) => {
+            error: () => {
                 this.error.set('Error al cargar el convenio');
                 this.loading.set(false);
-                console.error('Error', err);
             }
         })
     }
@@ -76,8 +77,7 @@ export class DetalleConvenioComponent implements OnInit {
                 this.documentos.set(data);
                 this.loadingDocumentos.set(false);
             },
-            error: (err) => {
-                console.error('Error al cargar documentos:', err);
+            error: () => {
                 this.loadingDocumentos.set(false);
             }
         });
@@ -102,11 +102,11 @@ export class DetalleConvenioComponent implements OnInit {
 
         this.documentoService.desasociarDocumentoDeConvenio(this.id, documento.documentacion.id).subscribe({
             next: () => {
+                this.notificationService.success('Documento eliminado', `El documento "${documento.documentacion.nombre}" ha sido eliminado correctamente`);
                 this.cargarDocumentos();
             },
-            error: (err) => {
-                console.error('Error al eliminar documento:', err);
-                alert('Error al eliminar el documento');
+            error: () => {
+                // El error interceptor ya muestra la notificación
             }
         });
     }
