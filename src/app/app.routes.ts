@@ -70,6 +70,33 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'establecimientos/:codigo/grupos',
+    loadComponent: () =>
+      import('./features/establecimientos/grupos/grupos-establecimiento.component').then(m => m.GruposEstablecimientoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['establecimiento:leer', 'establecimiento:gestionar']
+    }
+  },
+  {
+    path: 'establecimientos/:codigo/funcionarios',
+    loadComponent: () =>
+      import('./features/establecimientos/funcionarios/funcionarios-establecimiento.component').then(m => m.FuncionariosEstablecimientoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['establecimiento:leer', 'establecimiento:gestionar']
+    }
+  },
+  {
+    path: 'establecimientos/:codigo/documentos',
+    loadComponent: () =>
+      import('./features/establecimientos/documentos/documentos-establecimiento.component').then(m => m.DocumentosEstablecimientoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['establecimiento:leer', 'establecimiento:gestionar']
+    }
+  },
+  {
     path: 'establecimientos/:codigo',
     loadComponent: () =>
       import('./features/establecimientos/detalle/detalle-establecimiento.component').then(m => m.DetalleEstablecimientoComponent),

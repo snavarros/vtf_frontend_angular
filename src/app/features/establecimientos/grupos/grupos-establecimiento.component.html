@@ -1,0 +1,298 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <button
+            (click)="volverADetalle()"
+            class="mr-4 text-gray-500 hover:text-gray-700"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">Grupos del Establecimiento</h1>
+            @if (establecimiento()) {
+              <p class="mt-2 text-gray-600">{{ establecimiento()!.nombre }}</p>
+            }
+          </div>
+        </div>
+        @if (puedeGestionarGrupos()) {
+          <button
+            (click)="abrirModalGrupo()"
+            class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Agregar Grupo
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error Message -->
+    @if (error() && !loading()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Content -->
+    @if (!loading() && establecimiento()) {
+      <div class="bg-white shadow-md rounded-lg p-6">
+        @if (loadingGrupos()) {
+          <div class="flex justify-center items-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        }
+
+        @if (!loadingGrupos() && grupos().length > 0) {
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Grupo</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nivel</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correlativo</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cap. Atención</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cap. Física</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Disponible</th>
+                  @if (puedeGestionarGrupos()) {
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                  }
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                @for (grupo of grupos(); track grupo.id_grupo) {
+                  <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-800 font-semibold rounded-full">
+                        {{ grupo.letra }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ grupo.nivel_nombre }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ grupo.correl_grupo }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ grupo.capacidad_atencion }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ grupo.capacidad_fisica }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
+                            [class]="grupo.capacidad_disponible > 0
+                              ? 'bg-green-100 text-green-800'
+                              : grupo.capacidad_disponible === 0
+                                ? 'bg-gray-200 text-gray-800'
+                                : 'bg-red-100 text-red-800'">
+                        {{ grupo.capacidad_disponible }}
+                      </span>
+                    </td>
+                    @if (puedeGestionarGrupos()) {
+                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button
+                          (click)="eliminarGrupo(grupo.id_grupo, grupo.letra)"
+                          class="text-red-600 hover:text-red-900"
+                          title="Eliminar"
+                        >
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                          </svg>
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @if (!loadingGrupos() && grupos().length === 0) {
+          <div class="text-center py-12">
+            <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">No hay grupos</h3>
+            <p class="mt-2 text-sm text-gray-500">Comienza agregando un grupo al establecimiento.</p>
+            @if (puedeGestionarGrupos()) {
+              <div class="mt-6">
+                <button
+                  (click)="abrirModalGrupo()"
+                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                >
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                  </svg>
+                  Agregar Grupo
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </main>
+
+  <!-- Modal Agregar Grupo -->
+  @if (mostrarModalGrupo()) {
+    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" (click)="cerrarModalGrupo()" aria-hidden="true"></div>
+
+        <!-- Center modal -->
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+        <!-- Modal panel -->
+        <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full z-50">
+          <form [formGroup]="formularioGrupo" (ngSubmit)="guardarGrupo()">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div class="sm:flex sm:items-start">
+                <div class="w-full mt-3 sm:mt-0 sm:text-left">
+                  <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="modal-title">
+                    Agregar Grupo
+                  </h3>
+
+                  <div class="space-y-4">
+                    <!-- Letra -->
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Letra del Grupo <span class="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        formControlName="letra"
+                        maxlength="1"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase"
+                        placeholder="A"
+                      />
+                      @if (formularioGrupo.get('letra')?.touched && formularioGrupo.get('letra')?.errors) {
+                        <p class="mt-1 text-sm text-red-600">La letra es requerida (solo una letra)</p>
+                      }
+                    </div>
+
+                    <!-- Nivel -->
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Nivel <span class="text-red-500">*</span>
+                      </label>
+                      <select
+                        formControlName="nivel_id"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      >
+                        <option value="">Seleccione un nivel...</option>
+                        @for (nivel of niveles(); track nivel.id_nivel) {
+                          <option [value]="nivel.id_nivel">{{ nivel.desc_nivel }}</option>
+                        }
+                      </select>
+                      @if (formularioGrupo.get('nivel_id')?.touched && formularioGrupo.get('nivel_id')?.errors) {
+                        <p class="mt-1 text-sm text-red-600">El nivel es requerido</p>
+                      }
+                    </div>
+
+                    <!-- Correlativo -->
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Correlativo <span class="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        formControlName="correl_grupo"
+                        min="1"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="1"
+                      />
+                      @if (formularioGrupo.get('correl_grupo')?.touched && formularioGrupo.get('correl_grupo')?.errors) {
+                        <p class="mt-1 text-sm text-red-600">El correlativo es requerido (mínimo 1)</p>
+                      }
+                    </div>
+
+                    <!-- Capacidad de Atención -->
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Capacidad de Atención <span class="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        formControlName="capacidad_atencion"
+                        min="0"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="20"
+                      />
+                      @if (formularioGrupo.get('capacidad_atencion')?.touched && formularioGrupo.get('capacidad_atencion')?.errors) {
+                        <p class="mt-1 text-sm text-red-600">La capacidad de atención es requerida</p>
+                      }
+                    </div>
+
+                    <!-- Capacidad Física -->
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Capacidad Física <span class="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        formControlName="capacidad_fisica"
+                        min="0"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="25"
+                      />
+                      @if (formularioGrupo.get('capacidad_fisica')?.touched && formularioGrupo.get('capacidad_fisica')?.errors) {
+                        <p class="mt-1 text-sm text-red-600">La capacidad física es requerida</p>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <button
+                type="submit"
+                [disabled]="formularioGrupo.invalid || guardandoGrupo()"
+                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                @if (guardandoGrupo()) {
+                  <span class="flex items-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Guardando...
+                  </span>
+                } @else {
+                  Guardar
+                }
+              </button>
+              <button
+                type="button"
+                (click)="cerrarModalGrupo()"
+                [disabled]="guardandoGrupo()"
+                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>
