@@ -58,8 +58,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   };
   markerPosition = signal<google.maps.LatLngLiteral | null>(null);
   markerOptions: google.maps.MarkerOptions = {
-    draggable: false,
-    animation: google.maps.Animation.DROP
+    draggable: false
   };
 
   // Modal de agregar grupo
