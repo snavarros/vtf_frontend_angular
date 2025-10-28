@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 import * as XLSX from 'xlsx';
@@ -20,6 +21,7 @@ type SortDirection = 'asc' | 'desc';
 export class ListaEstablecimientosComponent implements OnInit {
   private readonly establecimientoService = inject(EstablecimientoService);
   private readonly authService = inject(AuthService);
+  private readonly notificationService = inject(NotificationService);
 
   // Datos originales
   establecimientosOriginales = signal<Establecimiento[]>([]);
@@ -188,7 +190,7 @@ export class ListaEstablecimientosComponent implements OnInit {
     const establecimientosAExportar = this.establecimientos();
 
     if (establecimientosAExportar.length === 0) {
-      alert('No hay establecimientos para exportar');
+      this.notificationService.warning('No hay datos', 'No hay establecimientos para exportar');
       return;
     }
 
@@ -272,17 +274,18 @@ export class ListaEstablecimientosComponent implements OnInit {
 
   eliminarEstablecimiento(codigo: string, nombre: string): void {
     if (!this.puedeEliminar()) {
-      alert('No tienes permisos para eliminar establecimientos');
+      this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para eliminar establecimientos');
       return;
     }
 
     if (confirm(`¿Estás seguro de eliminar el establecimiento "${nombre}"?`)) {
       this.establecimientoService.eliminarEstablecimiento(codigo).subscribe({
         next: () => {
+          this.notificationService.success('Establecimiento eliminado', `El establecimiento "${nombre}" ha sido eliminado correctamente`);
           this.cargarEstablecimientos();
         },
         error: (err) => {
-          alert('Error al eliminar el establecimiento');
+          // El error interceptor ya muestra la notificación
           console.error('Error:', err);
         }
       });

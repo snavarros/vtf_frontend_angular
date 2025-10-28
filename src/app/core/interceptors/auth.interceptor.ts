@@ -4,6 +4,7 @@ import { catchError, switchMap, throwError, BehaviorSubject, filter, take, Obser
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { LoginResponse } from '../models/auth.model';
+import { NotificationService } from '../services/notification.service';
 
 /**
  * Interceptor de autenticación que:
@@ -52,9 +53,14 @@ function isTokenExpired(token: string): boolean {
 /**
  * Limpiar autenticación y redirigir a login
  */
-function clearAuthAndRedirect(router: Router): void {
+function clearAuthAndRedirect(router: Router, notificationService?: NotificationService): void {
   localStorage.removeItem('access_token');
   localStorage.removeItem('refresh_token');
+
+  if (notificationService) {
+    notificationService.warning('Sesión Expirada', 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
+  }
+
   router.navigate(['/login']);
 }
 
@@ -92,6 +98,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
  * IMPORTANTE: Valida el refresh token antes de intentar renovar
  */
 function handle401Error(req: HttpRequest<unknown>, next: HttpHandlerFn, router: Router): Observable<HttpEvent<unknown>> {
+  const notificationService = inject(NotificationService);
+
   if (!isRefreshing) {
     isRefreshing = true;
     refreshTokenSubject.next(null);
@@ -100,7 +108,7 @@ function handle401Error(req: HttpRequest<unknown>, next: HttpHandlerFn, router: 
     const refreshToken = getRefreshToken();
     if (!refreshToken || isTokenExpired(refreshToken)) {
       isRefreshing = false;
-      clearAuthAndRedirect(router);
+      clearAuthAndRedirect(router, notificationService);
       return throwError(() => new Error('No refresh token available'));
     }
 
@@ -129,7 +137,7 @@ function handle401Error(req: HttpRequest<unknown>, next: HttpHandlerFn, router: 
       catchError((error) => {
         isRefreshing = false;
         // Si falla el refresh, cerrar sesión y redirigir a login
-        clearAuthAndRedirect(router);
+        clearAuthAndRedirect(router, notificationService);
         return throwError(() => error);
       })
     );
