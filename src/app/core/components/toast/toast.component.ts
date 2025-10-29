@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NotificationService } from '../../services/notification.service';
-import { NotificationType } from '../../models/notification.model';
+import { NotificationType, NotificationAction } from '../../models/notification.model';
 
 interface NotificationConfig {
   icon: string;
@@ -54,5 +54,12 @@ export class ToastComponent {
 
   close(id: string): void {
     this.notificationService.remove(id);
+  }
+
+  executeAction(action: NotificationAction, notificationId: string): void {
+    // Ejecutar la acción
+    action.action();
+    // Cerrar la notificación después de ejecutar la acción
+    this.close(notificationId);
   }
 }

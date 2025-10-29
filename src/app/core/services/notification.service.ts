@@ -1,5 +1,10 @@
 import { Injectable, signal } from '@angular/core';
-import { Notification, NotificationType } from '../models/notification.model';
+import { Notification, NotificationType, NotificationAction } from '../models/notification.model';
+
+export interface NotificationOptions {
+  duration?: number;
+  actions?: NotificationAction[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -11,20 +16,27 @@ export class NotificationService {
   // Exponemos las notificaciones como readonly
   readonly notifications$ = this.notifications.asReadonly();
 
-  private addNotification(type: NotificationType, title: string, message?: string, duration: number = 5000): void {
+  private addNotification(
+    type: NotificationType,
+    title: string,
+    message?: string,
+    options?: NotificationOptions
+  ): void {
     const id = `notification-${++this.idCounter}`;
+    const duration = options?.duration !== undefined ? options.duration : 5000;
     const notification: Notification = {
       id,
       type,
       title,
       message,
-      duration
+      duration,
+      actions: options?.actions
     };
 
     // Agregar notificación
     this.notifications.update(notifs => [...notifs, notification]);
 
-    // Auto-remover después del duration
+    // Auto-remover después del duration (solo si duration > 0)
     if (duration > 0) {
       setTimeout(() => {
         this.remove(id);
@@ -32,20 +44,20 @@ export class NotificationService {
     }
   }
 
-  success(title: string, message?: string, duration?: number): void {
-    this.addNotification('success', title, message, duration);
+  success(title: string, message?: string, options?: NotificationOptions): void {
+    this.addNotification('success', title, message, options);
   }
 
-  error(title: string, message?: string, duration?: number): void {
-    this.addNotification('error', title, message, duration);
+  error(title: string, message?: string, options?: NotificationOptions): void {
+    this.addNotification('error', title, message, options);
   }
 
-  warning(title: string, message?: string, duration?: number): void {
-    this.addNotification('warning', title, message, duration);
+  warning(title: string, message?: string, options?: NotificationOptions): void {
+    this.addNotification('warning', title, message, options);
   }
 
-  info(title: string, message?: string, duration?: number): void {
-    this.addNotification('info', title, message, duration);
+  info(title: string, message?: string, options?: NotificationOptions): void {
+    this.addNotification('info', title, message, options);
   }
 
   remove(id: string): void {

@@ -12,8 +12,6 @@ import {
 } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
-//TODO: Al crear una entidad si el token expiro arroja error y no lo crea porque expiro token y debe autenticarse nuevamente
-
 @Injectable({
   providedIn: 'root'
 })
@@ -25,9 +23,17 @@ export class AuthService {
   // Signal para el usuario actual
   public currentUser = signal<Usuario | null>(null);
 
+  // Referencia al SessionMonitorService (lazy loaded para evitar circular dependency)
+  private sessionMonitor?: any;
+
   constructor() {
     // Validar tokens al iniciar la aplicación
     this.initializeAuth();
+
+    // Cargar SessionMonitorService de forma lazy (para evitar circular dependency)
+    import('./session-monitor.service').then(m => {
+      this.sessionMonitor = inject(m.SessionMonitorService);
+    });
   }
 
   /**
@@ -45,12 +51,18 @@ export class AuthService {
 
     // Validar access token
     if (!this.isTokenExpired(accessToken)) {
-      // Access token válido, cargar perfil
-      this.loadUserProfile().subscribe();
+      // Access token válido, cargar perfil e iniciar monitoreo
+      this.loadUserProfile().subscribe({
+        next: () => this.startSessionMonitoring()
+      });
     } else if (!this.isTokenExpired(refreshToken)) {
       // Access token expirado pero refresh token válido, intentar renovar
       this.refreshToken().subscribe({
-        next: () => this.loadUserProfile().subscribe(),
+        next: () => {
+          this.loadUserProfile().subscribe({
+            next: () => this.startSessionMonitoring()
+          });
+        },
         error: () => this.clearAuth()
       });
     } else {
@@ -67,7 +79,9 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, body).pipe(
       tap(response => {
         this.saveTokens(response);
-        this.loadUserProfile().subscribe();
+        this.loadUserProfile().subscribe({
+          next: () => this.startSessionMonitoring()
+        });
       })
     );
   }
@@ -77,6 +91,8 @@ export class AuthService {
    * IMPORTANTE: Valida tokens antes de redirigir
    */
   logout(): void {
+    // Detener monitoreo de sesión
+    this.stopSessionMonitoring();
     // Limpiar tokens y estado
     this.clearAuth();
     // Redirigir a login
@@ -235,5 +251,23 @@ export class AuthService {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     this.currentUser.set(null);
+  }
+
+  /**
+   * Iniciar monitoreo de sesión
+   */
+  private startSessionMonitoring(): void {
+    if (this.sessionMonitor) {
+      this.sessionMonitor.startMonitoring();
+    }
+  }
+
+  /**
+   * Detener monitoreo de sesión
+   */
+  private stopSessionMonitoring(): void {
+    if (this.sessionMonitor) {
+      this.sessionMonitor.stopMonitoring();
+    }
   }
 }
