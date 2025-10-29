@@ -314,6 +314,14 @@ export const routes: Routes = [
     }
   },
 
+  // Admin - Usuarios
+  {
+    path: 'admin/usuarios',
+    loadComponent: () =>
+      import('./features/usuarios/usuarios.component').then(m => m.UsuariosComponent),
+    canActivate: [authGuard]
+  },
+
   {
     path: 'unauthorized',
     loadComponent: () =>
