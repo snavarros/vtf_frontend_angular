@@ -25,7 +25,7 @@ interface FuncionarioConContrato {
 @Component({
   selector: 'app-funcionarios-establecimiento',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, NavbarComponent],
   templateUrl: './funcionarios-establecimiento.component.html'
 })
 export class FuncionariosEstablecimientoComponent implements OnInit {
@@ -269,7 +269,6 @@ export class FuncionariosEstablecimientoComponent implements OnInit {
 
     // Preparar los datos para Excel
     const datosExcel = funcionariosAExportar.map(func => ({
-      'ID Funcionario': func.funcionario_id,
       'RUT': func.funcionario_rut,
       'Nombre Completo': func.funcionario_nombre,
       'Total Contratos': func.contratos.length,
@@ -290,7 +289,6 @@ export class FuncionariosEstablecimientoComponent implements OnInit {
 
     // Ajustar anchos de columnas
     const wscols = [
-      { wch: 36 }, // ID Funcionario
       { wch: 15 }, // RUT
       { wch: 40 }, // Nombre Completo
       { wch: 15 }, // Total Contratos

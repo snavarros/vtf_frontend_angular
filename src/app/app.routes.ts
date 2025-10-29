@@ -304,6 +304,15 @@ export const routes: Routes = [
       permissions: ['contrato:editar', 'contrato:gestionar']
     }
   },
+  {
+    path: 'contratos/:id',
+    loadComponent: () =>
+      import('./features/contratos/detalle/detalle-contrato.component').then(m => m.DetalleContratoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['contrato:leer', 'contrato:gestionar']
+    }
+  },
 
   {
     path: 'unauthorized',
