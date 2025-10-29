@@ -17,9 +17,11 @@
             </svg>
           </button>
           <div>
-            <h1 class="text-3xl font-bold text-gray-900">Detalle de Entidad Regional</h1>
             @if (entidadRegional()) {
-              <p class="mt-2 text-gray-600">{{ entidadRegional()!.entidad.nombre }}</p>
+              <p class="text-sm text-gray-500 mb-1">Detalle de Entidad Regional</p>
+              <h1 class="text-3xl font-bold text-gray-900">{{ entidadRegional()!.entidad.rut }} | {{ entidadRegional()!.entidad.nombre }}</h1>
+            } @else {
+              <h1 class="text-3xl font-bold text-gray-900">Detalle de Entidad Regional</h1>
             }
           </div>
         </div>
