@@ -1,10 +1,15 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ContratoService } from '../../../core/services/contrato.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
-import { Contrato } from '../../../core/models/contrato.model';
+import { Contrato, TipoContrato } from '../../../core/models/contrato.model';
+import * as XLSX from 'xlsx';
+
+type SortField = 'funcionario' | 'establecimiento' | 'fecha_inicio' | 'tipo_contrato' | 'sueldo_base';
+type SortDirection = 'asc' | 'desc';
 
 @Component({
   selector: 'app-lista-contratos',
@@ -15,15 +20,100 @@ import { Contrato } from '../../../core/models/contrato.model';
 export class ListaContratosComponent implements OnInit {
   private readonly contratoService = inject(ContratoService);
   private readonly authService = inject(AuthService);
+  private readonly notificationService = inject(NotificationService);
 
-  contratos = signal<Contrato[]>([]);
+  // Datos originales
+  contratosOriginales = signal<Contrato[]>([]);
   loading = signal(true);
   error = signal('');
+
+  // Filtros
+  filtroTipoContrato = signal<string>('todos');
+  filtroEstado = signal<string>('todos');
+  filtroTexto = signal<string>('');
+
+  // Ordenamiento
+  sortField = signal<SortField>('funcionario');
+  sortDirection = signal<SortDirection>('asc');
 
   // Permisos del usuario
   puedeCrear = signal(false);
   puedeEditar = signal(false);
   puedeEliminar = signal(false);
+
+  // Computed: Lista filtrada y ordenada
+  contratos = computed(() => {
+    let resultado = [...this.contratosOriginales()];
+
+    // Aplicar filtro de texto
+    const texto = this.filtroTexto().toLowerCase().trim();
+    if (texto) {
+      resultado = resultado.filter(contrato =>
+        contrato.funcionario_nombre_completo.toLowerCase().includes(texto) ||
+        contrato.establecimiento_nombre.toLowerCase().includes(texto) ||
+        contrato.entidad_regional_nombre.toLowerCase().includes(texto) ||
+        contrato.establecimiento_codigo.toLowerCase().includes(texto)
+      );
+    }
+
+    // Aplicar filtro de tipo de contrato
+    if (this.filtroTipoContrato() !== 'todos') {
+      resultado = resultado.filter(contrato => contrato.tipo_contrato === this.filtroTipoContrato());
+    }
+
+    // Aplicar filtro de estado
+    if (this.filtroEstado() !== 'todos') {
+      const activo = this.filtroEstado() === 'activo';
+      resultado = resultado.filter(contrato => contrato.activo === activo);
+    }
+
+    // Aplicar ordenamiento
+    const field = this.sortField();
+    const direction = this.sortDirection();
+
+    resultado.sort((a, b) => {
+      let valueA: string | number;
+      let valueB: string | number;
+
+      switch (field) {
+        case 'funcionario':
+          valueA = a.funcionario_nombre_completo.toLowerCase();
+          valueB = b.funcionario_nombre_completo.toLowerCase();
+          break;
+        case 'establecimiento':
+          valueA = a.establecimiento_nombre.toLowerCase();
+          valueB = b.establecimiento_nombre.toLowerCase();
+          break;
+        case 'fecha_inicio':
+          valueA = a.fecha_inicio;
+          valueB = b.fecha_inicio;
+          break;
+        case 'tipo_contrato':
+          valueA = a.tipo_contrato.toLowerCase();
+          valueB = b.tipo_contrato.toLowerCase();
+          break;
+        case 'sueldo_base':
+          valueA = a.sueldo_base;
+          valueB = b.sueldo_base;
+          break;
+        default:
+          valueA = a.funcionario_nombre_completo.toLowerCase();
+          valueB = b.funcionario_nombre_completo.toLowerCase();
+      }
+
+      if (valueA < valueB) return direction === 'asc' ? -1 : 1;
+      if (valueA > valueB) return direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return resultado;
+  });
+
+  // Computed: Tipos de contrato únicos
+  tiposContratoUnicos = computed(() => {
+    const tipos = new Set(this.contratosOriginales().map(c => c.tipo_contrato));
+    return Array.from(tipos).sort();
+  });
 
   ngOnInit(): void {
     this.verificarPermisos();
@@ -48,31 +138,116 @@ export class ListaContratosComponent implements OnInit {
 
     this.contratoService.getContratos().subscribe({
       next: (data) => {
-        this.contratos.set(data);
+        this.contratosOriginales.set(data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.error.set('Error al cargar los contratos');
         this.loading.set(false);
-        console.error('Error:', err);
       }
     });
   }
 
+  sortBy(field: SortField): void {
+    if (this.sortField() === field) {
+      // Toggle direction
+      this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortField.set(field);
+      this.sortDirection.set('asc');
+    }
+  }
+
+  onFiltroTextoInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.filtroTexto.set(value);
+  }
+
+  limpiarFiltros(): void {
+    this.filtroTipoContrato.set('todos');
+    this.filtroEstado.set('todos');
+    this.filtroTexto.set('');
+  }
+
+  get tieneFiltrosActivos(): boolean {
+    return this.filtroTipoContrato() !== 'todos' ||
+           this.filtroEstado() !== 'todos' ||
+           this.filtroTexto() !== '';
+  }
+
+  exportarAExcel(): void {
+    // Obtener los contratos actuales (respetando filtros)
+    const contratosAExportar = this.contratos();
+
+    if (contratosAExportar.length === 0) {
+      this.notificationService.warning('No hay datos', 'No hay contratos para exportar');
+      return;
+    }
+
+    // Preparar los datos para Excel
+    const datosExcel = contratosAExportar.map(contrato => ({
+      'ID': contrato.id,
+      'Funcionario': contrato.funcionario_nombre_completo,
+      'Establecimiento': contrato.establecimiento_nombre,
+      'Código Establecimiento': contrato.establecimiento_codigo,
+      'Entidad Regional': contrato.entidad_regional_nombre,
+      'Fecha Inicio': contrato.fecha_inicio,
+      'Fecha Término': contrato.fecha_termino || 'Sin definir',
+      'Hora Inicio': contrato.hora_inicio,
+      'Hora Término': contrato.hora_termino,
+      'Sueldo Base': contrato.sueldo_base,
+      'Tipo Contrato': contrato.tipo_contrato,
+      'Estado': contrato.activo ? 'Activo' : 'Inactivo'
+    }));
+
+    // Crear libro de trabajo
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExcel);
+    const workbook: XLSX.WorkBook = {
+      Sheets: { 'Contratos': worksheet },
+      SheetNames: ['Contratos']
+    };
+
+    // Ajustar anchos de columnas
+    const maxWidth = 50;
+    const wscols = [
+      { wch: 36 }, // ID
+      { wch: maxWidth }, // Funcionario
+      { wch: maxWidth }, // Establecimiento
+      { wch: 20 }, // Código Establecimiento
+      { wch: maxWidth }, // Entidad Regional
+      { wch: 15 }, // Fecha Inicio
+      { wch: 15 }, // Fecha Término
+      { wch: 12 }, // Hora Inicio
+      { wch: 12 }, // Hora Término
+      { wch: 15 }, // Sueldo Base
+      { wch: 15 }, // Tipo Contrato
+      { wch: 12 }, // Estado
+    ];
+    worksheet['!cols'] = wscols;
+
+    // Generar nombre de archivo con fecha
+    const fecha = new Date().toISOString().split('T')[0];
+    const filtrosActivos = this.tieneFiltrosActivos ? '_filtrado' : '';
+    const nombreArchivo = `contratos${filtrosActivos}_${fecha}.xlsx`;
+
+    // Descargar archivo
+    XLSX.writeFile(workbook, nombreArchivo);
+  }
+
   eliminarContrato(id: string, funcionarioNombre: string): void {
     if (!this.puedeEliminar()) {
-      alert('No tienes permisos para eliminar contratos');
+      this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para eliminar contratos');
       return;
     }
 
     if (confirm(`¿Estás seguro de eliminar el contrato de "${funcionarioNombre}"?`)) {
       this.contratoService.eliminarContrato(id).subscribe({
         next: () => {
+          this.notificationService.success('Contrato eliminado', `El contrato de "${funcionarioNombre}" ha sido eliminado correctamente`);
           this.cargarContratos();
         },
-        error: (err) => {
-          alert('Error al eliminar el contrato');
-          console.error('Error:', err);
+        error: () => {
+          // El error interceptor ya muestra la notificación
         }
       });
     }
