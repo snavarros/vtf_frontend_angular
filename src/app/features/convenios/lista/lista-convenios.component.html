@@ -55,7 +55,7 @@
           }
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Filtro de texto en tabla -->
           <div>
             <label for="filtroTexto" class="block text-xs font-medium text-gray-600 mb-1">
@@ -71,23 +71,6 @@
             />
           </div>
 
-          <!-- Filtro de Vigencia -->
-          <div>
-            <label for="filtroVigencia" class="block text-xs font-medium text-gray-600 mb-1">
-              Vigencia
-            </label>
-            <select
-              id="filtroVigencia"
-              [value]="filtroVigencia()"
-              (change)="filtroVigencia.set($any($event.target).value)"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
-            >
-              <option value="todos">Todos</option>
-              <option value="vigente">Vigente</option>
-              <option value="no_vigente">No vigente</option>
-            </select>
-          </div>
-
           <!-- Filtro de Estado -->
           <div>
             <label for="filtroEstado" class="block text-xs font-medium text-gray-600 mb-1">
@@ -100,7 +83,8 @@
               class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="todos">Todos</option>
-              <option value="activo">Activo</option>
+              <option value="vigente">Vigente</option>
+              <option value="vencido">Vencido</option>
               <option value="inactivo">Inactivo</option>
             </select>
           </div>

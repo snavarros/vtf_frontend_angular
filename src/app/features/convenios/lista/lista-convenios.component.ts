@@ -29,8 +29,7 @@ export class ListaConveniosComponent implements OnInit {
   error = signal('');
 
   // Filtros
-  filtroEstado = signal<string>('todos');
-  filtroVigencia = signal<string>('todos');
+  filtroEstado = signal<string>('todos'); // todos, vigente, vencido, inactivo
   filtroTexto = signal<string>('');
 
   // Ordenamiento
@@ -56,17 +55,20 @@ export class ListaConveniosComponent implements OnInit {
       );
     }
 
-    // Aplicar filtro de estado
-    if (this.filtroEstado() !== 'todos') {
-      const activo = this.filtroEstado() === 'activo';
-      resultado = resultado.filter(convenio => convenio.activo === activo);
-    }
-
-    // Aplicar filtro de vigencia
-    if (this.filtroVigencia() !== 'todos') {
+    // Aplicar filtro de estado (unificado con vigencia)
+    const estadoFiltro = this.filtroEstado();
+    if (estadoFiltro !== 'todos') {
       resultado = resultado.filter(convenio => {
-        const vigente = this.estaVigente(convenio);
-        return this.filtroVigencia() === 'vigente' ? vigente : !vigente;
+        switch (estadoFiltro) {
+          case 'vigente':
+            return this.estaVigente(convenio);
+          case 'vencido':
+            return convenio.activo && !this.estaVigente(convenio);
+          case 'inactivo':
+            return !convenio.activo;
+          default:
+            return true;
+        }
       });
     }
 
@@ -158,13 +160,11 @@ export class ListaConveniosComponent implements OnInit {
 
   limpiarFiltros(): void {
     this.filtroEstado.set('todos');
-    this.filtroVigencia.set('todos');
     this.filtroTexto.set('');
   }
 
   get tieneFiltrosActivos(): boolean {
     return this.filtroEstado() !== 'todos' ||
-           this.filtroVigencia() !== 'todos' ||
            this.filtroTexto() !== '';
   }
 
