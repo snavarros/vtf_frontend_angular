@@ -11,6 +11,7 @@ import { Region } from '../../../core/models/region.model';
 import { Provincia } from '../../../core/models/provincia.model';
 import { Comuna } from '../../../core/models/comuna.model';
 import { Funcionario } from '../../../core/models/funcionario.model';
+import { CustomValidators } from '../../../core/validators/custom-validators';
 
 @Component({
   selector: 'app-editar-funcionario',
@@ -47,12 +48,12 @@ export class EditarFuncionarioComponent implements OnInit {
 
   private inicializarFormulario(): void {
     this.formulario = this.fb.group({
-      rut: ['', [Validators.required, Validators.maxLength(12)]],
+      rut: ['', [Validators.required, Validators.maxLength(12), CustomValidators.rut()]],
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
       primer_apellido: ['', [Validators.required, Validators.maxLength(100)]],
       segundo_apellido: ['', [Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
-      telefono: ['', [Validators.required, Validators.maxLength(20)]],
+      telefono: ['', [Validators.required, Validators.maxLength(20), CustomValidators.telefonoCelular()]],
       direccion: ['', [Validators.required, Validators.maxLength(255)]],
       direccion_numero: ['', [Validators.required, Validators.maxLength(20)]],
       region: ['', [Validators.required]],
@@ -64,6 +65,21 @@ export class EditarFuncionarioComponent implements OnInit {
       etnia: ['', [Validators.maxLength(50)]],
       estado_civil: ['', [Validators.required, Validators.maxLength(20)]]
     });
+
+    this.formulario.get('rut')?.valueChanges.subscribe(value => {
+          const formatted = CustomValidators.formatearRut(value);
+          if (value !== formatted) {
+            this.formulario.get('rut')?.setValue(formatted, { emitEvent: false });
+          }
+        });
+    
+    this.formulario.get('telefono')?.valueChanges.subscribe(value => {
+      const formatted = CustomValidators.formatearTelefono(value);
+      if (value !== formatted) {
+        this.formulario.get('telefono')?.setValue(formatted, { emitEvent: false });
+      }
+    });
+
   }
 
   private cargarDatos(): void {

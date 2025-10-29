@@ -155,9 +155,9 @@ export class DocumentoService {
    * Obtener icono según el tipo de archivo
    */
   getIconoPorTipo(nombre: string): string {
-    console.log('Obteniendo icono para el archivo:', nombre);
+    //console.log('Obteniendo icono para el archivo:', nombre);
     const extension = nombre.split('.').pop()?.toLowerCase();
-    console.log('Extensión del archivo:', extension);
+    //console.log('Extensión del archivo:', extension);
 
     switch (extension) {
       case 'pdf':

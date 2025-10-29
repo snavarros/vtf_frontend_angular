@@ -17,7 +17,7 @@ import { RutFormatDirective } from '../../../core/directives/rut-format.directiv
 @Component({
   selector: 'app-crear-entidad',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent, RutFormatDirective],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
   templateUrl: './crear-entidad.component.html'
 })
 export class CrearEntidadComponent implements OnInit {
@@ -65,6 +65,27 @@ export class CrearEntidadComponent implements OnInit {
       email_representante: this.fb.array([this.fb.control('', [Validators.required, Validators.email])]),
       telefono_representante: this.fb.array([this.fb.control('', [Validators.required, CustomValidators.telefonoCelular()])]),
       activa: [true, [Validators.required]]
+    });
+
+    this.formulario.get('rut')?.valueChanges.subscribe(value => {
+      const formatted = CustomValidators.formatearRut(value);
+      if (value !== formatted) {
+        this.formulario.get('rut')?.setValue(formatted, { emitEvent: false });
+      }
+    });
+
+    this.formulario.get('rut_representante')?.valueChanges.subscribe(value => {
+      const formatted = CustomValidators.formatearRut(value);
+      if (value !== formatted) {
+        this.formulario.get('rut_representante')?.setValue(formatted, { emitEvent: false });
+      }
+    });
+
+    this.formulario.get('telefono_representante')?.valueChanges.subscribe(value => {
+      const formatted = CustomValidators.formatearTelefono(value);
+      if (value !== formatted) {
+        this.formulario.get('telefono_representante')?.setValue(formatted, { emitEvent: false });
+      }
     });
 
     // Escuchar cambios en Región para cargar Provincias

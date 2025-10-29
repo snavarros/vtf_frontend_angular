@@ -59,7 +59,7 @@ export class CustomValidators {
       if (!regex.test(value)) {
         return {
           telefonoCelular: {
-            message: 'Teléfono inválido. Formato esperado: +56912345678 o 912345678'
+            message: 'Teléfono inválido. Formato esperado: +56912345678'
           }
         };
       }
