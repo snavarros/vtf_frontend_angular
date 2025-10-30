@@ -1,6 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, Injector } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of } from 'rxjs';
+import { Observable, tap, catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 import {
   LoginRequest,
@@ -18,6 +18,7 @@ import { environment } from '../../../environments/environment';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private injector = inject(Injector);
   private apiUrl = `${environment.apiUrl}/auth`;
 
   // Signal para el usuario actual
@@ -25,20 +26,29 @@ export class AuthService {
 
   // Referencia al SessionMonitorService (lazy loaded para evitar circular dependency)
   private sessionMonitor?: any;
+  private shouldStartMonitoring = false;
 
   constructor() {
-    // Validar tokens al iniciar la aplicación
-    this.initializeAuth();
-
     // Cargar SessionMonitorService de forma lazy (para evitar circular dependency)
     import('./session-monitor.service').then(m => {
-      this.sessionMonitor = inject(m.SessionMonitorService);
+      console.log('📦 [AuthService] SessionMonitorService cargado exitosamente');
+      this.sessionMonitor = this.injector.get(m.SessionMonitorService);
+
+      // Si hubo intento de iniciar monitoreo antes de que el servicio estuviera listo
+      if (this.shouldStartMonitoring) {
+        console.log('🔄 [AuthService] Iniciando monitoreo pendiente...');
+        this.sessionMonitor.startMonitoring();
+        this.shouldStartMonitoring = false;
+      }
     });
+
+    // Validar tokens al iniciar la aplicación
+    this.initializeAuth();
   }
 
   /**
    * Inicializa la autenticación verificando tokens existentes
-   * IMPORTANTE: Valida tanto access token como refresh token antes de cargar el perfil
+   * IMPORTANTE: Solo valida access token (JWT). El refresh token NO es JWT y no se puede validar en frontend
    */
   private initializeAuth(): void {
     const accessToken = this.getAccessToken();
@@ -49,14 +59,15 @@ export class AuthService {
       return;
     }
 
-    // Validar access token
+    // Validar access token (es un JWT)
     if (!this.isTokenExpired(accessToken)) {
       // Access token válido, cargar perfil e iniciar monitoreo
       this.loadUserProfile().subscribe({
         next: () => this.startSessionMonitoring()
       });
-    } else if (!this.isTokenExpired(refreshToken)) {
-      // Access token expirado pero refresh token válido, intentar renovar
+    } else {
+      // Access token expirado, intentar renovar con refresh token
+      // (el backend validará si el refresh token es válido)
       this.refreshToken().subscribe({
         next: () => {
           this.loadUserProfile().subscribe({
@@ -65,9 +76,6 @@ export class AuthService {
         },
         error: () => this.clearAuth()
       });
-    } else {
-      // Ambos tokens expirados, limpiar autenticación
-      this.clearAuth();
     }
   }
 
@@ -101,24 +109,35 @@ export class AuthService {
 
   /**
    * Renovar access token usando refresh token
-   * IMPORTANTE: Valida el refresh token antes de hacer la petición
+   * IMPORTANTE: NO validamos expiración del refresh token en frontend porque NO es un JWT
+   * Solo el backend puede validar si el refresh token está expirado
    */
   refreshToken(): Observable<LoginResponse> {
     const refreshToken = this.getRefreshToken();
 
-    // Validar que el refresh token exista y no haya expirado
-    if (!refreshToken || this.isTokenExpired(refreshToken)) {
+    console.log('🔄 [AuthService] Intentando renovar token...');
+
+    // Validar que el refresh token exista
+    if (!refreshToken) {
+      console.error('❌ [AuthService] No hay refresh token disponible');
       this.clearAuth();
-      return of({} as LoginResponse);
+      return throwError(() => new Error('No hay refresh token disponible'));
     }
+
+    // NO validamos expiración aquí porque el refresh token NO es un JWT
+    // Es un hash aleatorio que solo el backend puede validar contra la BD
 
     const body: RefreshTokenRequest = { refresh_token: refreshToken };
     return this.http.post<LoginResponse>(`${this.apiUrl}/refresh`, body).pipe(
-      tap(response => this.saveTokens(response)),
+      tap(response => {
+        console.log('✅ [AuthService] Token renovado exitosamente');
+        this.saveTokens(response);
+      }),
       catchError(error => {
+        console.error('❌ [AuthService] Error al renovar token:', error);
         // Si falla el refresh, limpiar autenticación
         this.clearAuth();
-        throw error;
+        return throwError(() => error);
       })
     );
   }
@@ -168,7 +187,7 @@ export class AuthService {
 
   /**
    * Verificar si el usuario está autenticado
-   * IMPORTANTE: Valida ambos tokens antes de confirmar autenticación
+   * IMPORTANTE: Si hay refresh token, asumimos autenticado (el backend validará al hacer peticiones)
    */
   isAuthenticated(): boolean {
     const accessToken = this.getAccessToken();
@@ -184,9 +203,10 @@ export class AuthService {
       return true;
     }
 
-    // Si el access token expiró pero el refresh token es válido, aún está autenticado
-    // (el interceptor se encargará de renovar el access token)
-    return !this.isTokenExpired(refreshToken);
+    // Si el access token expiró pero hay refresh token, aún consideramos autenticado
+    // El interceptor se encargará de renovar el access token con el refresh token
+    // Si el refresh token también expiró, el backend lo rechazará y se limpiará la sesión
+    return true;
   }
 
   /**
@@ -247,10 +267,16 @@ export class AuthService {
   /**
    * Limpiar autenticación (tokens y estado)
    */
-  private clearAuth(): void {
+  private clearAuth(redirectToLogin = false): void {
+    console.log('🗑️ [AuthService] Limpiando autenticación', redirectToLogin ? '(redirigiendo al login)' : '');
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     this.currentUser.set(null);
+
+    if (redirectToLogin) {
+      console.log('↪️ [AuthService] Redirigiendo a /login');
+      this.router.navigate(['/login']);
+    }
   }
 
   /**
@@ -258,7 +284,11 @@ export class AuthService {
    */
   private startSessionMonitoring(): void {
     if (this.sessionMonitor) {
+      console.log('🚀 [AuthService] Solicitando inicio de monitoreo de sesión');
       this.sessionMonitor.startMonitoring();
+    } else {
+      console.warn('⚠️ [AuthService] SessionMonitor aún no está disponible, marcando para iniciar después...');
+      this.shouldStartMonitoring = true;
     }
   }
 
@@ -266,7 +296,9 @@ export class AuthService {
    * Detener monitoreo de sesión
    */
   private stopSessionMonitoring(): void {
+    this.shouldStartMonitoring = false;
     if (this.sessionMonitor) {
+      console.log('🛑 [AuthService] Solicitando detención de monitoreo de sesión');
       this.sessionMonitor.stopMonitoring();
     }
   }
