@@ -1,0 +1,338 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Gestión de Usuarios</h1>
+          <p class="mt-2 text-gray-600">Administra usuarios, roles y permisos del sistema</p>
+        </div>
+        <div class="flex items-center space-x-3">
+          @if (puedeCrear()) {
+            <a
+              routerLink="/usuarios/crear"
+              class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
+            >
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Nuevo Usuario
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    @if (!loading() && !error() && usuariosOriginales().length > 0) {
+      <div class="mb-6 bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-medium text-gray-700">Filtros</h3>
+          @if (tieneFiltrosActivos) {
+            <button
+              (click)="limpiarFiltros()"
+              class="text-sm text-blue-600 hover:text-blue-800 font-medium"
+            >
+              Limpiar filtros
+            </button>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Filtro de texto -->
+          <div>
+            <label for="filtroTexto" class="block text-xs font-medium text-gray-600 mb-1">
+              Buscar
+            </label>
+            <input
+              id="filtroTexto"
+              type="text"
+              [value]="filtroTexto()"
+              (input)="onFiltroTextoInput($event)"
+              placeholder="Email, nombre, RUT..."
+              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+
+          <!-- Filtro de Estado -->
+          <div>
+            <label for="filtroEstado" class="block text-xs font-medium text-gray-600 mb-1">
+              Estado
+            </label>
+            <select
+              id="filtroEstado"
+              [value]="filtroEstado()"
+              (change)="filtroEstado.set($any($event.target).value)"
+              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="todos">Todos</option>
+              <option value="activo">Activos</option>
+              <option value="inactivo">Inactivos</option>
+            </select>
+          </div>
+
+          <!-- Filtro de Rol -->
+          <div>
+            <label for="filtroRol" class="block text-xs font-medium text-gray-600 mb-1">
+              Rol
+            </label>
+            <select
+              id="filtroRol"
+              [value]="filtroRol()"
+              (change)="filtroRol.set($any($event.target).value)"
+              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="todos">Todos</option>
+              @for (rol of rolesUnicos(); track rol) {
+                <option [value]="rol">{{ rol }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Resultados contador -->
+        <div class="mt-3 text-sm text-gray-600">
+          Mostrando {{ usuarios().length }} de {{ usuariosOriginales().length }} usuarios
+        </div>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Empty States -->
+    @if (!loading() && !error()) {
+      @if (usuarios().length === 0 && usuariosOriginales().length === 0) {
+        <div class="bg-white rounded-lg shadow p-8 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No hay usuarios</h3>
+          <p class="mt-1 text-sm text-gray-500">Comienza creando un nuevo usuario.</p>
+          @if (puedeCrear()) {
+            <div class="mt-6">
+              <a
+                routerLink="/usuarios/crear"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700"
+              >
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Nuevo Usuario
+              </a>
+            </div>
+          }
+        </div>
+      } @else if (usuarios().length === 0 && tieneFiltrosActivos) {
+        <!-- No hay resultados con filtros -->
+        <div class="bg-white rounded-lg shadow p-8 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron resultados</h3>
+          <p class="mt-1 text-sm text-gray-500">Intenta ajustar los filtros de búsqueda.</p>
+          <div class="mt-6">
+            <button
+              (click)="limpiarFiltros()"
+              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+            >
+              Limpiar filtros
+            </button>
+          </div>
+        </div>
+      } @else {
+        <!-- Tabla de Usuarios -->
+        <div class="bg-white shadow-md rounded-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
+                      (click)="sortBy('email')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>Email</span>
+                      @if (sortField() === 'email') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
+                      (click)="sortBy('nombre')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>Nombre</span>
+                      @if (sortField() === 'nombre') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
+                      (click)="sortBy('rut')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>RUT</span>
+                      @if (sortField() === 'rut') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
+                      (click)="sortBy('rol')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>Rol</span>
+                      @if (sortField() === 'rol') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
+                      (click)="sortBy('activo')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>Estado</span>
+                      @if (sortField() === 'activo') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                @for (usuario of usuarios(); track usuario.id) {
+                  <tr class="hover:bg-gray-50 transition duration-150">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900">{{ usuario.email }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900">{{ usuario.nombre }} {{ usuario.primer_apellido }}</div>
+                      @if (usuario.segundo_apellido) {
+                        <div class="text-sm text-gray-500">{{ usuario.segundo_apellido }}</div>
+                      }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900">{{ usuario.rut }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                        {{ usuario.rol.nombre }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      @if (usuario.activo) {
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                          Activo
+                        </span>
+                      } @else {
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                          Inactivo
+                        </span>
+                      }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <div class="flex justify-end space-x-2">
+                        <a
+                          [routerLink]="['/usuarios', usuario.id]"
+                          class="text-gray-600 hover:text-gray-900 transition duration-150"
+                          title="Ver detalles"
+                        >
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                          </svg>
+                        </a>
+                        @if (puedeEditar()) {
+                          <a
+                            [routerLink]="['/usuarios/editar', usuario.id]"
+                            class="text-blue-600 hover:text-blue-900 transition duration-150"
+                            title="Editar"
+                          >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                          </a>
+                        }
+                        @if (puedeEliminar()) {
+                          <button
+                            (click)="eliminarUsuario(usuario)"
+                            class="text-red-600 hover:text-red-900 transition duration-150"
+                            title="Eliminar"
+                          >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    }
+  </main>
+</div>

@@ -314,12 +314,42 @@ export const routes: Routes = [
     }
   },
 
-  // Admin - Usuarios
+  // Usuarios
   {
-    path: 'admin/usuarios',
+    path: 'usuarios',
     loadComponent: () =>
-      import('./features/usuarios/usuarios.component').then(m => m.UsuariosComponent),
-    canActivate: [authGuard]
+      import('./features/usuarios/lista/lista-usuarios.component').then(m => m.ListaUsuariosComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['usuario:leer', 'usuario:gestionar']
+    }
+  },
+  {
+    path: 'usuarios/crear',
+    loadComponent: () =>
+      import('./features/usuarios/crear/crear-usuario.component').then(m => m.CrearUsuarioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['usuario:crear', 'usuario:gestionar']
+    }
+  },
+  {
+    path: 'usuarios/editar/:id',
+    loadComponent: () =>
+      import('./features/usuarios/editar/editar-usuario.component').then(m => m.EditarUsuarioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['usuario:editar', 'usuario:gestionar']
+    }
+  },
+  {
+    path: 'usuarios/:id',
+    loadComponent: () =>
+      import('./features/usuarios/detalle/detalle-usuario.component').then(m => m.DetalleUsuarioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['usuario:leer', 'usuario:gestionar']
+    }
   },
 
   {
