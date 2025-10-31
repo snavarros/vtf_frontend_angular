@@ -113,7 +113,6 @@ export class DetalleEstablecimientoComponent implements OnInit {
 
   private inicializarFormularioGrupo(): void {
     this.formularioGrupo = this.fb.group({
-      letra: ['', [Validators.required, Validators.maxLength(1), Validators.pattern(/^[A-Za-z]$/)]],
       correl_grupo: ['', [Validators.required, Validators.min(1)]],
       nivel_id: ['', [Validators.required]],
       capacidad_atencion: ['', [Validators.required, Validators.min(0)]],
@@ -216,7 +215,6 @@ export class DetalleEstablecimientoComponent implements OnInit {
     const formValue = this.formularioGrupo.value;
 
     const data = {
-      letra: formValue.letra.toUpperCase(),
       correl_grupo: Number(formValue.correl_grupo),
       nivel_id: Number(formValue.nivel_id),
       establecimiento_codigo: this.codigo,
@@ -238,8 +236,8 @@ export class DetalleEstablecimientoComponent implements OnInit {
     });
   }
 
-  eliminarGrupo(id: number, letra: string): void {
-    if (!confirm(`¿Estás seguro de eliminar el grupo ${letra}?`)) {
+  eliminarGrupo(id: number, correlativo: number): void {
+    if (!confirm(`¿Estás seguro de eliminar el grupo ${correlativo}?`)) {
       return;
     }
 

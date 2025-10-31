@@ -1,6 +1,5 @@
 export interface Grupo {
   id_grupo: number;
-  letra: string;
   correl_grupo: number;
   nivel_id: number;
   nivel_nombre: string;
@@ -12,7 +11,6 @@ export interface Grupo {
 }
 
 export interface CrearGrupoRequest {
-  letra: string;
   correl_grupo: number;
   nivel_id: number;
   establecimiento_codigo: string;
@@ -21,7 +19,6 @@ export interface CrearGrupoRequest {
 }
 
 export interface ActualizarGrupoRequest {
-  letra: string;
   correl_grupo: number;
   nivel_id: number;
   establecimiento_codigo: string;
