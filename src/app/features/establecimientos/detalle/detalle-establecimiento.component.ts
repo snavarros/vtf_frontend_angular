@@ -265,4 +265,11 @@ export class DetalleEstablecimientoComponent implements OnInit {
     // Retornar en formato chileno dd-mm-yyyy
     return `${day}-${month}-${year}`;
   }
+
+  formatearDependencia(dependencia: string): string {
+    if (dependencia === 'OtrosPublicos') {
+      return 'Otros Publicos';
+    }
+    return dependencia;
+  }
 }

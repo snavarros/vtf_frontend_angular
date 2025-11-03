@@ -216,7 +216,7 @@ export class ListaEstablecimientosComponent implements OnInit {
       'Provincia': est.comuna.provincia.nombre,
       'Región': est.comuna.provincia.region.nombre,
       'Código Región': est.comuna.provincia.region.codigo,
-      'Dependencia': est.dependencia,
+      'Dependencia': this.formatearDependencia(est.dependencia),
       'Jornada': est.jornada,
       'Administración': est.administracion,
       'Financiamiento': est.financiamiento,
@@ -270,6 +270,13 @@ export class ListaEstablecimientosComponent implements OnInit {
 
     // Descargar archivo
     XLSX.writeFile(workbook, nombreArchivo);
+  }
+
+  formatearDependencia(dependencia: string): string {
+    if (dependencia === 'OtrosPublicos') {
+      return 'Otros Publicos';
+    }
+    return dependencia;
   }
 
   eliminarEstablecimiento(codigo: string, nombre: string): void {

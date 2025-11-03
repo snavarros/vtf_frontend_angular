@@ -102,7 +102,7 @@
             >
               <option value="todos">Todas</option>
               @for (dependencia of dependenciasUnicas(); track dependencia) {
-                <option [value]="dependencia">{{ dependencia }}</option>
+                <option [value]="dependencia">{{ formatearDependencia(dependencia) }}</option>
               }
             </select>
           </div>
@@ -317,7 +317,7 @@
                       </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {{ establecimiento.dependencia }}
+                      {{ formatearDependencia(establecimiento.dependencia) }}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div class="flex justify-end space-x-2">

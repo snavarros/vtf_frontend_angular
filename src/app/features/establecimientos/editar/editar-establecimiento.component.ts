@@ -127,7 +127,7 @@ export class EditarEstablecimientoComponent implements OnInit {
       rbd: establecimiento.rbd,
       nombre: establecimiento.nombre,
       direccion: establecimiento.direccion,
-      direccion_numero: establecimiento.direccion_numero,
+      direccion_numero: establecimiento.direccion_numero ?? '',
       latitud: establecimiento.latitud || '',
       longitud: establecimiento.longitud || '',
       ruralidad: establecimiento.ruralidad,
