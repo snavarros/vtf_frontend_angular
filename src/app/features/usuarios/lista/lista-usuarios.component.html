@@ -171,6 +171,23 @@
                 <tr>
                   <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     <button
+                      (click)="sortBy('nombre')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>Usuario</span>
+                      @if (sortField() === 'nombre') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
                       (click)="sortBy('email')"
                       class="group inline-flex items-center space-x-1 hover:text-gray-700"
                     >
@@ -188,45 +205,28 @@
                   </th>
                   <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     <button
-                      (click)="sortBy('nombre')"
-                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
-                    >
-                      <span>Nombre</span>
-                      @if (sortField() === 'nombre') {
-                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
-                        </svg>
-                      } @else {
-                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
-                        </svg>
-                      }
-                    </button>
-                  </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    <button
-                      (click)="sortBy('rut')"
-                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
-                    >
-                      <span>RUT</span>
-                      @if (sortField() === 'rut') {
-                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
-                        </svg>
-                      } @else {
-                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
-                        </svg>
-                      }
-                    </button>
-                  </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    <button
                       (click)="sortBy('rol')"
                       class="group inline-flex items-center space-x-1 hover:text-gray-700"
                     >
                       <span>Rol</span>
                       @if (sortField() === 'rol') {
+                        <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      } @else {
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                      }
+                    </button>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <button
+                      (click)="sortBy('ultima_conexion')"
+                      class="group inline-flex items-center space-x-1 hover:text-gray-700"
+                    >
+                      <span>Última Conexión</span>
+                      @if (sortField() === 'ultima_conexion') {
                         <svg class="w-4 h-4" [class.rotate-180]="sortDirection() === 'desc'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
                         </svg>
@@ -263,21 +263,21 @@
                 @for (usuario of usuarios(); track usuario.id) {
                   <tr class="hover:bg-gray-50 transition duration-150">
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900">{{ usuario.email }}</div>
+                      <div class="text-sm font-medium text-gray-900">
+                        {{ usuario.nombre }} {{ usuario.primer_apellido }}@if (usuario.segundo_apellido) { {{ usuario.segundo_apellido }}}
+                      </div>
+                      <div class="text-sm text-gray-500">{{ usuario.rut }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900">{{ usuario.nombre }} {{ usuario.primer_apellido }}</div>
-                      @if (usuario.segundo_apellido) {
-                        <div class="text-sm text-gray-500">{{ usuario.segundo_apellido }}</div>
-                      }
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-gray-900">{{ usuario.rut }}</div>
+                      <div class="text-sm text-gray-900">{{ usuario.email }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
                         {{ usuario.rol.nombre }}
                       </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900">{{ diasDesdeUltimaConexion(usuario.ultima_conexion) }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       @if (usuario.activo) {

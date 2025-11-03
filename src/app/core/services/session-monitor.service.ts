@@ -122,8 +122,23 @@ export class SessionMonitorService {
 
     // Si el token ya expiró (tiempo negativo o cero)
     if (timeUntilExpiry <= 0) {
-      console.error('❌ [SessionMonitor] Access token expirado. Intentando renovar con refresh token...');
-      this.autoRenewToken(true); // Forzar renovación aunque se haya mostrado advertencia
+      console.error('❌ [SessionMonitor] Access token expirado. Cerrando sesión...');
+      this.stopMonitoring();
+
+      // Eliminar tokens del localStorage
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+
+      // Mostrar notificación
+      this.notificationService.warning(
+        'Sesión Expirada',
+        'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.'
+      );
+
+      // Redirigir al login
+      setTimeout(() => {
+        this.router.navigate(['/login']);
+      }, 1500);
       return;
     }
 

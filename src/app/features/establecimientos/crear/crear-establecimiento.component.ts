@@ -93,6 +93,11 @@ export class CrearEstablecimientoComponent implements OnInit {
     this.formulario.get('programa')?.valueChanges.subscribe(programaId => {
       this.onProgramaChange(programaId);
     });
+
+    // Escuchar cambios en Ruralidad para controlar zona_extrema
+    this.formulario.get('ruralidad')?.valueChanges.subscribe(ruralidad => {
+      this.onRuralidadChange(ruralidad);
+    });
   }
 
   private cargarDatos(): void {
@@ -196,6 +201,22 @@ export class CrearEstablecimientoComponent implements OnInit {
         this.formulario.get('modalidad')?.disable();
       }
     });
+  }
+
+  /**
+   * Maneja el cambio de ruralidad y controla el campo zona_extrema
+   */
+  onRuralidadChange(ruralidad: string): void {
+    const zonaExtremaControl = this.formulario.get('zona_extrema');
+
+    if (ruralidad === 'Urbano') {
+      // Si es urbano, establecer zona_extrema en false y deshabilitar el campo
+      zonaExtremaControl?.setValue(false);
+      zonaExtremaControl?.disable();
+    } else if (ruralidad === 'Rural') {
+      // Si es rural, habilitar el campo para que el usuario pueda cambiarlo
+      zonaExtremaControl?.enable();
+    }
   }
 
   onSubmit(): void {

@@ -62,6 +62,11 @@ export class EditarEstablecimientoComponent implements OnInit {
       capacidad_atencion: ['', [Validators.required, Validators.min(0)]],
       capacidad_fisica: ['', [Validators.required, Validators.min(0)]]
     });
+
+    // Escuchar cambios en Ruralidad para controlar zona_extrema
+    this.formulario.get('ruralidad')?.valueChanges.subscribe(ruralidad => {
+      this.onRuralidadChange(ruralidad);
+    });
   }
 
   private cargarDatos(): void {
@@ -89,6 +94,22 @@ export class EditarEstablecimientoComponent implements OnInit {
         console.error('Error:', err);
       }
     });
+  }
+
+  /**
+   * Maneja el cambio de ruralidad y controla el campo zona_extrema
+   */
+  onRuralidadChange(ruralidad: string): void {
+    const zonaExtremaControl = this.formulario.get('zona_extrema');
+
+    if (ruralidad === 'Urbano') {
+      // Si es urbano, establecer zona_extrema en false y deshabilitar el campo
+      zonaExtremaControl?.setValue(false);
+      zonaExtremaControl?.disable();
+    } else if (ruralidad === 'Rural') {
+      // Si es rural, habilitar el campo para que el usuario pueda cambiarlo
+      zonaExtremaControl?.enable();
+    }
   }
 
   private cargarFormulario(establecimiento: Establecimiento): void {
@@ -137,7 +158,7 @@ export class EditarEstablecimientoComponent implements OnInit {
     this.saving.set(true);
     this.error.set('');
 
-    const formValue = this.formulario.value;
+    const formValue = this.formulario.getRawValue(); // getRawValue() incluye campos deshabilitados
 
     // Convertir fecha a formato ISO 8601 (YYYY-MM-DDTHH:MM:SS)
     const formatearFecha = (fecha: string) => {

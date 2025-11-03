@@ -7,7 +7,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Usuario } from '../../../core/models/usuario.model';
 
-type SortField = 'email' | 'nombre' | 'rut' | 'rol' | 'activo';
+type SortField = 'email' | 'nombre' | 'rut' | 'rol' | 'activo' | 'ultima_conexion';
 type SortDirection = 'asc' | 'desc';
 
 @Component({
@@ -72,8 +72,8 @@ export class ListaUsuariosComponent implements OnInit {
     const direction = this.sortDirection();
 
     resultado.sort((a, b) => {
-      let valueA: string | boolean;
-      let valueB: string | boolean;
+      let valueA: string | boolean | number;
+      let valueB: string | boolean | number;
 
       switch (field) {
         case 'email':
@@ -95,6 +95,11 @@ export class ListaUsuariosComponent implements OnInit {
         case 'activo':
           valueA = a.activo;
           valueB = b.activo;
+          break;
+        case 'ultima_conexion':
+          // Para ordenar por última conexión, usar timestamp (null va al final)
+          valueA = a.ultima_conexion ? new Date(a.ultima_conexion).getTime() : 0;
+          valueB = b.ultima_conexion ? new Date(b.ultima_conexion).getTime() : 0;
           break;
         default:
           valueA = a.email.toLowerCase();
@@ -197,5 +202,33 @@ export class ListaUsuariosComponent implements OnInit {
 
   volver(): void {
     window.history.back();
+  }
+
+  /**
+   * Calcula los días transcurridos desde la última conexión
+   */
+  diasDesdeUltimaConexion(ultimaConexion: string | null): string {
+    if (!ultimaConexion) {
+      return 'Nunca';
+    }
+
+    const ahora = new Date();
+    const fechaConexion = new Date(ultimaConexion);
+    const diferenciaMilisegundos = ahora.getTime() - fechaConexion.getTime();
+    const dias = Math.floor(diferenciaMilisegundos / (1000 * 60 * 60 * 24));
+
+    if (dias === 0) {
+      return 'Hoy';
+    } else if (dias === 1) {
+      return 'Hace 1 día';
+    } else if (dias < 30) {
+      return `Hace ${dias} días`;
+    } else if (dias < 365) {
+      const meses = Math.floor(dias / 30);
+      return meses === 1 ? 'Hace 1 mes' : `Hace ${meses} meses`;
+    } else {
+      const años = Math.floor(dias / 365);
+      return años === 1 ? 'Hace 1 año' : `Hace ${años} años`;
+    }
   }
 }
