@@ -61,4 +61,28 @@ export class DetalleUsuarioComponent implements OnInit {
   editar(): void {
     this.router.navigate(['/usuarios/editar', this.usuarioId]);
   }
+
+  /**
+   * Formatear fecha y hora a formato dd/mm/yyyy HH:mm
+   */
+  formatearFechaHora(fechaStr: string | null): string {
+    if (!fechaStr) {
+      return 'N/A';
+    }
+
+    try {
+      const fecha = new Date(fechaStr);
+
+      const dia = String(fecha.getDate()).padStart(2, '0');
+      const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+      const año = fecha.getFullYear();
+
+      const horas = String(fecha.getHours()).padStart(2, '0');
+      const minutos = String(fecha.getMinutes()).padStart(2, '0');
+
+      return `${dia}/${mes}/${año} ${horas}:${minutos}`;
+    } catch (error) {
+      return 'Fecha inválida';
+    }
+  }
 }

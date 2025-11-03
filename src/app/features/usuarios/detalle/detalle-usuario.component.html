@@ -194,13 +194,13 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label class="block text-sm font-medium text-gray-500 mb-1">Fecha de Creación</label>
-              <p class="text-base text-gray-900">{{ usuario()!.fecha_creacion }}</p>
+              <p class="text-base text-gray-900">{{ formatearFechaHora(usuario()!.fecha_creacion) }}</p>
             </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-500 mb-1">Última Conexión</label>
               @if (usuario()!.ultima_conexion) {
-                <p class="text-base text-gray-900">{{ usuario()!.ultima_conexion }}</p>
+                <p class="text-base text-gray-900">{{ formatearFechaHora(usuario()!.ultima_conexion) }}</p>
               } @else {
                 <p class="text-base text-gray-500 italic">Nunca</p>
               }
