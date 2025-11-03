@@ -79,6 +79,24 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'grupos/:id',
+    loadComponent: () =>
+      import('./features/establecimientos/grupos/detalle-grupo.component').then(m => m.DetalleGrupoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['grupo:leer', 'grupo:gestionar', 'establecimiento:leer', 'establecimiento:gestionar']
+    }
+  },
+  {
+    path: 'grupos/:id/editar',
+    loadComponent: () =>
+      import('./features/establecimientos/grupos/editar-grupo.component').then(m => m.EditarGrupoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['grupo:editar', 'grupo:gestionar', 'establecimiento:gestionar']
+    }
+  },
+  {
     path: 'establecimientos/:codigo/funcionarios',
     loadComponent: () =>
       import('./features/establecimientos/funcionarios/funcionarios-establecimiento.component').then(m => m.FuncionariosEstablecimientoComponent),

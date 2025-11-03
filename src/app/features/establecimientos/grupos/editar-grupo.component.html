@@ -1,0 +1,158 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center">
+        <button
+          (click)="volver()"
+          class="mr-4 text-gray-500 hover:text-gray-700"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Editar Grupo</h1>
+          <p class="mt-2 text-gray-600">Modifica la información del grupo</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    @if (!loading() && !error()) {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()">
+        <div class="bg-white shadow-md rounded-lg p-6 space-y-6">
+          <h2 class="text-xl font-semibold text-gray-900">Información del Grupo</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Correlativo -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Correlativo *</label>
+              <input
+                type="number"
+                formControlName="correl_grupo"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                [class.border-red-500]="hasError('correl_grupo')"
+                placeholder="Ej: 1"
+              />
+              @if (hasError('correl_grupo')) {
+                <p class="mt-1 text-sm text-red-600">{{ getErrorMessage('correl_grupo') }}</p>
+              }
+            </div>
+
+            <!-- Nivel -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Nivel *</label>
+              <select
+                formControlName="nivel_id"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                [class.border-red-500]="hasError('nivel_id')"
+              >
+                <option value="">Seleccione un nivel</option>
+                @for (nivel of niveles(); track nivel.id_nivel) {
+                  <option [value]="nivel.id_nivel">{{ nivel.desc_nivel }}</option>
+                }
+              </select>
+              @if (hasError('nivel_id')) {
+                <p class="mt-1 text-sm text-red-600">{{ getErrorMessage('nivel_id') }}</p>
+              }
+            </div>
+
+            <!-- Capacidad de Atención -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Capacidad de Atención *</label>
+              <input
+                type="number"
+                formControlName="capacidad_atencion"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                [class.border-red-500]="hasError('capacidad_atencion')"
+                placeholder="Ej: 25"
+              />
+              @if (hasError('capacidad_atencion')) {
+                <p class="mt-1 text-sm text-red-600">{{ getErrorMessage('capacidad_atencion') }}</p>
+              }
+            </div>
+
+            <!-- Capacidad Física -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Capacidad Física *</label>
+              <input
+                type="number"
+                formControlName="capacidad_fisica"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                [class.border-red-500]="hasError('capacidad_fisica')"
+                placeholder="Ej: 30"
+              />
+              @if (hasError('capacidad_fisica')) {
+                <p class="mt-1 text-sm text-red-600">{{ getErrorMessage('capacidad_fisica') }}</p>
+              }
+            </div>
+          </div>
+
+          <!-- Información del Establecimiento -->
+          @if (grupo()) {
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+              <p class="text-sm font-medium text-gray-700 mb-2">Establecimiento</p>
+              <p class="text-base text-gray-900">
+                {{ grupo()!.establecimiento_codigo }} - {{ grupo()!.establecimiento_nombre }}
+              </p>
+            </div>
+          }
+        </div>
+
+        <!-- Acciones -->
+        <div class="mt-6 flex justify-end space-x-4">
+          <button
+            type="button"
+            (click)="volver()"
+            class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            [disabled]="saving() || formulario.invalid"
+            class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (saving()) {
+              <span class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Guardando...
+              </span>
+            } @else {
+              Guardar Cambios
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </main>
+</div>

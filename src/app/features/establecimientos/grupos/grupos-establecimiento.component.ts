@@ -145,8 +145,7 @@ export class GruposEstablecimientoComponent implements OnInit {
         this.cargarGrupos();
       },
       error: (err) => {
-        console.error('Error al crear grupo:', err);
-        alert('Error al crear el grupo. Por favor, intenta nuevamente.');
+        // El interceptor ya muestra el error del backend
         this.guardandoGrupo.set(false);
       }
     });
@@ -162,8 +161,8 @@ export class GruposEstablecimientoComponent implements OnInit {
         this.cargarGrupos();
       },
       error: (err) => {
+        // El interceptor ya muestra el error del backend
         console.error('Error al eliminar grupo:', err);
-        alert('Error al eliminar el grupo');
       }
     });
   }
