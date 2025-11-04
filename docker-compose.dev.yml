@@ -1,0 +1,22 @@
+services:
+  # ============================================================================
+  # Frontend Angular con Nginx (público en puerto 8000)
+  # ============================================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: vtf_frontend_dev
+    ports:
+      - "8000:80"
+    restart: unless-stopped
+    networks:
+      - vtf_network
+    environment:
+      - NGINX_HOST=_
+      - NGINX_PORT=80
+
+networks:
+  vtf_network:
+    external: true
+    name: vtf_network
