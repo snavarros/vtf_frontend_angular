@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Frontend Angular con HTTPS (Let's Encrypt)
+  # ============================================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: vtf_frontend_prod
+    restart: unless-stopped
+    networks:
+      - vtf_network
+      - webproxy
+    environment:
+      - VIRTUAL_HOST=vtf.tudominio.cl
+      - LETSENCRYPT_HOST=vtf.tudominio.cl
+      - LETSENCRYPT_EMAIL=sebastian.navarro.saavedra@gmail.com
+    expose:
+      - "80"
+
+networks:
+  vtf_network:
+    external: true
+    name: vtf_network
+  webproxy:
+    external: true
