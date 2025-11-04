@@ -12,3 +12,4 @@
 [ ] Al eliminar un objeto que se encuentra relacionado a otro el usuario no sabe el porque no se puede eliminar
 [X] Manejo de Session y refresh token and access token
 [X] Si al crea un establecimiento se selecciona urbano, la zona extrema por defecto sera false y desactivada, si es rural se activa y se puede cambiar
+[X] Mensaje capacidad atencion no puede ser mayor a la fisica no se muestra.
