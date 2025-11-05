@@ -12,8 +12,9 @@ RUN npm ci
 # Copy application files
 COPY . .
 
-# Build the application
-RUN npm run build
+# Build the application with docker configuration
+# Esto usa environment.docker.ts con rutas relativas (/api, /docs)
+RUN npm run build -- --configuration=docker
 
 # Stage 2: Serve with Nginx
 FROM nginx:alpine

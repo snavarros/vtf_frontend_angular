@@ -32,8 +32,9 @@ vtf_frontend_angular/
 
 El archivo `nginx.dev.conf` está configurado para:
 - Servir la aplicación Angular en el puerto 80 (dentro del contenedor)
-- Hacer proxy de `/api` al backend (`http://vtf_backend_dev:8080`)
-- Hacer proxy de `/swagger-ui` al backend
+- Hacer proxy de `/api` al backend (`http://vtf_backend_dev:8080/api`)
+- Hacer proxy de `/docs` al backend (Swagger UI)
+- Hacer proxy de `/api-docs` al backend (OpenAPI JSON spec)
 - Comprimir respuestas con gzip
 - Agregar headers de seguridad
 - Manejar rutas de Angular (SPA)
@@ -80,7 +81,7 @@ docker compose -f docker-compose.dev.yml logs -f
 Abre tu navegador en:
 - **Aplicación**: http://SERVIDOR_IP:8000
 - **API (vía proxy)**: http://SERVIDOR_IP:8000/api
-- **Swagger UI (vía proxy)**: http://SERVIDOR_IP:8000/swagger-ui
+- **Swagger UI (vía proxy)**: http://SERVIDOR_IP:8000/docs
 
 ## Comandos Útiles
 
@@ -198,6 +199,35 @@ Si hay errores durante la construcción (`npm run build`), verifica:
    docker compose -f docker-compose.dev.yml up --build
    ```
 
+### Error: ERR_BLOCKED_BY_CLIENT o "Failed to load resource"
+
+Si ves errores como:
+- `localhost:8080/api/auth/login:1 Failed to load resource: net::ERR_BLOCKED_BY_CLIENT`
+- La aplicación intenta conectarse a `localhost:8080` en lugar de usar el proxy
+
+**Causa**: El frontend está usando URLs absolutas en lugar de rutas relativas.
+
+**Solución**: Asegúrate de que el Dockerfile.dev use la configuración `docker`:
+
+```bash
+# Verifica que Dockerfile.dev contenga:
+RUN npm run build -- --configuration=docker
+
+# Si no, actualízalo y reconstruye:
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+**Verificar configuración**:
+1. El archivo `src/environments/environment.docker.ts` debe tener:
+   ```typescript
+   apiUrl: '/api',
+   swaggerUrl: '/docs/',
+   ```
+2. El `Dockerfile.dev` debe compilar con `--configuration=docker`
+3. El `nginx.dev.conf` debe tener proxies para `/api` y `/docs`
+
+**Nota**: También puede ser causado por extensiones del navegador (bloqueadores de anuncios). Prueba en modo incógnito o desactiva extensiones temporalmente.
+
 ## Comunicación con el Backend
 
 El frontend se comunica con el backend de dos formas:
@@ -211,10 +241,20 @@ Cuando usas Docker, el nginx del frontend hace proxy a `http://vtf_backend_dev:8
 
 El proyecto usa archivos de entorno de Angular:
 
-- `src/environments/environment.ts` - Desarrollo local
-- `src/environments/environment.prod.ts` - Producción
+- `src/environments/environment.ts` - Desarrollo local (apunta a `http://localhost:8080/api`)
+- `src/environments/environment.docker.ts` - Docker desarrollo (usa rutas relativas `/api` y `/docs`)
+- `src/environments/environment.prod.ts` - Producción (apunta a `https://api.vtf.snavarros.cl/api`)
 
-Para Docker en desarrollo, se usa la configuración de producción pero con la URL del proxy.
+### ¿Por qué usar rutas relativas en Docker?
+
+Cuando el frontend se ejecuta en Docker y se accede desde una máquina diferente (ej: `http://172.16.32.245:8000`), si Angular usara `http://localhost:8080/api`, el navegador del cliente intentaría conectarse a **su propio localhost**, no al servidor.
+
+La solución es usar **rutas relativas** (`/api` en lugar de `http://localhost:8080/api`). Así:
+1. El navegador hace peticiones a `http://172.16.32.245:8000/api`
+2. Nginx intercepta estas peticiones y las redirige internamente a `http://vtf_backend_dev:8080/api` (dentro de la red Docker)
+3. El backend responde correctamente
+
+El `Dockerfile.dev` usa la configuración `docker` definida en `angular.json`, que reemplaza `environment.ts` con `environment.docker.ts` durante el build.
 
 ## Notas Importantes
 
