@@ -288,14 +288,16 @@
                 @for (contrato of contratos(); track contrato.id) {
                   <tr class="hover:bg-gray-50 transition duration-150">
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {{ contrato.funcionario_nombre_completo }}
+                      <div>{{ contrato.funcionario.nombre }} {{ contrato.funcionario.primer_apellido }} {{ contrato.funcionario.segundo_apellido }}</div>
+                      <div class="text-xs text-gray-500">RUT: {{ contrato.funcionario.rut }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <div class="font-medium">{{ contrato.establecimiento_codigo }}</div>
-                      <div class="text-xs text-gray-600">{{ contrato.establecimiento_nombre }}</div>
+                      <div class="font-medium">{{ contrato.establecimiento.codigo }}</div>
+                      <div class="text-xs text-gray-600">{{ contrato.establecimiento.nombre }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {{ contrato.entidad_regional_nombre }}
+                      <div>{{ contrato.entidad_regional.entidad.nombre }}</div>
+                      <div class="text-xs text-gray-600">{{ contrato.entidad_regional.region.nombre }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {{ contrato.tipo_contrato }}
@@ -348,7 +350,7 @@
                         }
                         @if (puedeEliminar()) {
                           <button
-                            (click)="eliminarContrato(contrato.id, contrato.funcionario_nombre_completo)"
+                            (click)="eliminarContrato(contrato)"
                             class="text-red-600 hover:text-red-900 transition duration-150"
                             title="Eliminar"
                           >

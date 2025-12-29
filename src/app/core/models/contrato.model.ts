@@ -1,12 +1,12 @@
+import { Funcionario } from './funcionario.model';
+import { Establecimiento } from './establecimiento.model';
+import { EntidadRegional } from './entidad.model';
 
 export interface Contrato {
   id: string; // UUID
-  funcionario_id: string; // UUID
-  funcionario_nombre_completo: string;
-  establecimiento_codigo: string;
-  establecimiento_nombre: string;
-  entidad_regional_id: string; // UUID
-  entidad_regional_nombre: string;
+  funcionario: Funcionario;
+  establecimiento: Establecimiento;
+  entidad_regional: EntidadRegional;
   fecha_inicio: string;
   fecha_termino: string | null;
   hora_inicio: string; // "HH:MM:SS"

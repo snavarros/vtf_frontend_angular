@@ -79,7 +79,7 @@
                       <div class="flex items-start justify-between">
                         <div class="flex-1 min-w-0">
                           <p class="text-sm font-medium text-gray-900">
-                            {{ contrato.funcionario_nombre_completo }}
+                            {{ contrato.funcionario.nombre_completo }}
                           </p>
                           <div class="mt-1 space-y-1">
                             <div class="flex items-center space-x-2">
@@ -91,10 +91,10 @@
                               <strong>Cargo:</strong> {{ contrato.cargo }} ({{ contrato.jornada_horas }} hrs/sem)
                             </p>
                             <p class="text-xs text-gray-600">
-                              <strong>Establecimiento:</strong> {{ contrato.establecimiento_nombre }} ({{ contrato.establecimiento_codigo }})
+                              <strong>Establecimiento:</strong> {{ contrato.establecimiento.nombre }} ({{ contrato.establecimiento.codigo }})
                             </p>
                             <p class="text-xs text-gray-600">
-                              <strong>Entidad:</strong> {{ contrato.entidad_regional_nombre }}
+                              <strong>Entidad:</strong> {{ contrato.entidad_regional.nombre }}
                             </p>
                             <p class="text-xs text-gray-500">
                               Desde: {{ contrato.fecha_inicio }}
@@ -139,7 +139,7 @@
                   </svg>
                   <p class="text-sm font-semibold text-blue-900">Contrato Seleccionado</p>
                 </div>
-                <p class="text-base font-medium text-gray-900 mb-2">{{ contratoSeleccionado()!.funcionario_nombre_completo }}</p>
+                <p class="text-base font-medium text-gray-900 mb-2">{{ contratoSeleccionado()!.funcionario.nombre_completo }}</p>
                 <div class="space-y-1">
                   <div class="flex items-center space-x-2">
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
@@ -150,10 +150,10 @@
                     <strong>Cargo:</strong> {{ contratoSeleccionado()!.cargo }} ({{ contratoSeleccionado()!.jornada_horas }} hrs/sem)
                   </p>
                   <p class="text-sm text-gray-700">
-                    <strong>Establecimiento:</strong> {{ contratoSeleccionado()!.establecimiento_nombre }}
+                    <strong>Establecimiento:</strong> {{ contratoSeleccionado()!.establecimiento.nombre }}
                   </p>
                   <p class="text-sm text-gray-700">
-                    <strong>Entidad:</strong> {{ contratoSeleccionado()!.entidad_regional_nombre }}
+                    <strong>Entidad:</strong> {{ contratoSeleccionado()!.entidad_regional.nombre }}
                   </p>
                 </div>
               </div>

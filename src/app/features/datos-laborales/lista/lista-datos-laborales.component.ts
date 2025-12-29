@@ -50,12 +50,14 @@ export class ListaDatosLaboralesComponent implements OnInit {
     // Aplicar filtro de texto
     const texto = this.filtroTexto().toLowerCase().trim();
     if (texto) {
-      resultado = resultado.filter(dl =>
-        dl.funcion_principal.toLowerCase().includes(texto) ||
-        dl.acreditacion_brp.toLowerCase().includes(texto) ||
-        dl.contrato.funcionario_nombre_completo.toLowerCase().includes(texto) ||
-        dl.contrato.establecimiento_nombre.toLowerCase().includes(texto)
-      );
+      resultado = resultado.filter(dl => {
+        const nombreCompleto = `${dl.contrato.funcionario.nombre} ${dl.contrato.funcionario.primer_apellido} ${dl.contrato.funcionario.segundo_apellido || ''}`.trim();
+        return dl.funcion_principal.toLowerCase().includes(texto) ||
+          dl.acreditacion_brp.toLowerCase().includes(texto) ||
+          nombreCompleto.toLowerCase().includes(texto) ||
+          dl.contrato.funcionario.rut.toLowerCase().includes(texto) ||
+          dl.contrato.establecimiento.nombre.toLowerCase().includes(texto);
+      });
     }
 
     // Aplicar ordenamiento
@@ -68,8 +70,8 @@ export class ListaDatosLaboralesComponent implements OnInit {
 
       switch (field) {
         case 'funcionario':
-          valueA = a.contrato.funcionario_nombre_completo.toLowerCase();
-          valueB = b.contrato.funcionario_nombre_completo.toLowerCase();
+          valueA = `${a.contrato.funcionario.nombre} ${a.contrato.funcionario.primer_apellido}`.toLowerCase();
+          valueB = `${b.contrato.funcionario.nombre} ${b.contrato.funcionario.primer_apellido}`.toLowerCase();
           break;
         case 'funcion_principal':
           valueA = a.funcion_principal.toLowerCase();
@@ -84,8 +86,8 @@ export class ListaDatosLaboralesComponent implements OnInit {
           valueB = b.remuneracion_promedio_ultimos_12_meses;
           break;
         default:
-          valueA = a.contrato.funcionario_nombre_completo.toLowerCase();
-          valueB = b.contrato.funcionario_nombre_completo.toLowerCase();
+          valueA = `${a.contrato.funcionario.nombre} ${a.contrato.funcionario.primer_apellido}`.toLowerCase();
+          valueB = `${b.contrato.funcionario.nombre} ${b.contrato.funcionario.primer_apellido}`.toLowerCase();
       }
 
       if (valueA < valueB) return direction === 'asc' ? -1 : 1;
@@ -193,14 +195,15 @@ export class ListaDatosLaboralesComponent implements OnInit {
     return 'text-gray-900';
   }
 
-  eliminarDatos(id: string, funcionario: string): void {
+  eliminarDatos(datos: DatosLaborales): void {
     if (!this.puedeEliminar()) {
       this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para eliminar datos laborales');
       return;
     }
 
-    if (confirm(`¿Estás seguro de eliminar los datos laborales de "${funcionario}"?`)) {
-      this.datosLaboralesService.eliminarDatosLaborales(id).subscribe({
+    const nombreCompleto = `${datos.contrato.funcionario.nombre} ${datos.contrato.funcionario.primer_apellido} ${datos.contrato.funcionario.segundo_apellido || ''}`.trim();
+    if (confirm(`¿Estás seguro de eliminar los datos laborales de "${nombreCompleto}"?`)) {
+      this.datosLaboralesService.eliminarDatosLaborales(datos.id).subscribe({
         next: () => {
           this.notificationService.success('Datos eliminados', 'Los datos laborales han sido eliminados correctamente');
           if (this.funcionarioId()) {

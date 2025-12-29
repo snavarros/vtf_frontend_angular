@@ -48,12 +48,14 @@ export class ListaContratosComponent implements OnInit {
     // Aplicar filtro de texto
     const texto = this.filtroTexto().toLowerCase().trim();
     if (texto) {
-      resultado = resultado.filter(contrato =>
-        contrato.funcionario_nombre_completo.toLowerCase().includes(texto) ||
-        contrato.establecimiento_nombre.toLowerCase().includes(texto) ||
-        contrato.entidad_regional_nombre.toLowerCase().includes(texto) ||
-        contrato.establecimiento_codigo.toLowerCase().includes(texto)
-      );
+      resultado = resultado.filter(contrato => {
+        const nombreCompleto = `${contrato.funcionario.nombre} ${contrato.funcionario.primer_apellido} ${contrato.funcionario.segundo_apellido || ''}`.trim();
+        return nombreCompleto.toLowerCase().includes(texto) ||
+          contrato.funcionario.rut.toLowerCase().includes(texto) ||
+          contrato.establecimiento.nombre.toLowerCase().includes(texto) ||
+          contrato.entidad_regional.entidad.nombre.toLowerCase().includes(texto) ||
+          contrato.establecimiento.codigo.toLowerCase().includes(texto);
+      });
     }
 
     // Aplicar filtro de tipo de contrato
@@ -77,12 +79,12 @@ export class ListaContratosComponent implements OnInit {
 
       switch (field) {
         case 'funcionario':
-          valueA = a.funcionario_nombre_completo.toLowerCase();
-          valueB = b.funcionario_nombre_completo.toLowerCase();
+          valueA = `${a.funcionario.nombre} ${a.funcionario.primer_apellido}`.toLowerCase();
+          valueB = `${b.funcionario.nombre} ${b.funcionario.primer_apellido}`.toLowerCase();
           break;
         case 'establecimiento':
-          valueA = a.establecimiento_nombre.toLowerCase();
-          valueB = b.establecimiento_nombre.toLowerCase();
+          valueA = a.establecimiento.nombre.toLowerCase();
+          valueB = b.establecimiento.nombre.toLowerCase();
           break;
         case 'fecha_inicio':
           valueA = a.fecha_inicio;
@@ -97,8 +99,8 @@ export class ListaContratosComponent implements OnInit {
           valueB = b.remuneracion_contractual;
           break;
         default:
-          valueA = a.funcionario_nombre_completo.toLowerCase();
-          valueB = b.funcionario_nombre_completo.toLowerCase();
+          valueA = `${a.funcionario.nombre} ${a.funcionario.primer_apellido}`.toLowerCase();
+          valueB = `${b.funcionario.nombre} ${b.funcionario.primer_apellido}`.toLowerCase();
       }
 
       if (valueA < valueB) return direction === 'asc' ? -1 : 1;
@@ -185,20 +187,25 @@ export class ListaContratosComponent implements OnInit {
     }
 
     // Preparar los datos para Excel
-    const datosExcel = contratosAExportar.map(contrato => ({
-      'ID': contrato.id,
-      'Funcionario': contrato.funcionario_nombre_completo,
-      'Código Establecimiento': contrato.establecimiento_codigo,
-      'Establecimiento': contrato.establecimiento_nombre,
-      'Entidad Regional': contrato.entidad_regional_nombre,
-      'Fecha Inicio': contrato.fecha_inicio,
-      'Fecha Término': contrato.fecha_termino || 'Sin definir',
-      'Cargo': contrato.cargo,
-      'Jornada Horas': contrato.jornada_horas,
-      'Remuneración': contrato.remuneracion_contractual,
-      'Tipo Contrato': contrato.tipo_contrato,
-      'Estado': contrato.activo ? 'Activo' : 'Inactivo'
-    }));
+    const datosExcel = contratosAExportar.map(contrato => {
+      const nombreCompleto = `${contrato.funcionario.nombre} ${contrato.funcionario.primer_apellido} ${contrato.funcionario.segundo_apellido || ''}`.trim();
+      return {
+        'ID': contrato.id,
+        'Funcionario': nombreCompleto,
+        'RUT Funcionario': contrato.funcionario.rut,
+        'Código Establecimiento': contrato.establecimiento.codigo,
+        'Establecimiento': contrato.establecimiento.nombre,
+        'Entidad Regional': contrato.entidad_regional.entidad.nombre,
+        'Región': contrato.entidad_regional.region.nombre,
+        'Fecha Inicio': contrato.fecha_inicio,
+        'Fecha Término': contrato.fecha_termino || 'Sin definir',
+        'Cargo': contrato.cargo,
+        'Jornada Horas': contrato.jornada_horas,
+        'Remuneración': contrato.remuneracion_contractual,
+        'Tipo Contrato': contrato.tipo_contrato,
+        'Estado': contrato.activo ? 'Activo' : 'Inactivo'
+      };
+    });
 
     // Crear libro de trabajo
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExcel);
@@ -212,9 +219,11 @@ export class ListaContratosComponent implements OnInit {
     const wscols = [
       { wch: 36 }, // ID
       { wch: maxWidth }, // Funcionario
+      { wch: 15 }, // RUT Funcionario
       { wch: 20 }, // Código Establecimiento
       { wch: maxWidth }, // Establecimiento
       { wch: maxWidth }, // Entidad Regional
+      { wch: 30 }, // Región
       { wch: 15 }, // Fecha Inicio
       { wch: 15 }, // Fecha Término
       { wch: 30 }, // Cargo
@@ -234,16 +243,21 @@ export class ListaContratosComponent implements OnInit {
     XLSX.writeFile(workbook, nombreArchivo);
   }
 
-  eliminarContrato(id: string, funcionarioNombreCompleto: string): void {
+  getNombreCompleto(contrato: Contrato): string {
+    return `${contrato.funcionario.nombre} ${contrato.funcionario.primer_apellido} ${contrato.funcionario.segundo_apellido || ''}`.trim();
+  }
+
+  eliminarContrato(contrato: Contrato): void {
     if (!this.puedeEliminar()) {
       this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para eliminar contratos');
       return;
     }
 
-    if (confirm(`¿Estás seguro de eliminar el contrato de "${funcionarioNombreCompleto}"?`)) {
-      this.contratoService.eliminarContrato(id).subscribe({
+    const nombreCompleto = this.getNombreCompleto(contrato);
+    if (confirm(`¿Estás seguro de eliminar el contrato de "${nombreCompleto}"?`)) {
+      this.contratoService.eliminarContrato(contrato.id).subscribe({
         next: () => {
-          this.notificationService.success('Contrato eliminado', `El contrato de "${funcionarioNombreCompleto}" ha sido eliminado correctamente`);
+          this.notificationService.success('Contrato eliminado', `El contrato de "${nombreCompleto}" ha sido eliminado correctamente`);
           this.cargarContratos();
         },
         error: () => {

@@ -1,9 +1,18 @@
 export interface ContratoAutocomplete {
   id: string;
-  funcionario_nombre_completo: string;
-  establecimiento_nombre: string;
-  establecimiento_codigo: string;
-  entidad_regional_nombre: string;
+  funcionario: {
+    id: string;
+    nombre_completo: string;
+    rut: string;
+  };
+  establecimiento: {
+    codigo: string;
+    nombre: string;
+  };
+  entidad_regional: {
+    id: string;
+    nombre: string;
+  };
   fecha_inicio: string;
   fecha_termino?: string;
   tipo_contrato: string;

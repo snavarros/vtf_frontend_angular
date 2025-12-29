@@ -146,11 +146,11 @@ export class FuncionariosEstablecimientoComponent implements OnInit {
 
         // Filtrar contratos por establecimiento
         const contratosFiltrados = contratos.filter(
-          c => c.establecimiento_codigo === this.codigo
+          c => c.establecimiento.codigo === this.codigo
         );
 
         // Obtener IDs únicos de funcionarios
-        const funcionariosIds = [...new Set(contratosFiltrados.map(c => c.funcionario_id))];
+        const funcionariosIds = [...new Set(contratosFiltrados.map(c => c.funcionario.id))];
 
         if (funcionariosIds.length === 0) {
           this.funcionariosOriginales.set([]);
@@ -180,7 +180,7 @@ export class FuncionariosEstablecimientoComponent implements OnInit {
 
             // Asignar contratos a cada funcionario
             contratosFiltrados.forEach(contrato => {
-              const funcionario = funcionariosMap.get(contrato.funcionario_id);
+              const funcionario = funcionariosMap.get(contrato.funcionario.id);
               if (funcionario) {
                 funcionario.contratos.push(contrato);
 

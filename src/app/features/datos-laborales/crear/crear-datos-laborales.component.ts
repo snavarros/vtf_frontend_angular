@@ -83,10 +83,19 @@ export class CrearDatosLaboralesComponent implements OnInit {
           .filter(c => c.activo)
           .map(c => ({
             id: c.id,
-            funcionario_nombre_completo: c.funcionario_nombre_completo,
-            establecimiento_nombre: c.establecimiento_nombre,
-            establecimiento_codigo: c.establecimiento_codigo,
-            entidad_regional_nombre: c.entidad_regional_nombre,
+            funcionario: {
+              id: c.funcionario.id,
+              nombre_completo: `${c.funcionario.nombre} ${c.funcionario.primer_apellido} ${c.funcionario.segundo_apellido || ''}`.trim(),
+              rut: c.funcionario.rut
+            },
+            establecimiento: {
+              codigo: c.establecimiento.codigo,
+              nombre: c.establecimiento.nombre
+            },
+            entidad_regional: {
+              id: c.entidad_regional.id,
+              nombre: c.entidad_regional.entidad.nombre
+            },
             fecha_inicio: c.fecha_inicio,
             fecha_termino: c.fecha_termino || undefined,
             tipo_contrato: c.tipo_contrato,
@@ -117,10 +126,11 @@ export class CrearDatosLaboralesComponent implements OnInit {
       // Filtrar localmente
       const terminoBusqueda = term.toLowerCase().trim();
       const resultados = this.todosLosContratos().filter(contrato =>
-        contrato.funcionario_nombre_completo.toLowerCase().includes(terminoBusqueda) ||
-        contrato.establecimiento_nombre.toLowerCase().includes(terminoBusqueda) ||
-        contrato.establecimiento_codigo.toLowerCase().includes(terminoBusqueda) ||
-        contrato.entidad_regional_nombre.toLowerCase().includes(terminoBusqueda) ||
+        contrato.funcionario.nombre_completo.toLowerCase().includes(terminoBusqueda) ||
+        contrato.funcionario.rut.toLowerCase().includes(terminoBusqueda) ||
+        contrato.establecimiento.nombre.toLowerCase().includes(terminoBusqueda) ||
+        contrato.establecimiento.codigo.toLowerCase().includes(terminoBusqueda) ||
+        contrato.entidad_regional.nombre.toLowerCase().includes(terminoBusqueda) ||
         contrato.cargo.toLowerCase().includes(terminoBusqueda)
       ).slice(0, 15); // Limitar a 15 resultados
 

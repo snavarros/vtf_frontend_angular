@@ -97,7 +97,8 @@ export class DetalleDatosLaboralesComponent implements OnInit {
     const datos = this.datos();
     if (!datos) return;
 
-    if (confirm(`¿Estás seguro de eliminar los datos laborales de "${datos.contrato.funcionario_nombre_completo}"?`)) {
+    const nombreCompleto = `${datos.contrato.funcionario.nombre} ${datos.contrato.funcionario.primer_apellido} ${datos.contrato.funcionario.segundo_apellido || ''}`.trim();
+    if (confirm(`¿Estás seguro de eliminar los datos laborales de "${nombreCompleto}"?`)) {
       this.datosLaboralesService.eliminarDatosLaborales(this.datosId()).subscribe({
         next: () => {
           this.notificationService.success('Datos eliminados', 'Los datos laborales han sido eliminados correctamente');

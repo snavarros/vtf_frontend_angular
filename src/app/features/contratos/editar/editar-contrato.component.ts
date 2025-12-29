@@ -96,9 +96,9 @@ export class EditarContratoComponent implements OnInit {
 
   private cargarFormulario(contrato: Contrato): void {
     this.formulario.patchValue({
-      funcionario_id: contrato.funcionario_id,
-      establecimiento_codigo: contrato.establecimiento_codigo,
-      entidad_regional_id: contrato.entidad_regional_id,
+      funcionario_id: contrato.funcionario.id,
+      establecimiento_codigo: contrato.establecimiento.codigo,
+      entidad_regional_id: contrato.entidad_regional.id,
       fecha_inicio: contrato.fecha_inicio,
       fecha_termino: contrato.fecha_termino || '',
       hora_inicio: contrato.hora_inicio,

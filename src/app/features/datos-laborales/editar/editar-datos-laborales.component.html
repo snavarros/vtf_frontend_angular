@@ -60,7 +60,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <p class="text-sm text-gray-600">Funcionario</p>
-                <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.funcionario_nombre_completo }}</p>
+                <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.funcionario.nombre }} {{ datos()!.contrato.funcionario.primer_apellido }} {{ datos()!.contrato.funcionario.segundo_apellido }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-600">Cargo</p>
@@ -72,13 +72,13 @@
               <div>
                 <p class="text-sm text-gray-600">Establecimiento</p>
                 <p class="text-base font-medium text-gray-900">
-                  {{ datos()!.contrato.establecimiento_nombre }}
-                  <span class="text-xs text-gray-500">({{ datos()!.contrato.establecimiento_codigo }})</span>
+                  {{ datos()!.contrato.establecimiento.nombre }}
+                  <span class="text-xs text-gray-500">({{ datos()!.contrato.establecimiento.codigo }})</span>
                 </p>
               </div>
               <div>
                 <p class="text-sm text-gray-600">Entidad Regional</p>
-                <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.entidad_regional_nombre }}</p>
+                <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.entidad_regional.entidad.nombre }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-600">Tipo de Contrato</p>

@@ -19,7 +19,7 @@
           <div>
             <h1 class="text-3xl font-bold text-gray-900">Detalle de Contrato</h1>
             @if (contrato()) {
-              <p class="mt-2 text-gray-600">{{ contrato()!.funcionario_nombre_completo }} - {{ contrato()!.establecimiento_nombre }}</p>
+              <p class="mt-2 text-gray-600">{{ contrato()!.funcionario.nombre }} {{ contrato()!.funcionario.primer_apellido }} - {{ contrato()!.establecimiento.nombre }}</p>
             }
           </div>
         </div>
@@ -205,8 +205,9 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-sm font-medium text-gray-500 mb-1">Funcionario</p>
-                    <p class="text-base text-gray-900 font-semibold">{{ contrato()!.funcionario_nombre_completo }}</p>
-                    <p class="text-sm text-gray-500 mt-1">RUT: {{ funcionarioRut() || 'Cargando...' }}</p>
+                    <p class="text-base text-gray-900 font-semibold">{{ contrato()!.funcionario.nombre }} {{ contrato()!.funcionario.primer_apellido }} {{ contrato()!.funcionario.segundo_apellido }}</p>
+                    <p class="text-sm text-gray-500 mt-1">RUT: {{ contrato()!.funcionario.rut }}</p>
+                    <p class="text-sm text-gray-500">Email: {{ contrato()!.funcionario.email }}</p>
                   </div>
                   <button
                     (click)="verFuncionario()"
@@ -225,8 +226,10 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-sm font-medium text-gray-500 mb-1">Establecimiento</p>
-                    <p class="text-base text-gray-900 font-semibold">{{ contrato()!.establecimiento_nombre }}</p>
-                    <p class="text-sm text-gray-500 mt-1">Código: {{ contrato()!.establecimiento_codigo }}</p>
+                    <p class="text-base text-gray-900 font-semibold">{{ contrato()!.establecimiento.nombre }}</p>
+                    <p class="text-sm text-gray-500 mt-1">Código: {{ contrato()!.establecimiento.codigo }}</p>
+                    <p class="text-sm text-gray-500">RBD: {{ contrato()!.establecimiento.rbd }}</p>
+                    <p class="text-sm text-gray-500">Comuna: {{ contrato()!.establecimiento.comuna.nombre }}</p>
                   </div>
                   <button
                     (click)="verEstablecimiento()"
@@ -245,8 +248,9 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-sm font-medium text-gray-500 mb-1">Entidad Regional</p>
-                    <p class="text-base text-gray-900 font-semibold">{{ contrato()!.entidad_regional_nombre }}</p>
-                    <p class="text-sm text-gray-500 mt-1">RUT: {{ entidadRegionalRut() || 'Cargando...' }}</p>
+                    <p class="text-base text-gray-900 font-semibold">{{ contrato()!.entidad_regional.entidad.nombre }}</p>
+                    <p class="text-sm text-gray-500 mt-1">RUT: {{ contrato()!.entidad_regional.entidad.rut }}</p>
+                    <p class="text-sm text-gray-500">Región: {{ contrato()!.entidad_regional.region.nombre }}</p>
                   </div>
                   <button
                     (click)="verEntidadRegional()"

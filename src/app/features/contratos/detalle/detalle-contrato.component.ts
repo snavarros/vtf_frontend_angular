@@ -2,12 +2,9 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ContratoService } from '../../../core/services/contrato.service';
-import { FuncionarioService } from '../../../core/services/funcionario.service';
-import { EntidadService } from '../../../core/services/entidad.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { Contrato } from '../../../core/models/contrato.model';
-import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-detalle-contrato',
@@ -20,13 +17,9 @@ export class DetalleContratoComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly contratoService = inject(ContratoService);
-  private readonly funcionarioService = inject(FuncionarioService);
-  private readonly entidadService = inject(EntidadService);
   private readonly authService = inject(AuthService);
 
   contrato = signal<Contrato | null>(null);
-  funcionarioRut = signal<string>('');
-  entidadRegionalRut = signal<string>('');
   loading = signal(true);
   error = signal('');
   id = '';
@@ -55,22 +48,7 @@ export class DetalleContratoComponent implements OnInit {
     this.contratoService.getContrato(this.id).subscribe({
       next: (contrato) => {
         this.contrato.set(contrato);
-
-        // Cargar RUT del funcionario y entidad regional en paralelo
-        forkJoin({
-          funcionario: this.funcionarioService.getFuncionario(contrato.funcionario_id),
-          entidadRegional: this.entidadService.getEntidadRegional(contrato.entidad_regional_id)
-        }).subscribe({
-          next: ({ funcionario, entidadRegional }) => {
-            this.funcionarioRut.set(funcionario.rut);
-            this.entidadRegionalRut.set(entidadRegional.entidad.rut);
-            this.loading.set(false);
-          },
-          error: (err) => {
-            console.error('Error al cargar datos adicionales:', err);
-            this.loading.set(false);
-          }
-        });
+        this.loading.set(false);
       },
       error: (err) => {
         this.error.set('Error al cargar el contrato');
@@ -109,19 +87,19 @@ export class DetalleContratoComponent implements OnInit {
 
   verFuncionario(): void {
     if (this.contrato()) {
-      this.router.navigate(['/funcionarios', this.contrato()!.funcionario_id]);
+      this.router.navigate(['/funcionarios', this.contrato()!.funcionario.id]);
     }
   }
 
   verEstablecimiento(): void {
     if (this.contrato()) {
-      this.router.navigate(['/establecimientos', this.contrato()!.establecimiento_codigo]);
+      this.router.navigate(['/establecimientos', this.contrato()!.establecimiento.codigo]);
     }
   }
 
   verEntidadRegional(): void {
     if (this.contrato()) {
-      this.router.navigate(['/entidades-regionales', this.contrato()!.entidad_regional_id]);
+      this.router.navigate(['/entidades-regionales', this.contrato()!.entidad_regional.id]);
     }
   }
 }
