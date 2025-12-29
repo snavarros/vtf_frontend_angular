@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { DocumentoService } from '../../../core/services/documento.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -10,7 +10,7 @@ import { Establecimiento } from '../../../core/models/establecimiento.model';
 @Component({
   selector: 'app-documentos-establecimiento',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, NavbarComponent],
   templateUrl: './documentos-establecimiento.component.html'
 })
 export class DocumentosEstablecimientoComponent implements OnInit {

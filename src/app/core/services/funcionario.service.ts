@@ -47,5 +47,11 @@ export class FuncionarioService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
+  /**
+   * Buscar funcionarios por término de búsqueda
+   */
+  buscarFuncionarios(termino: string): Observable<Funcionario[]> {
+    return this.http.get<Funcionario[]>(`${this.apiUrl}/buscar?q=${encodeURIComponent(termino)}`);
+  }
 
 }

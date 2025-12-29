@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormacionInicialService } from '../../../core/services/formacion-inicial.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
@@ -9,7 +9,7 @@ import { FormacionInicial } from '../../../core/models/formacion-inicial.model';
 @Component({
   selector: 'app-editar-formacion-inicial',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './editar-formacion-inicial.component.html',
   styleUrl: './editar-formacion-inicial.component.css'
 })

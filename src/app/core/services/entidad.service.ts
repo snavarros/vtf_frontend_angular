@@ -88,6 +88,13 @@ export class EntidadService {
   }
 
   /**
+   * Buscar entidades regionales por término de búsqueda
+   */
+  buscarEntidadesRegionales(termino: string): Observable<EntidadRegional[]> {
+    return this.http.get<EntidadRegional[]>(`${this.apiUrlRegionales}/buscar?q=${encodeURIComponent(termino)}`);
+  }
+
+  /**
    * Obtener regiones donde opera una entidad
    */
   getRegionesByEntidad(entidadId: string): Observable<EntidadRegional[]> {

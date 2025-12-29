@@ -1,6 +1,6 @@
 import { CommonModule, Location } from "@angular/common";
 import { Component, inject, OnInit, signal } from "@angular/core";
-import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
 import { ConvenioService } from "../../../core/services/convenio.service";
 import { DocumentoService } from "../../../core/services/documento.service";
@@ -12,7 +12,7 @@ import { ConvenioDocumentacion } from "../../../core/models/convenio-documentaci
 @Component({
     selector: 'app-documentos-convenio',
     standalone: true,
-    imports: [CommonModule, RouterLink, NavbarComponent],
+    imports: [CommonModule, NavbarComponent],
     templateUrl: './documentos-convenio.component.html'
 })
 export class DocumentosConvenioComponent implements OnInit {

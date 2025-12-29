@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormacionInicialService } from '../../../core/services/formacion-inicial.service';
 import { FuncionarioService } from '../../../core/services/funcionario.service';
@@ -10,7 +10,7 @@ import { Funcionario } from '../../../core/models/funcionario.model';
 @Component({
   selector: 'app-crear-formacion-inicial',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './crear-formacion-inicial.component.html',
   styleUrl: './crear-formacion-inicial.component.css'
 })

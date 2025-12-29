@@ -1,16 +1,18 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatosLaboralesService } from '../../../core/services/datos-laborales.service';
 import { ContratoService } from '../../../core/services/contrato.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
-import { Contrato } from '../../../core/models/contrato.model';
+import { ContratoAutocomplete } from '../../../core/models/contrato-autocomplete.model';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'app-crear-datos-laborales',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './crear-datos-laborales.component.html',
   styleUrl: './crear-datos-laborales.component.css'
 })
@@ -24,16 +26,24 @@ export class CrearDatosLaboralesComponent implements OnInit {
   loading = signal(false);
   error = signal('');
 
-  // Contratos disponibles
-  contratos = signal<Contrato[]>([]);
-  loadingContratos = signal(false);
+  // Autocomplete para contratos
+  contratoSearchTerm = signal('');
+  contratoSearchResults = signal<ContratoAutocomplete[]>([]);
+  showContratoAutocomplete = signal(false);
+  contratoSearchLoading = signal(false);
+  private contratoSearchSubject = new Subject<string>();
+  contratoSeleccionado = signal<ContratoAutocomplete | null>(null);
+
+  // Todos los contratos activos (cargados una sola vez)
+  todosLosContratos = signal<ContratoAutocomplete[]>([]);
 
   // Total de horas calculado
   totalHoras = signal(0);
 
   ngOnInit(): void {
     this.inicializarFormulario();
-    this.cargarContratos();
+    this.cargarContratosActivos();
+    this.setupContratoAutocomplete();
     this.setupHorasCalculation();
   }
 
@@ -65,20 +75,87 @@ export class CrearDatosLaboralesComponent implements OnInit {
     this.totalHoras.set(total);
   }
 
-  private cargarContratos(): void {
-    this.loadingContratos.set(true);
-
+  private cargarContratosActivos(): void {
     this.contratoService.getContratos().subscribe({
-      next: (data) => {
-        // Filtrar solo contratos activos
-        this.contratos.set(data.filter(c => c.activo));
-        this.loadingContratos.set(false);
+      next: (contratos) => {
+        // Filtrar solo contratos activos y convertir a ContratoAutocomplete
+        const contratosActivos = contratos
+          .filter(c => c.activo)
+          .map(c => ({
+            id: c.id,
+            funcionario_nombre_completo: c.funcionario_nombre_completo,
+            establecimiento_nombre: c.establecimiento_nombre,
+            establecimiento_codigo: c.establecimiento_codigo,
+            entidad_regional_nombre: c.entidad_regional_nombre,
+            fecha_inicio: c.fecha_inicio,
+            fecha_termino: c.fecha_termino || undefined,
+            tipo_contrato: c.tipo_contrato,
+            cargo: c.cargo,
+            jornada_horas: c.jornada_horas,
+            activo: c.activo
+          }));
+        this.todosLosContratos.set(contratosActivos);
       },
       error: (err) => {
         console.error('Error al cargar contratos:', err);
-        this.loadingContratos.set(false);
+        this.error.set('Error al cargar los contratos disponibles');
       }
     });
+  }
+
+  private setupContratoAutocomplete(): void {
+    this.contratoSearchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(term => {
+      if (term.trim().length < 2) {
+        this.contratoSearchResults.set([]);
+        this.showContratoAutocomplete.set(false);
+        return;
+      }
+
+      // Filtrar localmente
+      const terminoBusqueda = term.toLowerCase().trim();
+      const resultados = this.todosLosContratos().filter(contrato =>
+        contrato.funcionario_nombre_completo.toLowerCase().includes(terminoBusqueda) ||
+        contrato.establecimiento_nombre.toLowerCase().includes(terminoBusqueda) ||
+        contrato.establecimiento_codigo.toLowerCase().includes(terminoBusqueda) ||
+        contrato.entidad_regional_nombre.toLowerCase().includes(terminoBusqueda) ||
+        contrato.cargo.toLowerCase().includes(terminoBusqueda)
+      ).slice(0, 15); // Limitar a 15 resultados
+
+      this.contratoSearchResults.set(resultados);
+      this.showContratoAutocomplete.set(resultados.length > 0);
+    });
+  }
+
+  onContratoSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.contratoSearchTerm.set(value);
+    this.contratoSearchSubject.next(value);
+  }
+
+  selectContrato(contrato: ContratoAutocomplete): void {
+    this.contratoSeleccionado.set(contrato);
+    this.formulario.patchValue({ contrato_id: contrato.id });
+    this.contratoSearchTerm.set('');
+    this.showContratoAutocomplete.set(false);
+    this.contratoSearchResults.set([]);
+  }
+
+  clearContratoSearch(): void {
+    this.contratoSearchTerm.set('');
+    this.contratoSearchResults.set([]);
+    this.showContratoAutocomplete.set(false);
+    this.contratoSeleccionado.set(null);
+    this.formulario.patchValue({ contrato_id: '' });
+  }
+
+  onContratoSearchBlur(): void {
+    // Delay to allow click on autocomplete item
+    setTimeout(() => {
+      this.showContratoAutocomplete.set(false);
+    }, 200);
   }
 
   onSubmit(): void {

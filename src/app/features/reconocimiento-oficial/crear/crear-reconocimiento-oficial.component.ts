@@ -1,16 +1,18 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReconocimientoOficialService } from '../../../core/services/reconocimiento-oficial.service';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
-import { Establecimiento } from '../../../core/models/establecimiento.model';
+import { EstablecimientoAutocomplete } from '../../../core/models/establecimiento-autocomplete.model';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-crear-reconocimiento-oficial',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './crear-reconocimiento-oficial.component.html',
   styleUrl: './crear-reconocimiento-oficial.component.css'
 })
@@ -25,16 +27,20 @@ export class CrearReconocimientoOficialComponent implements OnInit {
   loading = signal(false);
   error = signal('');
 
-  // Establecimientos disponibles
-  establecimientos = signal<Establecimiento[]>([]);
-  loadingEstablecimientos = signal(false);
+  // Autocomplete para establecimientos
+  establecimientoSearchTerm = signal('');
+  establecimientoSearchResults = signal<EstablecimientoAutocomplete[]>([]);
+  showEstablecimientoAutocomplete = signal(false);
+  establecimientoSearchLoading = signal(false);
+  private establecimientoSearchSubject = new Subject<string>();
+  establecimientoSeleccionado = signal<EstablecimientoAutocomplete | null>(null);
 
   // Establecimiento preseleccionado
   establecimientoCodigoPreseleccionado = signal<string | null>(null);
 
   ngOnInit(): void {
     this.inicializarFormulario();
-    this.cargarEstablecimientos();
+    this.setupEstablecimientoAutocomplete();
 
     // Verificar si hay un establecimiento preseleccionado
     this.route.paramMap.subscribe(params => {
@@ -42,6 +48,26 @@ export class CrearReconocimientoOficialComponent implements OnInit {
       if (codigo) {
         this.establecimientoCodigoPreseleccionado.set(codigo);
         this.formulario.patchValue({ establecimiento_codigo: codigo });
+        // Cargar la información completa del establecimiento preseleccionado
+        this.cargarEstablecimientoPreseleccionado(codigo);
+      }
+    });
+  }
+
+  private cargarEstablecimientoPreseleccionado(codigo: string): void {
+    this.establecimientoService.getEstablecimiento(codigo).subscribe({
+      next: (establecimiento) => {
+        const autocompleteData: EstablecimientoAutocomplete = {
+          codigo: establecimiento.codigo,
+          nombre: establecimiento.nombre,
+          rbd: establecimiento.rbd,
+          comuna: establecimiento.comuna.nombre,
+          region: establecimiento.comuna.provincia.region.nombre
+        };
+        this.establecimientoSeleccionado.set(autocompleteData);
+      },
+      error: (err) => {
+        console.error('Error al cargar establecimiento preseleccionado:', err);
       }
     });
   }
@@ -56,20 +82,61 @@ export class CrearReconocimientoOficialComponent implements OnInit {
     });
   }
 
-  private cargarEstablecimientos(): void {
-    this.loadingEstablecimientos.set(true);
-
-    this.establecimientoService.getEstablecimientos().subscribe({
-      next: (data) => {
-        // Filtrar solo establecimientos activos
-        this.establecimientos.set(data.filter(e => e.estado === 'Activo'));
-        this.loadingEstablecimientos.set(false);
+  private setupEstablecimientoAutocomplete(): void {
+    this.establecimientoSearchSubject.pipe(
+      debounceTime(700),
+      distinctUntilChanged(),
+      switchMap(term => {
+        if (term.trim().length < 2) {
+          this.establecimientoSearchResults.set([]);
+          this.showEstablecimientoAutocomplete.set(false);
+          return [];
+        }
+        this.establecimientoSearchLoading.set(true);
+        return this.establecimientoService.buscarEstablecimientos(term, 10);
+      })
+    ).subscribe({
+      next: (results) => {
+        this.establecimientoSearchResults.set(results);
+        this.showEstablecimientoAutocomplete.set(true);
+        this.establecimientoSearchLoading.set(false);
       },
       error: (err) => {
-        console.error('Error al cargar establecimientos:', err);
-        this.loadingEstablecimientos.set(false);
+        console.error('Error en búsqueda de establecimientos:', err);
+        this.establecimientoSearchLoading.set(false);
+        this.establecimientoSearchResults.set([]);
+        this.showEstablecimientoAutocomplete.set(false);
       }
     });
+  }
+
+  onEstablecimientoSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.establecimientoSearchTerm.set(value);
+    this.establecimientoSearchSubject.next(value);
+  }
+
+  selectEstablecimiento(establecimiento: EstablecimientoAutocomplete): void {
+    this.establecimientoSeleccionado.set(establecimiento);
+    this.formulario.patchValue({ establecimiento_codigo: establecimiento.codigo });
+    this.establecimientoSearchTerm.set('');
+    this.showEstablecimientoAutocomplete.set(false);
+    this.establecimientoSearchResults.set([]);
+  }
+
+  clearEstablecimientoSearch(): void {
+    this.establecimientoSearchTerm.set('');
+    this.establecimientoSearchResults.set([]);
+    this.showEstablecimientoAutocomplete.set(false);
+    this.establecimientoSeleccionado.set(null);
+    this.formulario.patchValue({ establecimiento_codigo: '' });
+  }
+
+  onEstablecimientoSearchBlur(): void {
+    // Delay to allow click on autocomplete item
+    setTimeout(() => {
+      this.showEstablecimientoAutocomplete.set(false);
+    }, 200);
   }
 
   onSubmit(): void {

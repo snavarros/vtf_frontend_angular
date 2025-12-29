@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatosLaboralesService } from '../../../core/services/datos-laborales.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
@@ -9,7 +9,7 @@ import { DatosLaborales } from '../../../core/models/datos-laborales.model';
 @Component({
   selector: 'app-editar-datos-laborales',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './editar-datos-laborales.component.html',
   styleUrl: './editar-datos-laborales.component.css'
 })

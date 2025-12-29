@@ -54,9 +54,11 @@ export class EditarContratoComponent implements OnInit {
       fecha_termino: [''],
       hora_inicio: ['', [Validators.required]],
       hora_termino: ['', [Validators.required]],
-      sueldo_base: ['', [Validators.required, Validators.min(0)]],
+      remuneracion_contractual: ['', [Validators.required, Validators.min(0)]],
       tipo_contrato: ['', [Validators.required]],
-      activo: [true]
+      cargo: ['', [Validators.required]],
+      jornada_horas: ['', [Validators.required, Validators.min(0), Validators.max(44)]],
+      activo: [true, [Validators.required]]
     });
   }
 
@@ -101,8 +103,10 @@ export class EditarContratoComponent implements OnInit {
       fecha_termino: contrato.fecha_termino || '',
       hora_inicio: contrato.hora_inicio,
       hora_termino: contrato.hora_termino,
-      sueldo_base: contrato.sueldo_base,
+      remuneracion_contractual: contrato.remuneracion_contractual,
       tipo_contrato: contrato.tipo_contrato,
+      cargo: contrato.cargo,
+      jornada_horas: contrato.jornada_horas,
       activo: contrato.activo
     });
 
@@ -129,8 +133,10 @@ export class EditarContratoComponent implements OnInit {
       fecha_termino: formValue.fecha_termino || undefined,
       hora_inicio: formValue.hora_inicio,
       hora_termino: formValue.hora_termino,
-      sueldo_base: Number(formValue.sueldo_base),
+      remuneracion_contractual: Number(formValue.remuneracion_contractual),
       tipo_contrato: formValue.tipo_contrato as TipoContrato,
+      cargo: formValue.cargo,
+      jornada_horas: Number(formValue.jornada_horas),
       activo: formValue.activo
     };
 

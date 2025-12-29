@@ -276,7 +276,7 @@
                       @if (funcionario.contrato_activo) {
                         <div class="flex flex-col">
                           <span>Desde: {{ formatearFecha(funcionario.contrato_activo.fecha_inicio) }}</span>
-                          <span>Hasta: {{ formatearFecha(funcionario.contrato_activo.fecha_termino) }}</span>
+                          <span>Hasta: {{ formatearFecha(funcionario.contrato_activo.fecha_termino ?? null) }}</span>
                         </div>
                       } @else {
                         <span class="text-gray-400">-</span>

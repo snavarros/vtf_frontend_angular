@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReconocimientoOficialService } from '../../../core/services/reconocimiento-oficial.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,7 +11,7 @@ import { ReconocimientoOficial, EstadoReconocimiento } from '../../../core/model
 @Component({
   selector: 'app-detalle-reconocimiento-oficial',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './detalle-reconocimiento-oficial.component.html',
   styleUrl: './detalle-reconocimiento-oficial.component.css'
 })

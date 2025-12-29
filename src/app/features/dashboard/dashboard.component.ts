@@ -8,6 +8,9 @@ import { ConvenioService } from '../../core/services/convenio.service';
 import { NavbarComponent } from '../../core/components/navbar/navbar.component';
 import { FuncionarioService } from '../../core/services/funcionario.service';
 import { ContratoService } from '../../core/services/contrato.service';
+import { FormacionInicialService } from '../../core/services/formacion-inicial.service';
+import { DatosLaboralesService } from '../../core/services/datos-laborales.service';
+import { ReconocimientoOficialService } from '../../core/services/reconocimiento-oficial.service';
 import { EstablecimientoAutocomplete } from '../../core/models/establecimiento-autocomplete.model';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -25,6 +28,9 @@ export class DashboardComponent implements OnInit {
   private readonly convenioService = inject(ConvenioService);
   private readonly funcionarioService = inject(FuncionarioService);
   private readonly contratoService = inject(ContratoService);
+  private readonly formacionInicialService = inject(FormacionInicialService);
+  private readonly datosLaboralesService = inject(DatosLaboralesService);
+  private readonly reconocimientoOficialService = inject(ReconocimientoOficialService);
   private readonly router = inject(Router);
 
   currentUser = this.authService.currentUser;
@@ -37,6 +43,9 @@ export class DashboardComponent implements OnInit {
   totalConvenios = signal<number>(0);
   totalFuncionarios = signal<number>(0);
   totalContratos = signal<number>(0);
+  totalFormacionInicial = signal<number>(0);
+  totalDatosLaborales = signal<number>(0);
+  totalReconocimientos = signal<number>(0);
 
   // Autocomplete para búsqueda de establecimientos
   searchTerm = signal('');
@@ -111,6 +120,30 @@ export class DashboardComponent implements OnInit {
       this.contratoService.getContratos().subscribe({
         next: (contratos) => this.totalContratos.set(contratos.length),
         error: () => this.totalContratos.set(0)
+      });
+    }
+
+    // Cargar formación inicial si tiene permisos
+    if (this.authService.hasAnyPermission(['formacion_inicial:leer', 'formacion_inicial:gestionar'])) {
+      this.formacionInicialService.getFormacionInicial().subscribe({
+        next: (formaciones) => this.totalFormacionInicial.set(formaciones.length),
+        error: () => this.totalFormacionInicial.set(0)
+      });
+    }
+
+    // Cargar datos laborales si tiene permisos
+    if (this.authService.hasAnyPermission(['datos_laborales:leer', 'datos_laborales:gestionar'])) {
+      this.datosLaboralesService.getDatosLaborales().subscribe({
+        next: (datos) => this.totalDatosLaborales.set(datos.length),
+        error: () => this.totalDatosLaborales.set(0)
+      });
+    }
+
+    // Cargar reconocimientos oficiales si tiene permisos
+    if (this.authService.hasAnyPermission(['reconocimiento_oficial:leer', 'reconocimiento_oficial:gestionar'])) {
+      this.reconocimientoOficialService.getReconocimientos().subscribe({
+        next: (reconocimientos) => this.totalReconocimientos.set(reconocimientos.length),
+        error: () => this.totalReconocimientos.set(0)
       });
     }
   }

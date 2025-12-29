@@ -11,8 +11,10 @@ export interface Contrato {
   fecha_termino: string | null;
   hora_inicio: string; // "HH:MM:SS"
   hora_termino: string; // "HH:MM:SS"
-  sueldo_base: number;
+  remuneracion_contractual: number;
   tipo_contrato: TipoContrato;
+  cargo: string;
+  jornada_horas: number;
   activo: boolean;
 }
 
@@ -26,8 +28,11 @@ export interface CrearContratoRequest {
   fecha_termino?: string; // "YYYY-MM-DD"
   hora_inicio: string; // "HH:MM:SS"
   hora_termino: string; // "HH:MM:SS"
-  sueldo_base: number;
+  remuneracion_contractual: number;
   tipo_contrato: TipoContrato;
+  cargo: string;
+  jornada_horas: number;
+  activo: boolean;
 }
 
 export interface ActualizarContratoRequest {
@@ -38,7 +43,9 @@ export interface ActualizarContratoRequest {
   fecha_termino?: string; // "YYYY-MM-DD"
   hora_inicio: string; // "HH:MM:SS"
   hora_termino: string; // "HH:MM:SS"
-  sueldo_base: number;
+  remuneracion_contractual: number;
   tipo_contrato: TipoContrato;
+  cargo: string;
+  jornada_horas: number;
   activo: boolean;
 }

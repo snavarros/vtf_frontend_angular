@@ -276,7 +276,7 @@ export class FuncionariosEstablecimientoComponent implements OnInit {
       'Tipo Contrato Activo': func.contrato_activo?.tipo_contrato || '-',
       'Fecha Inicio Contrato': func.contrato_activo ? func.contrato_activo.fecha_inicio : '-',
       'Fecha Término Contrato': func.contrato_activo ? (func.contrato_activo.fecha_termino || 'Indefinido') : '-',
-      'Sueldo Base': func.contrato_activo ? func.contrato_activo.sueldo_base : '-',
+      'Sueldo Base': func.contrato_activo ? func.contrato_activo.remuneracion_contractual : '-',
       'Establecimiento': this.establecimiento()?.nombre || ''
     }));
 

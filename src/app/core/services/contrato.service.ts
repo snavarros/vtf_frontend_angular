@@ -3,6 +3,7 @@ import { inject, Injectable } from "@angular/core";
 import { environment } from "../../../environments/environment";
 import { Observable } from "rxjs";
 import { Contrato, CrearContratoRequest, ActualizarContratoRequest } from "../models/contrato.model";
+import { ContratoAutocomplete } from "../models/contrato-autocomplete.model";
 
 @Injectable({
   providedIn: 'root'
@@ -65,5 +66,15 @@ export class ContratoService {
    */
   getContratosPorEstablecimiento(codigo: string): Observable<Contrato[]> {
     return this.http.get<Contrato[]>(`${environment.apiUrl}/establecimientos/${codigo}/contratos`);
+  }
+
+  /**
+   * Buscar contratos con autocomplete
+   * Busca por nombre de funcionario, RUT, establecimiento o entidad
+   */
+  buscarContratos(termino: string, limit: number = 10): Observable<ContratoAutocomplete[]> {
+    return this.http.get<ContratoAutocomplete[]>(`${this.apiUrl}/buscar`, {
+      params: { q: termino, limit: limit.toString() }
+    });
   }
 }

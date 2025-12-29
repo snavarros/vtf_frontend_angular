@@ -78,7 +78,7 @@
         <div class="bg-white shadow-md rounded-lg p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm text-gray-500">Total de Horas Semanales</p>
+              <p class="text-sm text-gray-500">Total de Jornada (Horas)</p>
               <p class="text-4xl font-bold mt-1" [ngClass]="getColorTotalHoras()">
                 {{ datos()!.total_horas }} horas
               </p>
@@ -127,8 +127,8 @@
               <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.fecha_inicio }}</p>
             </div>
             <div>
-              <p class="text-sm text-gray-500">Sueldo Base</p>
-              <p class="text-base font-medium text-gray-900">{{ formatearMoneda(datos()!.contrato.sueldo_base) }}</p>
+              <p class="text-sm text-gray-500">Remuneración Contractual</p>
+              <p class="text-base font-medium text-gray-900">{{ formatearMoneda(datos()!.contrato.remuneracion_contractual) }}</p>
             </div>
           </div>
         </div>

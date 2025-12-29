@@ -8,7 +8,7 @@ import { NavbarComponent } from '../../../core/components/navbar/navbar.componen
 import { Contrato, TipoContrato } from '../../../core/models/contrato.model';
 import * as XLSX from 'xlsx';
 
-type SortField = 'funcionario' | 'establecimiento' | 'fecha_inicio' | 'tipo_contrato' | 'sueldo_base';
+type SortField = 'funcionario' | 'establecimiento' | 'fecha_inicio' | 'tipo_contrato' | 'remuneracion_contractual';
 type SortDirection = 'asc' | 'desc';
 
 @Component({
@@ -92,9 +92,9 @@ export class ListaContratosComponent implements OnInit {
           valueA = a.tipo_contrato.toLowerCase();
           valueB = b.tipo_contrato.toLowerCase();
           break;
-        case 'sueldo_base':
-          valueA = a.sueldo_base;
-          valueB = b.sueldo_base;
+        case 'remuneracion_contractual':
+          valueA = a.remuneracion_contractual;
+          valueB = b.remuneracion_contractual;
           break;
         default:
           valueA = a.funcionario_nombre_completo.toLowerCase();
@@ -188,14 +188,14 @@ export class ListaContratosComponent implements OnInit {
     const datosExcel = contratosAExportar.map(contrato => ({
       'ID': contrato.id,
       'Funcionario': contrato.funcionario_nombre_completo,
-      'Establecimiento': contrato.establecimiento_nombre,
       'Código Establecimiento': contrato.establecimiento_codigo,
+      'Establecimiento': contrato.establecimiento_nombre,
       'Entidad Regional': contrato.entidad_regional_nombre,
       'Fecha Inicio': contrato.fecha_inicio,
       'Fecha Término': contrato.fecha_termino || 'Sin definir',
-      'Hora Inicio': contrato.hora_inicio,
-      'Hora Término': contrato.hora_termino,
-      'Sueldo Base': contrato.sueldo_base,
+      'Cargo': contrato.cargo,
+      'Jornada Horas': contrato.jornada_horas,
+      'Remuneración': contrato.remuneracion_contractual,
       'Tipo Contrato': contrato.tipo_contrato,
       'Estado': contrato.activo ? 'Activo' : 'Inactivo'
     }));
@@ -212,14 +212,14 @@ export class ListaContratosComponent implements OnInit {
     const wscols = [
       { wch: 36 }, // ID
       { wch: maxWidth }, // Funcionario
-      { wch: maxWidth }, // Establecimiento
       { wch: 20 }, // Código Establecimiento
+      { wch: maxWidth }, // Establecimiento
       { wch: maxWidth }, // Entidad Regional
       { wch: 15 }, // Fecha Inicio
       { wch: 15 }, // Fecha Término
-      { wch: 12 }, // Hora Inicio
-      { wch: 12 }, // Hora Término
-      { wch: 15 }, // Sueldo Base
+      { wch: 30 }, // Cargo
+      { wch: 15 }, // Jornada Horas
+      { wch: 15 }, // Remuneración
       { wch: 15 }, // Tipo Contrato
       { wch: 12 }, // Estado
     ];
@@ -234,16 +234,16 @@ export class ListaContratosComponent implements OnInit {
     XLSX.writeFile(workbook, nombreArchivo);
   }
 
-  eliminarContrato(id: string, funcionarioNombre: string): void {
+  eliminarContrato(id: string, funcionarioNombreCompleto: string): void {
     if (!this.puedeEliminar()) {
       this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para eliminar contratos');
       return;
     }
 
-    if (confirm(`¿Estás seguro de eliminar el contrato de "${funcionarioNombre}"?`)) {
+    if (confirm(`¿Estás seguro de eliminar el contrato de "${funcionarioNombreCompleto}"?`)) {
       this.contratoService.eliminarContrato(id).subscribe({
         next: () => {
-          this.notificationService.success('Contrato eliminado', `El contrato de "${funcionarioNombre}" ha sido eliminado correctamente`);
+          this.notificationService.success('Contrato eliminado', `El contrato de "${funcionarioNombreCompleto}" ha sido eliminado correctamente`);
           this.cargarContratos();
         },
         error: () => {
