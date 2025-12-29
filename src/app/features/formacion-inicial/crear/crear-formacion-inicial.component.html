@@ -1,0 +1,286 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center">
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="mr-4 text-gray-500 hover:text-gray-700"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Nueva Formación Inicial</h1>
+          <p class="mt-2 text-gray-600">Completa el formulario para agregar un nuevo título académico</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    <form [formGroup]="formulario" (ngSubmit)="onSubmit()" class="space-y-6">
+      <!-- Funcionario -->
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Funcionario</h2>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Seleccionar Funcionario *</label>
+          <select
+            formControlName="funcionario_id"
+            [disabled]="funcionarioIdPreseleccionado() !== null"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+          >
+            <option value="">Seleccione un funcionario</option>
+            @for (func of funcionarios(); track func.id) {
+              <option [value]="func.id">{{ getNombreCompleto(func) }} - {{ func.rut }}</option>
+            }
+          </select>
+          @if (formulario.get('funcionario_id')?.touched && formulario.get('funcionario_id')?.errors) {
+            <p class="mt-1 text-sm text-red-600">Debe seleccionar un funcionario</p>
+          }
+        </div>
+      </div>
+
+      <!-- Información del Título -->
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Información del Título</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Título *</label>
+            <input
+              type="text"
+              formControlName="titulo"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: Educadora de Párvulos"
+            />
+            @if (formulario.get('titulo')?.touched && formulario.get('titulo')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Título *</label>
+            <select
+              formControlName="tipo_titulo"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Seleccione un tipo</option>
+              <option value="Profesional">Profesional</option>
+              <option value="Técnico">Técnico</option>
+              <option value="Licenciatura">Licenciatura</option>
+              <option value="Magíster">Magíster</option>
+              <option value="Doctorado">Doctorado</option>
+              <option value="Postítulo">Postítulo</option>
+              <option value="Diplomado">Diplomado</option>
+            </select>
+            @if (formulario.get('tipo_titulo')?.touched && formulario.get('tipo_titulo')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Especialidad</label>
+            <input
+              type="text"
+              formControlName="especialidad"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: Primera Infancia"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Mención</label>
+            <input
+              type="text"
+              formControlName="mencion"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: Educación Parvularia"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Año de Titulación *</label>
+            <input
+              type="number"
+              formControlName="anio_titulacion"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: 2020"
+              min="1900"
+              max="2100"
+            />
+            @if (formulario.get('anio_titulacion')?.touched && formulario.get('anio_titulacion')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Debe estar entre 1900 y 2100</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Titulación</label>
+            <input
+              type="date"
+              formControlName="fecha_titulacion"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Información de la Institución -->
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Institución</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de la Institución *</label>
+            <input
+              type="text"
+              formControlName="institucion"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: Universidad de Chile"
+            />
+            @if (formulario.get('institucion')?.touched && formulario.get('institucion')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Institución *</label>
+            <select
+              formControlName="tipo_institucion"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Seleccione un tipo</option>
+              <option value="Universidad">Universidad</option>
+              <option value="Instituto Profesional">Instituto Profesional</option>
+              <option value="Centro de Formación Técnica">Centro de Formación Técnica</option>
+              <option value="Escuela Normal">Escuela Normal</option>
+              <option value="Otra">Otra</option>
+            </select>
+            @if (formulario.get('tipo_institucion')?.touched && formulario.get('tipo_institucion')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">País de Titulación *</label>
+            <input
+              type="text"
+              formControlName="pais_titulacion"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: Chile"
+            />
+            @if (formulario.get('pais_titulacion')?.touched && formulario.get('pais_titulacion')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Información Académica -->
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Información Académica</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Duración de la Carrera (Semestres) *</label>
+            <input
+              type="number"
+              formControlName="duracion_carrera_semestral"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: 10"
+              min="1"
+            />
+            @if (formulario.get('duracion_carrera_semestral')?.touched && formulario.get('duracion_carrera_semestral')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Debe ser mayor a 0</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Modalidad de Estudios *</label>
+            <select
+              formControlName="modalidad_estudios"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Seleccione una modalidad</option>
+              <option value="Presencial">Presencial</option>
+              <option value="Online">Online</option>
+              <option value="Semipresencial">Semipresencial</option>
+              <option value="A Distancia">A Distancia</option>
+            </select>
+            @if (formulario.get('modalidad_estudios')?.touched && formulario.get('modalidad_estudios')?.errors) {
+              <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+            }
+          </div>
+
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              formControlName="validado"
+              id="validado"
+              class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            />
+            <label for="validado" class="ml-2 block text-sm text-gray-700">
+              Título Validado
+            </label>
+          </div>
+
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              formControlName="es_predeterminado"
+              id="es_predeterminado"
+              class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            />
+            <label for="es_predeterminado" class="ml-2 block text-sm text-gray-700">
+              Título Principal del Funcionario
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex justify-end space-x-4">
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          [disabled]="loading()"
+          class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          @if (loading()) {
+            <span class="flex items-center">
+              <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Creando...
+            </span>
+          } @else {
+            Crear Formación
+          }
+        </button>
+      </div>
+    </form>
+  </main>
+</div>

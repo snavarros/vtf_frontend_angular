@@ -1,0 +1,227 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center">
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="mr-4 text-gray-500 hover:text-gray-700"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Editar Datos Laborales</h1>
+          <p class="mt-2 text-gray-600">Modifica los datos laborales del funcionario</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loadingData()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error Message -->
+    @if (error() && !loadingData()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    @if (!loadingData() && datos()) {
+      <form [formGroup]="formulario" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Contrato (Solo lectura) -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Información del Contrato</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+            <div>
+              <p class="text-sm text-gray-600">Funcionario</p>
+              <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.funcionario_nombre_completo }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Establecimiento</p>
+              <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.establecimiento_nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Tipo de Contrato</p>
+              <p class="text-base font-medium text-gray-900">{{ datos()!.contrato.tipo_contrato }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Estado</p>
+              <p class="text-base font-medium" [class.text-green-600]="datos()!.contrato.activo" [class.text-red-600]="!datos()!.contrato.activo">
+                {{ datos()!.contrato.activo ? 'Activo' : 'Inactivo' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información Laboral -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Información Laboral</h2>
+          <div class="grid grid-cols-1 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Función Principal *</label>
+              <input
+                type="text"
+                formControlName="funcion_principal"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: Educadora de Párvulos"
+              />
+              @if (formulario.get('funcion_principal')?.touched && formulario.get('funcion_principal')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Acreditación BRP *</label>
+              <input
+                type="text"
+                formControlName="acreditacion_brp"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: Acreditada"
+              />
+              @if (formulario.get('acreditacion_brp')?.touched && formulario.get('acreditacion_brp')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Este campo es requerido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Remuneración Promedio Últimos 12 Meses (CLP) *
+              </label>
+              <input
+                type="number"
+                formControlName="remuneracion_promedio_ultimos_12_meses"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: 1200000"
+                min="0"
+              />
+              @if (formulario.get('remuneracion_promedio_ultimos_12_meses')?.touched && formulario.get('remuneracion_promedio_ultimos_12_meses')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Debe ser un valor mayor o igual a 0</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribución Horaria -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-gray-900">Distribución Horaria Semanal</h2>
+            <div class="text-right">
+              <p class="text-sm text-gray-500">Total de Horas</p>
+              <p class="text-2xl font-bold" [ngClass]="getColorTotalHoras()">
+                {{ totalHoras() }} / 44
+              </p>
+              @if (totalHoras() > 44) {
+                <p class="text-xs text-red-600 mt-1">Excede el límite permitido</p>
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Horas Directivas *</label>
+              <input
+                type="number"
+                formControlName="horas_directivas"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="0"
+                min="0"
+              />
+              @if (formulario.get('horas_directivas')?.touched && formulario.get('horas_directivas')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Valor inválido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Horas Técnico-Pedagógicas *</label>
+              <input
+                type="number"
+                formControlName="horas_tecnico_pedagogicas"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="0"
+                min="0"
+              />
+              @if (formulario.get('horas_tecnico_pedagogicas')?.touched && formulario.get('horas_tecnico_pedagogicas')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Valor inválido</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Horas de Aula *</label>
+              <input
+                type="number"
+                formControlName="horas_aula"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="0"
+                min="0"
+              />
+              @if (formulario.get('horas_aula')?.touched && formulario.get('horas_aula')?.errors) {
+                <p class="mt-1 text-sm text-red-600">Valor inválido</p>
+              }
+            </div>
+          </div>
+
+          <!-- Alerta de límite de horas -->
+          <div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div class="flex items-start">
+              <svg class="h-5 w-5 text-blue-500 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+              </svg>
+              <div class="ml-3">
+                <p class="text-sm text-blue-700">
+                  <strong>Importante:</strong> El total de horas semanales no puede exceder las 44 horas según la normativa laboral chilena.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-end space-x-4">
+          <button
+            type="button"
+            (click)="cancelar()"
+            class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            [disabled]="loading() || totalHoras() > 44"
+            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (loading()) {
+              <span class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Guardando...
+              </span>
+            } @else {
+              Guardar Cambios
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </main>
+</div>

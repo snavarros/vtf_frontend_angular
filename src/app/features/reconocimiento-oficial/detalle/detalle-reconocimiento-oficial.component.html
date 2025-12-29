@@ -1,0 +1,274 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <button
+            type="button"
+            (click)="volver()"
+            class="mr-4 text-gray-500 hover:text-gray-700"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">Detalle de Reconocimiento Oficial</h1>
+            <p class="mt-2 text-gray-600">Información completa y gestión de estados</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          @if (puedeEliminar()) {
+            <button
+              (click)="eliminar()"
+              class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700"
+            >
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              Eliminar
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading/Error States -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    @if (error() && !loading()) {
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <p class="text-sm text-red-700">{{ error() }}</p>
+      </div>
+    }
+
+    <!-- Detalle Content -->
+    @if (!loading() && !error() && reconocimiento()) {
+      <div class="space-y-6">
+        <!-- Estado Actual y Acciones -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-medium text-gray-500 mb-2">Estado Actual</h2>
+              <span class="inline-flex items-center px-4 py-2 rounded-full text-lg font-bold border-2"
+                    [ngClass]="getEstadoBadgeClass(reconocimiento()!.estado)">
+                {{ reconocimiento()!.estado }}
+              </span>
+            </div>
+
+            <!-- Botones de Acción según Estado -->
+            <div class="flex space-x-2">
+              @if (reconocimiento()!.estado === 'Solicitado' && puedeGestionar()) {
+                <button
+                  (click)="abrirModalAprobar()"
+                  class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                >
+                  ✓ Aprobar
+                </button>
+                <button
+                  (click)="abrirModalRechazar()"
+                  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                >
+                  ✗ Rechazar
+                </button>
+              }
+              @if (reconocimiento()!.estado === 'Aprobado' && puedeGestionar()) {
+                <button
+                  (click)="abrirModalRevocar()"
+                  class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                >
+                  ⊘ Revocar
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Máquina de Estados Visual -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Flujo de Estados</h2>
+          <div class="flex items-center justify-between">
+            <div class="flex-1 text-center">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-full"
+                   [class.bg-yellow-100]="reconocimiento()!.estado === 'Solicitado'"
+                   [class.bg-gray-200]="reconocimiento()!.estado !== 'Solicitado'">
+                <span class="text-lg font-bold" [class.text-yellow-800]="reconocimiento()!.estado === 'Solicitado'">1</span>
+              </div>
+              <p class="mt-2 text-sm font-medium">Solicitado</p>
+            </div>
+            <div class="flex-1 border-t-2 border-gray-300"></div>
+            <div class="flex-1 text-center">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-full"
+                   [class.bg-green-100]="reconocimiento()!.estado === 'Aprobado'"
+                   [class.bg-gray-200]="reconocimiento()!.estado !== 'Aprobado'">
+                <span class="text-lg font-bold" [class.text-green-800]="reconocimiento()!.estado === 'Aprobado'">✓</span>
+              </div>
+              <p class="mt-2 text-sm font-medium">Aprobado</p>
+            </div>
+            <div class="flex-1 border-t-2 border-gray-300"></div>
+            <div class="flex-1 text-center">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-full"
+                   [class.bg-gray-100]="reconocimiento()!.estado === 'Revocado'"
+                   [class.bg-gray-200]="reconocimiento()!.estado !== 'Revocado'">
+                <span class="text-lg font-bold">⊘</span>
+              </div>
+              <p class="mt-2 text-sm font-medium">Revocado</p>
+            </div>
+          </div>
+          <div class="mt-4 text-center">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full"
+                 [class.bg-red-100]="reconocimiento()!.estado === 'Rechazado'"
+                 [class.bg-gray-200]="reconocimiento()!.estado !== 'Rechazado'">
+              <span class="text-lg font-bold" [class.text-red-800]="reconocimiento()!.estado === 'Rechazado'">✗</span>
+            </div>
+            <p class="mt-2 text-sm font-medium">Rechazado</p>
+          </div>
+        </div>
+
+        <!-- Información del Establecimiento -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Establecimiento</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-sm text-gray-500">Nombre</p>
+              <p class="text-base font-medium text-gray-900">{{ reconocimiento()!.establecimiento.nombre }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Código</p>
+              <p class="text-base font-medium text-gray-900">{{ reconocimiento()!.establecimiento.codigo }}</p>
+            </div>
+            @if (reconocimiento()!.establecimiento.rbd) {
+              <div>
+                <p class="text-sm text-gray-500">RBD</p>
+                <p class="text-base font-medium text-gray-900">{{ reconocimiento()!.establecimiento.rbd }}</p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Fechas y Observaciones -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Fechas y Observaciones</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-sm text-gray-500">Fecha de Solicitud</p>
+              <p class="text-base font-medium text-gray-900">{{ reconocimiento()!.fecha_solicitud }}</p>
+            </div>
+            @if (reconocimiento()!.fecha_emision) {
+              <div>
+                <p class="text-sm text-gray-500">Fecha de Emisión</p>
+                <p class="text-base font-medium text-green-600">{{ reconocimiento()!.fecha_emision }}</p>
+              </div>
+            }
+            @if (reconocimiento()!.fecha_revocacion) {
+              <div>
+                <p class="text-sm text-gray-500">Fecha de Revocación</p>
+                <p class="text-base font-medium text-gray-600">{{ reconocimiento()!.fecha_revocacion }}</p>
+              </div>
+            }
+            @if (reconocimiento()!.observaciones) {
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-500">Observaciones</p>
+                <p class="text-base text-gray-900">{{ reconocimiento()!.observaciones }}</p>
+              </div>
+            }
+            @if (reconocimiento()!.razon_revocacion) {
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-500">Razón de Revocación</p>
+                <p class="text-base text-gray-900">{{ reconocimiento()!.razon_revocacion }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+
+  <!-- Modal Aprobar -->
+  @if (mostrarModalAprobar()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-bold mb-4">Aprobar Reconocimiento Oficial</h3>
+        <form [formGroup]="formularioAprobar" (ngSubmit)="aprobar()">
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Fecha de Emisión *</label>
+            <input type="date" formControlName="fecha_emision"
+                   class="w-full px-3 py-2 border rounded-lg"/>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Observaciones</label>
+            <textarea formControlName="observaciones" rows="3"
+                      class="w-full px-3 py-2 border rounded-lg"></textarea>
+          </div>
+          <div class="flex justify-end space-x-2">
+            <button type="button" (click)="mostrarModalAprobar.set(false)"
+                    class="px-4 py-2 border rounded-lg">Cancelar</button>
+            <button type="submit" [disabled]="loadingAprobar()"
+                    class="px-4 py-2 bg-green-600 text-white rounded-lg">Aprobar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Rechazar -->
+  @if (mostrarModalRechazar()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-bold mb-4">Rechazar Solicitud</h3>
+        <form [formGroup]="formularioRechazar" (ngSubmit)="rechazar()">
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Observaciones *</label>
+            <textarea formControlName="observaciones" rows="3"
+                      class="w-full px-3 py-2 border rounded-lg"
+                      placeholder="Indique el motivo del rechazo..."></textarea>
+          </div>
+          <div class="flex justify-end space-x-2">
+            <button type="button" (click)="mostrarModalRechazar.set(false)"
+                    class="px-4 py-2 border rounded-lg">Cancelar</button>
+            <button type="submit" [disabled]="loadingRechazar()"
+                    class="px-4 py-2 bg-red-600 text-white rounded-lg">Rechazar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Revocar -->
+  @if (mostrarModalRevocar()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-bold mb-4">Revocar Reconocimiento</h3>
+        <form [formGroup]="formularioRevocar" (ngSubmit)="revocar()">
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Fecha de Revocación *</label>
+            <input type="date" formControlName="fecha_revocacion"
+                   class="w-full px-3 py-2 border rounded-lg"/>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Razón de Revocación *</label>
+            <textarea formControlName="razon_revocacion" rows="3"
+                      class="w-full px-3 py-2 border rounded-lg"
+                      placeholder="Indique el motivo de la revocación..."></textarea>
+          </div>
+          <div class="flex justify-end space-x-2">
+            <button type="button" (click)="mostrarModalRevocar.set(false)"
+                    class="px-4 py-2 border rounded-lg">Cancelar</button>
+            <button type="submit" [disabled]="loadingRevocar()"
+                    class="px-4 py-2 bg-gray-600 text-white rounded-lg">Revocar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

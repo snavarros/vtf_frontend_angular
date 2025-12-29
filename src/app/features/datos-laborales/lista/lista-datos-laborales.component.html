@@ -1,0 +1,291 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Datos Laborales</h1>
+          <p class="mt-2 text-gray-600">
+            @if (funcionarioId()) {
+              Gestiona los datos laborales y distribución horaria del funcionario
+            } @else {
+              Gestiona los datos laborales y distribución horaria de los funcionarios
+            }
+          </p>
+        </div>
+        <div class="flex items-center space-x-3">
+          @if (puedeCrear()) {
+            <a
+              [routerLink]="funcionarioId() ? ['/datos-laborales/crear', { funcionario_id: funcionarioId() }] : ['/datos-laborales/crear']"
+              class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150"
+            >
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Nuevos Datos Laborales
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    @if (!loading() && !error() && datosLaboralesOriginales().length > 0) {
+      <div class="mb-6 bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-medium text-gray-700">Filtros</h3>
+          @if (tieneFiltrosActivos) {
+            <button
+              (click)="limpiarFiltros()"
+              class="text-sm text-blue-600 hover:text-blue-800 font-medium"
+            >
+              Limpiar filtros
+            </button>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          <!-- Filtro de texto -->
+          <div>
+            <label for="filtroTexto" class="block text-xs font-medium text-gray-600 mb-1">
+              Filtrar en tabla
+            </label>
+            <input
+              id="filtroTexto"
+              type="text"
+              [value]="filtroTexto()"
+              (input)="onFiltroTextoInput($event)"
+              placeholder="Buscar por funcionario, función, establecimiento..."
+              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <!-- Resultados contador -->
+        <div class="mt-3 text-sm text-gray-600">
+          Mostrando {{ datosLaborales().length }} de {{ datosLaboralesOriginales().length }} registros
+        </div>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Empty States -->
+    @if (!loading() && !error()) {
+      @if (datosLaborales().length === 0 && datosLaboralesOriginales().length === 0) {
+        <div class="bg-white rounded-lg shadow p-8 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No hay datos laborales registrados</h3>
+          <p class="mt-1 text-sm text-gray-500">Comienza agregando nuevos datos laborales.</p>
+          @if (puedeCrear()) {
+            <div class="mt-6">
+              <a
+                [routerLink]="funcionarioId() ? ['/datos-laborales/crear', { funcionario_id: funcionarioId() }] : ['/datos-laborales/crear']"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700"
+              >
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Nuevos Datos Laborales
+              </a>
+            </div>
+          }
+        </div>
+      }
+
+      @if (datosLaborales().length === 0 && datosLaboralesOriginales().length > 0) {
+        <div class="bg-white rounded-lg shadow p-8 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron resultados</h3>
+          <p class="mt-1 text-sm text-gray-500">Intenta ajustar los filtros de búsqueda.</p>
+          <div class="mt-6">
+            <button
+              (click)="limpiarFiltros()"
+              class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700"
+            >
+              Limpiar filtros
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Tabla -->
+      @if (datosLaborales().length > 0) {
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  @if (!funcionarioId()) {
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        (click)="sortBy('funcionario')">
+                      <div class="flex items-center">
+                        Funcionario
+                        @if (sortField() === 'funcionario') {
+                          <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            @if (sortDirection() === 'asc') {
+                              <path d="M5 10l5-5 5 5H5z"/>
+                            } @else {
+                              <path d="M15 10l-5 5-5-5h10z"/>
+                            }
+                          </svg>
+                        }
+                      </div>
+                    </th>
+                  }
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                      (click)="sortBy('funcion_principal')">
+                    <div class="flex items-center">
+                      Función Principal
+                      @if (sortField() === 'funcion_principal') {
+                        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          @if (sortDirection() === 'asc') {
+                            <path d="M5 10l5-5 5 5H5z"/>
+                          } @else {
+                            <path d="M15 10l-5 5-5-5h10z"/>
+                          }
+                        </svg>
+                      }
+                    </div>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Distribución Horaria
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                      (click)="sortBy('total_horas')">
+                    <div class="flex items-center">
+                      Total Horas
+                      @if (sortField() === 'total_horas') {
+                        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          @if (sortDirection() === 'asc') {
+                            <path d="M5 10l5-5 5 5H5z"/>
+                          } @else {
+                            <path d="M15 10l-5 5-5-5h10z"/>
+                          }
+                        </svg>
+                      }
+                    </div>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                      (click)="sortBy('remuneracion')">
+                    <div class="flex items-center">
+                      Remuneración
+                      @if (sortField() === 'remuneracion') {
+                        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          @if (sortDirection() === 'asc') {
+                            <path d="M5 10l5-5 5 5H5z"/>
+                          } @else {
+                            <path d="M15 10l-5 5-5-5h10z"/>
+                          }
+                        </svg>
+                      }
+                    </div>
+                  </th>
+                  <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                @for (datos of datosLaborales(); track datos.id) {
+                  <tr class="hover:bg-gray-50">
+                    @if (!funcionarioId()) {
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">{{ datos.contrato.funcionario_nombre_completo }}</div>
+                        <div class="text-sm text-gray-500">{{ datos.contrato.establecimiento_nombre }}</div>
+                      </td>
+                    }
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {{ datos.funcion_principal }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                      <div class="space-y-1">
+                        <div>Directivas: {{ datos.horas_directivas }}h</div>
+                        <div>Técnico-Pedagógicas: {{ datos.horas_tecnico_pedagogicas }}h</div>
+                        <div>Aula: {{ datos.horas_aula }}h</div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="text-sm font-bold" [ngClass]="getColorHoras(datos.total_horas)">
+                        {{ datos.total_horas }}h
+                      </span>
+                      @if (datos.total_horas > 44) {
+                        <div class="text-xs text-red-600 mt-1">Excede límite</div>
+                      }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {{ formatearMoneda(datos.remuneracion_promedio_ultimos_12_meses) }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <div class="flex justify-end space-x-2">
+                        <a
+                          [routerLink]="['/datos-laborales/detalle', datos.id]"
+                          class="text-blue-600 hover:text-blue-900"
+                          title="Ver detalles"
+                        >
+                          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                          </svg>
+                        </a>
+                        @if (puedeEditar()) {
+                          <a
+                            [routerLink]="['/datos-laborales/editar', datos.id]"
+                            class="text-yellow-600 hover:text-yellow-900"
+                            title="Editar"
+                          >
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                          </a>
+                        }
+                        @if (puedeEliminar()) {
+                          <button
+                            (click)="eliminarDatos(datos.id, datos.contrato.funcionario_nombre_completo)"
+                            class="text-red-600 hover:text-red-900"
+                            title="Eliminar"
+                          >
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    }
+  </main>
+</div>

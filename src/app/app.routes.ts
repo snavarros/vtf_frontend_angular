@@ -294,6 +294,111 @@ export const routes: Routes = [
     }
   },
 
+  // Formación Inicial
+  {
+    path: 'formacion-inicial',
+    loadComponent: () =>
+      import('./features/formacion-inicial/lista/lista-formacion-inicial.component').then(m => m.ListaFormacionInicialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['formacion_inicial:leer', 'formacion_inicial:gestionar']
+    }
+  },
+  {
+    path: 'formacion-inicial/crear',
+    loadComponent: () =>
+      import('./features/formacion-inicial/crear/crear-formacion-inicial.component').then(m => m.CrearFormacionInicialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['formacion_inicial:crear', 'formacion_inicial:gestionar']
+    }
+  },
+  {
+    path: 'formacion-inicial/editar/:id',
+    loadComponent: () =>
+      import('./features/formacion-inicial/editar/editar-formacion-inicial.component').then(m => m.EditarFormacionInicialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['formacion_inicial:editar', 'formacion_inicial:gestionar']
+    }
+  },
+  {
+    path: 'formacion-inicial/detalle/:id',
+    loadComponent: () =>
+      import('./features/formacion-inicial/detalle/detalle-formacion-inicial.component').then(m => m.DetalleFormacionInicialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['formacion_inicial:leer', 'formacion_inicial:gestionar']
+    }
+  },
+
+  // Datos Laborales
+  {
+    path: 'datos-laborales',
+    loadComponent: () =>
+      import('./features/datos-laborales/lista/lista-datos-laborales.component').then(m => m.ListaDatosLaboralesComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['datos_laborales:leer', 'datos_laborales:gestionar']
+    }
+  },
+  {
+    path: 'datos-laborales/crear',
+    loadComponent: () =>
+      import('./features/datos-laborales/crear/crear-datos-laborales.component').then(m => m.CrearDatosLaboralesComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['datos_laborales:crear', 'datos_laborales:gestionar']
+    }
+  },
+  {
+    path: 'datos-laborales/editar/:id',
+    loadComponent: () =>
+      import('./features/datos-laborales/editar/editar-datos-laborales.component').then(m => m.EditarDatosLaboralesComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['datos_laborales:editar', 'datos_laborales:gestionar']
+    }
+  },
+  {
+    path: 'datos-laborales/detalle/:id',
+    loadComponent: () =>
+      import('./features/datos-laborales/detalle/detalle-datos-laborales.component').then(m => m.DetalleDatosLaboralesComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['datos_laborales:leer', 'datos_laborales:gestionar']
+    }
+  },
+
+  // Reconocimiento Oficial
+  {
+    path: 'reconocimiento-oficial',
+    loadComponent: () =>
+      import('./features/reconocimiento-oficial/lista/lista-reconocimiento-oficial.component').then(m => m.ListaReconocimientoOficialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['reconocimiento_oficial:leer', 'reconocimiento_oficial:gestionar']
+    }
+  },
+  {
+    path: 'reconocimiento-oficial/crear',
+    loadComponent: () =>
+      import('./features/reconocimiento-oficial/crear/crear-reconocimiento-oficial.component').then(m => m.CrearReconocimientoOficialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['reconocimiento_oficial:crear', 'reconocimiento_oficial:gestionar']
+    }
+  },
+  {
+    path: 'reconocimiento-oficial/detalle/:id',
+    loadComponent: () =>
+      import('./features/reconocimiento-oficial/detalle/detalle-reconocimiento-oficial.component').then(m => m.DetalleReconocimientoOficialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['reconocimiento_oficial:leer', 'reconocimiento_oficial:gestionar']
+    }
+  },
+
   // Contratos
   {
     path: 'contratos',
