@@ -295,6 +295,26 @@
           </a>
         }
 
+        @if (user.rol_info.permisos.includes('estado_transitorio:leer') || user.rol_info.permisos.includes('estado_transitorio:gestionar')) {
+          <a
+            routerLink="/estado-transitorio-establecimiento"
+            class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-150 cursor-pointer block"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Estados Transitorios</p>
+                <p class="text-2xl font-bold text-gray-900">{{ totalEstadosTransitorios() }}</p>
+                <p class="text-xs text-gray-400 mt-1">Estados de establecimientos</p>
+              </div>
+              <div class="bg-cyan-100 rounded-lg p-3">
+                <svg class="w-8 h-8 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+          </a>
+        }
+
       </div>
 
       <!-- Welcome Message -->

@@ -119,4 +119,84 @@ export class CustomValidators {
   return telefono;
 }
 
+  /**
+   * Valida que la fecha de emisión no sea anterior a la fecha de solicitud
+   * Uso: validador a nivel de FormGroup
+   */
+  static fechaEmisionPosteriorASolicitud(fechaSolicitudKey: string, fechaEmisionKey: string): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const fechaSolicitud = control.get(fechaSolicitudKey)?.value;
+      const fechaEmision = control.get(fechaEmisionKey)?.value;
+
+      if (!fechaSolicitud || !fechaEmision) {
+        return null; // Si alguna fecha está vacía, no validar
+      }
+
+      const solicitud = new Date(fechaSolicitud);
+      const emision = new Date(fechaEmision);
+
+      if (emision < solicitud) {
+        return {
+          fechaEmisionAnterior: {
+            message: 'La fecha de emisión no puede ser anterior a la fecha de solicitud'
+          }
+        };
+      }
+
+      return null;
+    };
+  }
+
+  /**
+   * Valida que la fecha de revocación no sea anterior a la fecha de emisión
+   * Uso: validador a nivel de FormGroup
+   */
+  static fechaRevocacionPosteriorAEmision(fechaEmisionKey: string, fechaRevocacionKey: string): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const fechaEmision = control.get(fechaEmisionKey)?.value;
+      const fechaRevocacion = control.get(fechaRevocacionKey)?.value;
+
+      if (!fechaEmision || !fechaRevocacion) {
+        return null; // Si alguna fecha está vacía, no validar
+      }
+
+      const emision = new Date(fechaEmision);
+      const revocacion = new Date(fechaRevocacion);
+
+      if (revocacion < emision) {
+        return {
+          fechaRevocacionAnterior: {
+            message: 'La fecha de revocación no puede ser anterior a la fecha de emisión'
+          }
+        };
+      }
+
+      return null;
+    };
+  }
+
+  /**
+   * Valida que una fecha no sea anterior a otra fecha de referencia
+   * Uso: validador a nivel de control individual
+   */
+  static fechaNoPosteriorA(fechaReferencia: Date): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null;
+      }
+
+      const fecha = new Date(control.value);
+
+      if (fecha < fechaReferencia) {
+        return {
+          fechaAnterior: {
+            message: `La fecha no puede ser anterior a ${fechaReferencia.toISOString().split('T')[0]}`
+          }
+        };
+      }
+
+      return null;
+    };
+  }
+
 }

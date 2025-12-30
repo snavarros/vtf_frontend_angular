@@ -118,9 +118,9 @@
             <div class="flex-1 border-t-2 border-gray-300"></div>
             <div class="flex-1 text-center">
               <div class="inline-flex items-center justify-center w-12 h-12 rounded-full"
-                   [class.bg-gray-100]="reconocimiento()!.estado === 'Revocado'"
+                   [class.bg-orange-100]="reconocimiento()!.estado === 'Revocado'"
                    [class.bg-gray-200]="reconocimiento()!.estado !== 'Revocado'">
-                <span class="text-lg font-bold">⊘</span>
+                <span class="text-lg font-bold" [class.text-orange-800]="reconocimiento()!.estado === 'Revocado'">⊘</span>
               </div>
               <p class="mt-2 text-sm font-medium">Revocado</p>
             </div>
@@ -203,12 +203,14 @@
           <div class="mb-4">
             <label class="block text-sm font-medium mb-2">Fecha de Emisión *</label>
             <input type="date" formControlName="fecha_emision"
-                   class="w-full px-3 py-2 border rounded-lg"/>
-          </div>
-          <div class="mb-4">
-            <label class="block text-sm font-medium mb-2">Observaciones</label>
-            <textarea formControlName="observaciones" rows="3"
-                      class="w-full px-3 py-2 border rounded-lg"></textarea>
+                   class="w-full px-3 py-2 border rounded-lg"
+                   [class.border-red-500]="formularioAprobar.get('fecha_emision')?.invalid && formularioAprobar.get('fecha_emision')?.touched"/>
+            @if (formularioAprobar.get('fecha_emision')?.hasError('required') && formularioAprobar.get('fecha_emision')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La fecha de emisión es requerida</p>
+            }
+            @if (formularioAprobar.get('fecha_emision')?.hasError('fechaAnterior') && formularioAprobar.get('fecha_emision')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La fecha de emisión no puede ser anterior a la fecha de solicitud</p>
+            }
           </div>
           <div class="flex justify-end space-x-2">
             <button type="button" (click)="mostrarModalAprobar.set(false)"
@@ -221,25 +223,32 @@
     </div>
   }
 
-  <!-- Modal Rechazar -->
+  <!-- Modal Rechazar - Simplificado (sin formulario) -->
   @if (mostrarModalRechazar()) {
     <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
         <h3 class="text-lg font-bold mb-4">Rechazar Solicitud</h3>
-        <form [formGroup]="formularioRechazar" (ngSubmit)="rechazar()">
-          <div class="mb-4">
-            <label class="block text-sm font-medium mb-2">Observaciones *</label>
-            <textarea formControlName="observaciones" rows="3"
-                      class="w-full px-3 py-2 border rounded-lg"
-                      placeholder="Indique el motivo del rechazo..."></textarea>
-          </div>
-          <div class="flex justify-end space-x-2">
-            <button type="button" (click)="mostrarModalRechazar.set(false)"
-                    class="px-4 py-2 border rounded-lg">Cancelar</button>
-            <button type="submit" [disabled]="loadingRechazar()"
-                    class="px-4 py-2 bg-red-600 text-white rounded-lg">Rechazar</button>
-          </div>
-        </form>
+        <p class="text-gray-700 mb-6">
+          ¿Está seguro que desea rechazar este reconocimiento oficial? Esta acción no se puede deshacer.
+        </p>
+        <div class="flex justify-end space-x-2">
+          <button type="button" (click)="mostrarModalRechazar.set(false)"
+                  class="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancelar</button>
+          <button type="button" (click)="rechazar()" [disabled]="loadingRechazar()"
+                  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+            @if (loadingRechazar()) {
+              <span class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Rechazando...
+              </span>
+            } @else {
+              Rechazar
+            }
+          </button>
+        </div>
       </div>
     </div>
   }
@@ -253,13 +262,24 @@
           <div class="mb-4">
             <label class="block text-sm font-medium mb-2">Fecha de Revocación *</label>
             <input type="date" formControlName="fecha_revocacion"
-                   class="w-full px-3 py-2 border rounded-lg"/>
+                   class="w-full px-3 py-2 border rounded-lg"
+                   [class.border-red-500]="formularioRevocar.get('fecha_revocacion')?.invalid && formularioRevocar.get('fecha_revocacion')?.touched"/>
+            @if (formularioRevocar.get('fecha_revocacion')?.hasError('required') && formularioRevocar.get('fecha_revocacion')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La fecha de revocación es requerida</p>
+            }
+            @if (formularioRevocar.get('fecha_revocacion')?.hasError('fechaAnterior') && formularioRevocar.get('fecha_revocacion')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La fecha de revocación no puede ser anterior a la fecha de emisión</p>
+            }
           </div>
           <div class="mb-4">
             <label class="block text-sm font-medium mb-2">Razón de Revocación *</label>
-            <textarea formControlName="razon_revocacion" rows="3"
+            <textarea formControlName="razon" rows="3"
                       class="w-full px-3 py-2 border rounded-lg"
+                      [class.border-red-500]="formularioRevocar.get('razon')?.invalid && formularioRevocar.get('razon')?.touched"
                       placeholder="Indique el motivo de la revocación..."></textarea>
+            @if (formularioRevocar.get('razon')?.hasError('required') && formularioRevocar.get('razon')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La razón de revocación es requerida</p>
+            }
           </div>
           <div class="flex justify-end space-x-2">
             <button type="button" (click)="mostrarModalRevocar.set(false)"

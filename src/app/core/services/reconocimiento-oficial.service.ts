@@ -6,7 +6,6 @@ import {
   ReconocimientoOficial,
   CrearReconocimientoOficialRequest,
   AprobarReconocimientoRequest,
-  RechazarReconocimientoRequest,
   RevocarReconocimientoRequest
 } from '../models/reconocimiento-oficial.model';
 
@@ -55,8 +54,8 @@ export class ReconocimientoOficialService {
   /**
    * Rechazar reconocimiento oficial
    */
-  rechazarReconocimiento(id: string, data: RechazarReconocimientoRequest): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/${id}/rechazar`, data);
+  rechazarReconocimiento(id: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/rechazar`, {});
   }
 
   /**

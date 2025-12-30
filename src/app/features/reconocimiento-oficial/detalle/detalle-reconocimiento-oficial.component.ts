@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { ReconocimientoOficial, EstadoReconocimiento } from '../../../core/models/reconocimiento-oficial.model';
+import { CustomValidators } from '../../../core/validators/custom-validators';
 
 @Component({
   selector: 'app-detalle-reconocimiento-oficial',
@@ -30,7 +31,6 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
 
   // Formularios para acciones
   formularioAprobar!: FormGroup;
-  formularioRechazar!: FormGroup;
   formularioRevocar!: FormGroup;
 
   // Estados de loading para cada acción
@@ -62,10 +62,10 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
 
   private verificarPermisos(): void {
     this.puedeGestionar.set(
-      this.authService.hasAnyPermission(['reconocimiento_oficial:gestionar'])
+      this.authService.hasAnyPermission(['reconocimiento_oficial:editar'])
     );
     this.puedeEliminar.set(
-      this.authService.hasAnyPermission(['reconocimiento_oficial:eliminar', 'reconocimiento_oficial:gestionar'])
+      this.authService.hasAnyPermission(['reconocimiento_oficial:eliminar', 'reconocimiento_oficial:editar'])
     );
   }
 
@@ -73,17 +73,12 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
     const today = new Date().toISOString().split('T')[0];
 
     this.formularioAprobar = this.fb.group({
-      fecha_emision: [today, [Validators.required]],
-      observaciones: ['']
-    });
-
-    this.formularioRechazar = this.fb.group({
-      observaciones: ['', [Validators.required]]
+      fecha_emision: [today, [Validators.required]]
     });
 
     this.formularioRevocar = this.fb.group({
       fecha_revocacion: [today, [Validators.required]],
-      razon_revocacion: ['', [Validators.required]]
+      razon: ['', [Validators.required]]
     });
   }
 
@@ -113,7 +108,7 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
       case 'Rechazado':
         return 'bg-red-100 text-red-800 border-red-200';
       case 'Revocado':
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return 'bg-orange-100 text-orange-800 border-orange-200';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-200';
     }
@@ -125,6 +120,18 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
       this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para aprobar reconocimientos');
       return;
     }
+
+    // Actualizar validadores con la fecha de solicitud
+    const reconocimiento = this.reconocimiento();
+    if (reconocimiento) {
+      const fechaSolicitud = new Date(reconocimiento.fecha_solicitud);
+      this.formularioAprobar.get('fecha_emision')?.setValidators([
+        Validators.required,
+        CustomValidators.fechaNoPosteriorA(fechaSolicitud)
+      ]);
+      this.formularioAprobar.get('fecha_emision')?.updateValueAndValidity();
+    }
+
     this.mostrarModalAprobar.set(true);
   }
 
@@ -141,6 +148,18 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
       this.notificationService.warning('Permisos insuficientes', 'No tienes permisos para revocar reconocimientos');
       return;
     }
+
+    // Actualizar validadores con la fecha de emisión
+    const reconocimiento = this.reconocimiento();
+    if (reconocimiento && reconocimiento.fecha_emision) {
+      const fechaEmision = new Date(reconocimiento.fecha_emision);
+      this.formularioRevocar.get('fecha_revocacion')?.setValidators([
+        Validators.required,
+        CustomValidators.fechaNoPosteriorA(fechaEmision)
+      ]);
+      this.formularioRevocar.get('fecha_revocacion')?.updateValueAndValidity();
+    }
+
     this.mostrarModalRevocar.set(true);
   }
 
@@ -153,8 +172,7 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
     this.loadingAprobar.set(true);
 
     const data = {
-      fecha_emision: this.formularioAprobar.value.fecha_emision,
-      observaciones: this.formularioAprobar.value.observaciones || undefined
+      fecha_emision: this.formularioAprobar.value.fecha_emision
     };
 
     this.reconocimientoService.aprobarReconocimiento(this.reconocimientoId(), data).subscribe({
@@ -172,18 +190,9 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
   }
 
   rechazar(): void {
-    if (this.formularioRechazar.invalid) {
-      this.formularioRechazar.markAllAsTouched();
-      return;
-    }
-
     this.loadingRechazar.set(true);
 
-    const data = {
-      observaciones: this.formularioRechazar.value.observaciones
-    };
-
-    this.reconocimientoService.rechazarReconocimiento(this.reconocimientoId(), data).subscribe({
+    this.reconocimientoService.rechazarReconocimiento(this.reconocimientoId()).subscribe({
       next: () => {
         this.notificationService.success('Reconocimiento Rechazado', 'El reconocimiento ha sido rechazado');
         this.mostrarModalRechazar.set(false);
@@ -207,7 +216,7 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
 
     const data = {
       fecha_revocacion: this.formularioRevocar.value.fecha_revocacion,
-      razon_revocacion: this.formularioRevocar.value.razon_revocacion
+      razon: this.formularioRevocar.value.razon
     };
 
     this.reconocimientoService.revocarReconocimiento(this.reconocimientoId(), data).subscribe({

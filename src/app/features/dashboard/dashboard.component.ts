@@ -11,6 +11,7 @@ import { ContratoService } from '../../core/services/contrato.service';
 import { FormacionInicialService } from '../../core/services/formacion-inicial.service';
 import { DatosLaboralesService } from '../../core/services/datos-laborales.service';
 import { ReconocimientoOficialService } from '../../core/services/reconocimiento-oficial.service';
+import { EstadoTransitorioEstablecimientoService } from '../../core/services/estado-transitorio-establecimiento.service';
 import { EstablecimientoAutocomplete } from '../../core/models/establecimiento-autocomplete.model';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -31,6 +32,7 @@ export class DashboardComponent implements OnInit {
   private readonly formacionInicialService = inject(FormacionInicialService);
   private readonly datosLaboralesService = inject(DatosLaboralesService);
   private readonly reconocimientoOficialService = inject(ReconocimientoOficialService);
+  private readonly estadoTransitorioService = inject(EstadoTransitorioEstablecimientoService);
   private readonly router = inject(Router);
 
   currentUser = this.authService.currentUser;
@@ -46,6 +48,7 @@ export class DashboardComponent implements OnInit {
   totalFormacionInicial = signal<number>(0);
   totalDatosLaborales = signal<number>(0);
   totalReconocimientos = signal<number>(0);
+  totalEstadosTransitorios = signal<number>(0);
 
   // Autocomplete para búsqueda de establecimientos
   searchTerm = signal('');
@@ -144,6 +147,14 @@ export class DashboardComponent implements OnInit {
       this.reconocimientoOficialService.getReconocimientos().subscribe({
         next: (reconocimientos) => this.totalReconocimientos.set(reconocimientos.length),
         error: () => this.totalReconocimientos.set(0)
+      });
+    }
+
+    // Cargar estados transitorios si tiene permisos
+    if (this.authService.hasAnyPermission(['estado_transitorio:leer', 'estado_transitorio:gestionar'])) {
+      this.estadoTransitorioService.listarEstadosTransitorios().subscribe({
+        next: (estados) => this.totalEstadosTransitorios.set(estados.length),
+        error: () => this.totalEstadosTransitorios.set(0)
       });
     }
   }

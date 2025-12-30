@@ -6,7 +6,6 @@ import { ReconocimientoOficialService } from '../../../core/services/reconocimie
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
 import { EstablecimientoAutocomplete } from '../../../core/models/establecimiento-autocomplete.model';
-import { EstadoReconocimiento } from '../../../core/models/reconocimiento-oficial.model';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
@@ -27,9 +26,6 @@ export class CrearReconocimientoOficialComponent implements OnInit {
   formulario!: FormGroup;
   loading = signal(false);
   error = signal('');
-
-  // Opciones de estado disponibles
-  estadosDisponibles: EstadoReconocimiento[] = ['Solicitado', 'Aprobado', 'Revocado', 'Rechazado'];
 
   // Autocomplete para establecimientos
   establecimientoSearchTerm = signal('');
@@ -82,7 +78,6 @@ export class CrearReconocimientoOficialComponent implements OnInit {
     this.formulario = this.fb.group({
       establecimiento_codigo: ['', [Validators.required]],
       fecha_solicitud: [today, [Validators.required]],
-      estado: ['Solicitado', [Validators.required]],
       observaciones: ['', [Validators.maxLength(500)]]
     });
   }
@@ -159,7 +154,6 @@ export class CrearReconocimientoOficialComponent implements OnInit {
     const data = {
       establecimiento_codigo: formValue.establecimiento_codigo,
       fecha_solicitud: formValue.fecha_solicitud,
-      estado: formValue.estado,
       observaciones: formValue.observaciones || undefined
     };
 

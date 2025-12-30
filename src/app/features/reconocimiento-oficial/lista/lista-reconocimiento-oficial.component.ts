@@ -120,13 +120,13 @@ export class ListaReconocimientoOficialComponent implements OnInit {
 
   private verificarPermisos(): void {
     this.puedeCrear.set(
-      this.authService.hasAnyPermission(['reconocimiento_oficial:crear', 'reconocimiento_oficial:gestionar'])
+      this.authService.hasAnyPermission(['reconocimiento_oficial:crear', 'reconocimiento_oficial:editar'])
     );
     this.puedeGestionar.set(
-      this.authService.hasAnyPermission(['reconocimiento_oficial:gestionar'])
+      this.authService.hasAnyPermission(['reconocimiento_oficial:editar'])
     );
     this.puedeEliminar.set(
-      this.authService.hasAnyPermission(['reconocimiento_oficial:eliminar', 'reconocimiento_oficial:gestionar'])
+      this.authService.hasAnyPermission(['reconocimiento_oficial:eliminar', 'reconocimiento_oficial:editar'])
     );
   }
 
@@ -196,7 +196,7 @@ export class ListaReconocimientoOficialComponent implements OnInit {
       case 'Rechazado':
         return 'bg-red-100 text-red-800';
       case 'Revocado':
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-orange-100 text-orange-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }

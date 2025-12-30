@@ -17,20 +17,14 @@ export interface ReconocimientoOficial {
 export interface CrearReconocimientoOficialRequest {
   establecimiento_codigo: string;
   fecha_solicitud: string; // "YYYY-MM-DD"
-  estado: EstadoReconocimiento;
   observaciones?: string;
 }
 
 export interface AprobarReconocimientoRequest {
   fecha_emision: string; // "YYYY-MM-DD"
-  observaciones?: string;
-}
-
-export interface RechazarReconocimientoRequest {
-  observaciones: string;
 }
 
 export interface RevocarReconocimientoRequest {
   fecha_revocacion: string; // "YYYY-MM-DD"
-  razon_revocacion: string;
+  razon: string;
 }
