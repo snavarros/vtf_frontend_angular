@@ -399,6 +399,44 @@ export const routes: Routes = [
     }
   },
 
+  // Estado Transitorio Establecimiento
+  {
+    path: 'estado-transitorio-establecimiento',
+    loadComponent: () =>
+      import('./features/estado-transitorio-establecimiento/lista/lista-estado-transitorio.component').then(m => m.ListaEstadoTransitorioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['estado_transitorio:leer', 'estado_transitorio:gestionar']
+    }
+  },
+  {
+    path: 'estado-transitorio-establecimiento/crear',
+    loadComponent: () =>
+      import('./features/estado-transitorio-establecimiento/crear/crear-estado-transitorio.component').then(m => m.CrearEstadoTransitorioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['estado_transitorio:crear', 'estado_transitorio:gestionar']
+    }
+  },
+  {
+    path: 'estado-transitorio-establecimiento/editar/:id',
+    loadComponent: () =>
+      import('./features/estado-transitorio-establecimiento/editar/editar-estado-transitorio.component').then(m => m.EditarEstadoTransitorioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['estado_transitorio:editar', 'estado_transitorio:gestionar']
+    }
+  },
+  {
+    path: 'estado-transitorio-establecimiento/:id',
+    loadComponent: () =>
+      import('./features/estado-transitorio-establecimiento/detalle/detalle-estado-transitorio.component').then(m => m.DetalleEstadoTransitorioComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['estado_transitorio:leer', 'estado_transitorio:gestionar']
+    }
+  },
+
   // Contratos
   {
     path: 'contratos',

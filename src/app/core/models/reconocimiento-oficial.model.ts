@@ -17,6 +17,7 @@ export interface ReconocimientoOficial {
 export interface CrearReconocimientoOficialRequest {
   establecimiento_codigo: string;
   fecha_solicitud: string; // "YYYY-MM-DD"
+  estado: EstadoReconocimiento;
   observaciones?: string;
 }
 

@@ -1,0 +1,282 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Nuevo Estado Transitorio</h1>
+      <p class="mt-2 text-gray-600">Crea un nuevo estado transitorio para un establecimiento</p>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="ml-3">
+            <p class="text-sm text-red-700">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <form [formGroup]="formulario" (ngSubmit)="onSubmit()">
+        <!-- Establecimiento -->
+        <div class="mb-6">
+          <label for="establecimiento_busqueda" class="block text-sm font-medium text-gray-700 mb-2">
+            Establecimiento <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <input
+              id="establecimiento_busqueda"
+              type="text"
+              formControlName="establecimiento_busqueda"
+              (focus)="mostrarSugerencias.set(establecimientosBusqueda().length > 0)"
+              placeholder="Buscar por código, nombre, RBD o comuna..."
+              class="block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              [class.border-red-500]="formulario.get('establecimiento_busqueda')?.invalid && formulario.get('establecimiento_busqueda')?.touched"
+            />
+            @if (mostrarSugerencias() && establecimientosBusqueda().length > 0) {
+              <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+                @for (est of establecimientosBusqueda(); track est.codigo) {
+                  <button
+                    type="button"
+                    (click)="seleccionarEstablecimiento(est)"
+                    class="w-full text-left px-4 py-2 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+                  >
+                    <div class="font-medium text-gray-900">{{ est.codigo }} - {{ est.nombre }}</div>
+                    @if (est.rbd) {
+                      <div class="text-sm text-gray-500">RBD: {{ est.rbd }}</div>
+                    }
+                    <div class="text-sm text-gray-500">{{ est.comuna }}</div>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          @if (establecimientoSeleccionado()) {
+            <div class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md">
+              <p class="text-sm text-blue-800">
+                <strong>Seleccionado:</strong> {{ establecimientoSeleccionado()!.codigo }} - {{ establecimientoSeleccionado()!.nombre }}
+              </p>
+            </div>
+          }
+          @if (formulario.get('establecimiento_busqueda')?.invalid && formulario.get('establecimiento_busqueda')?.touched) {
+            <p class="mt-1 text-sm text-red-600">El establecimiento es requerido</p>
+          }
+        </div>
+
+        <!-- Tipo de Estado -->
+        <div class="mb-6">
+          <label for="tipo_estado" class="block text-sm font-medium text-gray-700 mb-2">
+            Tipo de Estado <span class="text-red-500">*</span>
+          </label>
+          <select
+            id="tipo_estado"
+            formControlName="tipo_estado"
+            class="block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            [class.border-red-500]="formulario.get('tipo_estado')?.invalid && formulario.get('tipo_estado')?.touched"
+          >
+            <option value="">Selecciona un tipo de estado</option>
+            @for (tipo of tiposEstado; track tipo.value) {
+              <option [value]="tipo.value">{{ tipo.label }}</option>
+            }
+          </select>
+          @if (formulario.get('tipo_estado')?.value) {
+            <p class="mt-1 text-sm text-gray-500">
+              {{ getDescripcionTipoEstado() }}
+            </p>
+          }
+          @if (formulario.get('tipo_estado')?.invalid && formulario.get('tipo_estado')?.touched) {
+            <p class="mt-1 text-sm text-red-600">El tipo de estado es requerido</p>
+          }
+        </div>
+
+        <!-- Fechas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label for="fecha_inicio" class="block text-sm font-medium text-gray-700 mb-2">
+              Fecha Inicio <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="fecha_inicio"
+              type="datetime-local"
+              formControlName="fecha_inicio"
+              class="block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              [class.border-red-500]="formulario.get('fecha_inicio')?.invalid && formulario.get('fecha_inicio')?.touched"
+            />
+            @if (formulario.get('fecha_inicio')?.invalid && formulario.get('fecha_inicio')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La fecha de inicio es requerida</p>
+            }
+          </div>
+
+          <div>
+            <label for="fecha_fin" class="block text-sm font-medium text-gray-700 mb-2">
+              Fecha Fin (Opcional)
+            </label>
+            <input
+              id="fecha_fin"
+              type="datetime-local"
+              formControlName="fecha_fin"
+              class="block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            />
+            <p class="mt-1 text-sm text-gray-500">Dejar vacío si no tiene fecha de fin definida</p>
+          </div>
+        </div>
+
+        <!-- Alcance -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Alcance <span class="text-red-500">*</span>
+          </label>
+          <div class="space-y-2">
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                formControlName="alcance_tipo"
+                value="Total"
+                class="form-radio text-blue-600"
+              />
+              <span class="ml-2">Total - Afecta a todo el establecimiento</span>
+            </label>
+            <label class="inline-flex items-center ml-6">
+              <input
+                type="radio"
+                formControlName="alcance_tipo"
+                value="Grupos"
+                class="form-radio text-blue-600"
+              />
+              <span class="ml-2">Grupos - Afecta solo a grupos específicos</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Grupos Afectados -->
+        @if (formulario.get('alcance_tipo')?.value === 'Grupos') {
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Grupos Afectados <span class="text-red-500">*</span>
+            </label>
+            @if (cargandoGrupos()) {
+              <div class="flex items-center justify-center py-4">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              </div>
+            } @else if (grupos().length === 0) {
+              <p class="text-sm text-gray-500 italic">No hay grupos disponibles para este establecimiento</p>
+            } @else {
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto border border-gray-300 rounded-md p-4">
+                @for (grupo of grupos(); track grupo.id_grupo) {
+                  <label class="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                    <input
+                      type="checkbox"
+                      [checked]="isGrupoSeleccionado(grupo.id_grupo)"
+                      (change)="toggleGrupo(grupo.id_grupo)"
+                      class="form-checkbox text-blue-600 rounded"
+                    />
+                    <span class="text-sm">Grupo {{ grupo.correl_grupo }} - {{ grupo.nivel_nombre }}</span>
+                  </label>
+                }
+              </div>
+            }
+            @if (formulario.get('grupos_afectados')?.invalid && formulario.get('grupos_afectados')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Debes seleccionar al menos un grupo</p>
+            }
+          </div>
+        }
+
+        <!-- Etiquetas -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Etiquetas (Opcional)
+          </label>
+          <div class="flex items-center space-x-2 mb-2">
+            <input
+              type="text"
+              [value]="nuevaEtiqueta()"
+              (input)="nuevaEtiqueta.set($any($event.target).value)"
+              (keypress)="onEtiquetaKeyPress($event)"
+              placeholder="Agregar etiqueta..."
+              class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            />
+            <button
+              type="button"
+              (click)="agregarEtiqueta()"
+              class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition duration-150"
+            >
+              Agregar
+            </button>
+          </div>
+          @if (etiquetas().length > 0) {
+            <div class="flex flex-wrap gap-2">
+              @for (etiqueta of etiquetas(); track etiqueta) {
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
+                  {{ etiqueta }}
+                  <button
+                    type="button"
+                    (click)="eliminarEtiqueta(etiqueta)"
+                    class="ml-2 text-blue-600 hover:text-blue-800"
+                  >
+                    ×
+                  </button>
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Motivo -->
+        <div class="mb-6">
+          <label for="motivo" class="block text-sm font-medium text-gray-700 mb-2">
+            Motivo <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            id="motivo"
+            formControlName="motivo"
+            rows="4"
+            placeholder="Describe el motivo del estado transitorio..."
+            class="block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            [class.border-red-500]="formulario.get('motivo')?.invalid && formulario.get('motivo')?.touched"
+          ></textarea>
+          @if (formulario.get('motivo')?.invalid && formulario.get('motivo')?.touched) {
+            <p class="mt-1 text-sm text-red-600">El motivo es requerido (mínimo 10 caracteres)</p>
+          }
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+          <button
+            type="button"
+            (click)="cancelar()"
+            class="px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition duration-150"
+            [disabled]="loading()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-150 disabled:bg-gray-400 disabled:cursor-not-allowed"
+            [disabled]="loading()"
+          >
+            @if (loading()) {
+              <span class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Creando...
+              </span>
+            } @else {
+              Crear Estado Transitorio
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
