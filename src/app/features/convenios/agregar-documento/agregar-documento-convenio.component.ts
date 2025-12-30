@@ -22,7 +22,6 @@ export class AgregarDocumentoConvenioComponent implements OnInit {
     tipoDocumento = signal('');
     descripcionDocumento = signal('');
     visibilidad = signal<'Publico' | 'Privado' | 'Restringido'>('Privado');
-    tipoAlmacenamiento = signal<'DiscoDuro' | 'AzureBlobStorage' | 'GoogleDrive' | 'AWS'>('DiscoDuro');
 
     subiendoDocumento = signal(false);
     error = signal('');
@@ -67,7 +66,6 @@ export class AgregarDocumentoConvenioComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
-        formData.append('tipo_almacenamiento', this.tipoAlmacenamiento());
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({
