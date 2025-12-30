@@ -63,6 +63,12 @@ export class DetalleContratoComponent implements OnInit {
   }
 
   cambiarTab(tab: string): void {
+    // Si es una tab de navegación a documentos, redirigir
+    if (tab === 'documentos') {
+      this.router.navigate(['/contratos', this.id, 'documentos']);
+      return;
+    }
+    // Para tabs normales, simplemente cambiar la tab activa
     this.tabActual.set(tab);
   }
 

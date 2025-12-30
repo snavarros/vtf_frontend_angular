@@ -1,0 +1,122 @@
+import { CommonModule, Location } from "@angular/common";
+import { Component, inject, OnInit, signal } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
+import { EntidadService } from "../../../core/services/entidad.service";
+import { DocumentoService } from "../../../core/services/documento.service";
+import { AuthService } from "../../../core/services/auth.service";
+import { NotificationService } from "../../../core/services/notification.service";
+import { EntidadRegional } from "../../../core/models/entidad.model";
+import { EntidadRegionalDocumentacion } from "../../../core/models/entidad-regional-documentacion.model";
+
+@Component({
+    selector: 'app-documentos-entidad-regional',
+    standalone: true,
+    imports: [CommonModule, NavbarComponent],
+    templateUrl: './documentos-entidad-regional.component.html'
+})
+export class DocumentosEntidadRegionalComponent implements OnInit {
+    private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly location = inject(Location);
+    private readonly entidadService = inject(EntidadService);
+    readonly documentoService = inject(DocumentoService);
+    private readonly authService = inject(AuthService);
+    private readonly notificationService = inject(NotificationService);
+
+    entidadRegional = signal<EntidadRegional | null>(null);
+    documentos = signal<EntidadRegionalDocumentacion[]>([]);
+    loading = signal(true);
+    loadingDocumentos = signal(false);
+    error = signal('');
+    id = '';
+
+    puedeGestionarDocumentos = signal(false);
+
+    ngOnInit(): void {
+        this.id = this.route.snapshot.paramMap.get('id') || '0';
+        this.verificarPermisos();
+        this.cargarEntidadRegional();
+        this.cargarDocumentos();
+    }
+
+    private verificarPermisos(): void {
+        this.puedeGestionarDocumentos.set(
+            this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])
+        );
+    }
+
+    private cargarEntidadRegional(): void {
+        this.loading.set(true);
+        this.error.set('');
+
+        this.entidadService.getEntidadRegional(this.id).subscribe({
+            next: (data) => {
+                this.entidadRegional.set(data);
+                this.loading.set(false);
+            },
+            error: () => {
+                this.error.set('Error al cargar la entidad regional');
+                this.loading.set(false);
+            }
+        })
+    }
+
+    private cargarDocumentos(): void {
+        this.loadingDocumentos.set(true);
+        this.documentoService.getDocumentosDeEntidadRegional(this.id).subscribe({
+            next: (data) => {
+                this.documentos.set(data);
+                this.loadingDocumentos.set(false);
+            },
+            error: () => {
+                this.loadingDocumentos.set(false);
+            }
+        });
+    }
+
+    navegarAAgregarDocumento(): void {
+        this.router.navigate(['/entidades-regionales', this.id, 'agregar-documento']);
+    }
+
+    descargarDocumento(documento: EntidadRegionalDocumentacion): void {
+        this.documentoService.descargarDocumento(documento.documentacion);
+    }
+
+    visualizarDocumento(documento: EntidadRegionalDocumentacion): void {
+        this.documentoService.visualizarDocumento(documento.documentacion);
+    }
+
+    eliminarDocumento(documento: EntidadRegionalDocumentacion): void {
+        if (!confirm(`¿Estás seguro de eliminar el documento "${documento.documentacion.nombre}"?`)) {
+            return;
+        }
+
+        this.documentoService.desasociarDocumentoDeEntidadRegional(this.id, documento.documentacion.id).subscribe({
+            next: () => {
+                this.notificationService.success('Documento eliminado', `El documento "${documento.documentacion.nombre}" ha sido eliminado correctamente`);
+                this.cargarDocumentos();
+            },
+            error: () => {
+                // El error interceptor ya muestra la notificación
+            }
+        });
+    }
+
+    getIconoDocumento(documento: EntidadRegionalDocumentacion): string {
+        return this.documentoService.getIconoPorTipo(documento.documentacion.nombre);
+    }
+
+    formatearFecha(fecha: string): string {
+        if (!fecha) return 'N/A';
+
+        const soloFecha = fecha.split('T')[0].split(' ')[0];
+        const [year, month, day] = soloFecha.split('-');
+
+        return `${day}-${month}-${year}`;
+    }
+
+    volver(): void {
+        this.location.back();
+    }
+}

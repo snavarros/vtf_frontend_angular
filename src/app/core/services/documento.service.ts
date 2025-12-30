@@ -3,6 +3,11 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Documento, CrearDocumentoRequest, ActualizarDocumentoRequest } from '../models/documento.model';
 import { ConvenioDocumentacion } from '../models/convenio-documentacion.model';
+import { ContratoDocumentacion } from '../models/contrato-documentacion.model';
+import { EntidadRegionalDocumentacion } from '../models/entidad-regional-documentacion.model';
+import { EstablecimientoDocumentacion } from '../models/establecimiento-documentacion.model';
+import { FormacionInicialDocumentacion } from '../models/formacion-inicial-documentacion.model';
+import { ReconocimientoOficialDocumentacion } from '../models/reconocimiento-oficial-documentacion.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -73,6 +78,111 @@ export class DocumentoService {
    */
   desasociarDocumentoDeConvenio(convenioId: string, documentoId: string): Observable<any> {
     return this.http.delete(`${environment.apiUrl}/convenios/${convenioId}/documentos/${documentoId}`, { responseType: 'text' });
+  }
+
+  /**
+   * Obtener documentos de un contrato
+   */
+  getDocumentosDeContrato(contratoId: string): Observable<ContratoDocumentacion[]> {
+    return this.http.get<ContratoDocumentacion[]>(`${environment.apiUrl}/contratos/${contratoId}/documentos`);
+  }
+
+  /**
+   * Asociar documento a un contrato
+   */
+  asociarDocumentoAContrato(contratoId: string, documentoId: string): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/contratos/${contratoId}/documentos/${documentoId}`, {});
+  }
+
+  /**
+   * Desasociar documento de un contrato
+   */
+  desasociarDocumentoDeContrato(contratoId: string, documentoId: string): Observable<any> {
+    return this.http.delete(`${environment.apiUrl}/contratos/${contratoId}/documentos/${documentoId}`, { responseType: 'text' });
+  }
+
+  /**
+   * Obtener documentos de una entidad regional
+   */
+  getDocumentosDeEntidadRegional(entidadId: string): Observable<EntidadRegionalDocumentacion[]> {
+    return this.http.get<EntidadRegionalDocumentacion[]>(`${environment.apiUrl}/entidades-regionales/${entidadId}/documentos`);
+  }
+
+  /**
+   * Asociar documento a una entidad regional
+   */
+  asociarDocumentoAEntidadRegional(entidadId: string, documentoId: string): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/entidades-regionales/${entidadId}/documentos/${documentoId}`, {});
+  }
+
+  /**
+   * Desasociar documento de una entidad regional
+   */
+  desasociarDocumentoDeEntidadRegional(entidadId: string, documentoId: string): Observable<any> {
+    return this.http.delete(`${environment.apiUrl}/entidades-regionales/${entidadId}/documentos/${documentoId}`, { responseType: 'text' });
+  }
+
+  /**
+   * Obtener documentos de un establecimiento
+   */
+  getDocumentosDeEstablecimiento(establecimientoCodigo: string): Observable<EstablecimientoDocumentacion[]> {
+    return this.http.get<EstablecimientoDocumentacion[]>(`${environment.apiUrl}/establecimientos/${establecimientoCodigo}/documentos`);
+  }
+
+  /**
+   * Asociar documento a un establecimiento
+   */
+  asociarDocumentoAEstablecimiento(establecimientoCodigo: string, documentoId: string): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/establecimientos/${establecimientoCodigo}/documentos/${documentoId}`, {});
+  }
+
+  /**
+   * Desasociar documento de un establecimiento
+   */
+  desasociarDocumentoDeEstablecimiento(establecimientoCodigo: string, documentoId: string): Observable<any> {
+    return this.http.delete(`${environment.apiUrl}/establecimientos/${establecimientoCodigo}/documentos/${documentoId}`, { responseType: 'text' });
+  }
+
+  /**
+   * Obtener documentos de un reconocimiento oficial
+   */
+  getDocumentosDeReconocimientoOficial(reconocimientoId: string): Observable<ReconocimientoOficialDocumentacion[]> {
+    return this.http.get<ReconocimientoOficialDocumentacion[]>(`${environment.apiUrl}/reconocimientos-oficiales/${reconocimientoId}/documentos`);
+  }
+
+  /**
+   * Asociar documento a un reconocimiento oficial
+   */
+  asociarDocumentoAReconocimientoOficial(reconocimientoId: string, documentoId: string): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/reconocimientos-oficiales/${reconocimientoId}/documentos/${documentoId}`, {});
+  }
+
+  /**
+   * Desasociar documento de un reconocimiento oficial
+   */
+  desasociarDocumentoDeReconocimientoOficial(reconocimientoId: string, documentoId: string): Observable<any> {
+    return this.http.delete(`${environment.apiUrl}/reconocimientos-oficiales/${reconocimientoId}/documentos/${documentoId}`, { responseType: 'text' });
+  }
+
+  /**
+   * Obtener documentos de una formación inicial
+   */
+  getDocumentosDeFormacionInicial(formacionInicialId: string): Observable<FormacionInicialDocumentacion[]> {
+    return this.http.get<FormacionInicialDocumentacion[]>(`${environment.apiUrl}/formacion-inicial/${formacionInicialId}/documentos`);
+  }
+
+  /**
+   * Asociar documento a una formación inicial
+   */
+  asociarDocumentoAFormacionInicial(formacionInicialId: string, documentoId: string): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/formacion-inicial/${formacionInicialId}/documentos/${documentoId}`, {});
+  }
+
+  /**
+   * Desasociar documento de una formación inicial
+   */
+  desasociarDocumentoDeFormacionInicial(formacionInicialId: string, documentoId: string): Observable<any> {
+    return this.http.delete(`${environment.apiUrl}/formacion-inicial/${formacionInicialId}/documentos/${documentoId}`, { responseType: 'text' });
   }
 
   /**

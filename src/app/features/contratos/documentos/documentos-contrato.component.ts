@@ -1,0 +1,122 @@
+import { CommonModule, Location } from "@angular/common";
+import { Component, inject, OnInit, signal } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
+import { ContratoService } from "../../../core/services/contrato.service";
+import { DocumentoService } from "../../../core/services/documento.service";
+import { AuthService } from "../../../core/services/auth.service";
+import { NotificationService } from "../../../core/services/notification.service";
+import { Contrato } from "../../../core/models/contrato.model";
+import { ContratoDocumentacion } from "../../../core/models/contrato-documentacion.model";
+
+@Component({
+    selector: 'app-documentos-contrato',
+    standalone: true,
+    imports: [CommonModule, NavbarComponent],
+    templateUrl: './documentos-contrato.component.html'
+})
+export class DocumentosContratoComponent implements OnInit {
+    private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly location = inject(Location);
+    private readonly contratoService = inject(ContratoService);
+    readonly documentoService = inject(DocumentoService);
+    private readonly authService = inject(AuthService);
+    private readonly notificationService = inject(NotificationService);
+
+    contrato = signal<Contrato | null>(null);
+    documentos = signal<ContratoDocumentacion[]>([]);
+    loading = signal(true);
+    loadingDocumentos = signal(false);
+    error = signal('');
+    id = '';
+
+    puedeGestionarDocumentos = signal(false);
+
+    ngOnInit(): void {
+        this.id = this.route.snapshot.paramMap.get('id') || '0';
+        this.verificarPermisos();
+        this.cargarContrato();
+        this.cargarDocumentos();
+    }
+
+    private verificarPermisos(): void {
+        this.puedeGestionarDocumentos.set(
+            this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])
+        );
+    }
+
+    private cargarContrato(): void {
+        this.loading.set(true);
+        this.error.set('');
+
+        this.contratoService.getContrato(this.id).subscribe({
+            next: (data) => {
+                this.contrato.set(data);
+                this.loading.set(false);
+            },
+            error: () => {
+                this.error.set('Error al cargar el contrato');
+                this.loading.set(false);
+            }
+        })
+    }
+
+    private cargarDocumentos(): void {
+        this.loadingDocumentos.set(true);
+        this.documentoService.getDocumentosDeContrato(this.id).subscribe({
+            next: (data) => {
+                this.documentos.set(data);
+                this.loadingDocumentos.set(false);
+            },
+            error: () => {
+                this.loadingDocumentos.set(false);
+            }
+        });
+    }
+
+    navegarAAgregarDocumento(): void {
+        this.router.navigate(['/contratos', this.id, 'agregar-documento']);
+    }
+
+    descargarDocumento(documento: ContratoDocumentacion): void {
+        this.documentoService.descargarDocumento(documento.documentacion);
+    }
+
+    visualizarDocumento(documento: ContratoDocumentacion): void {
+        this.documentoService.visualizarDocumento(documento.documentacion);
+    }
+
+    eliminarDocumento(documento: ContratoDocumentacion): void {
+        if (!confirm(`¿Estás seguro de eliminar el documento "${documento.documentacion.nombre}"?`)) {
+            return;
+        }
+
+        this.documentoService.desasociarDocumentoDeContrato(this.id, documento.documentacion.id).subscribe({
+            next: () => {
+                this.notificationService.success('Documento eliminado', `El documento "${documento.documentacion.nombre}" ha sido eliminado correctamente`);
+                this.cargarDocumentos();
+            },
+            error: () => {
+                // El error interceptor ya muestra la notificación
+            }
+        });
+    }
+
+    getIconoDocumento(documento: ContratoDocumentacion): string {
+        return this.documentoService.getIconoPorTipo(documento.documentacion.nombre);
+    }
+
+    formatearFecha(fecha: string): string {
+        if (!fecha) return 'N/A';
+
+        const soloFecha = fecha.split('T')[0].split(' ')[0];
+        const [year, month, day] = soloFecha.split('-');
+
+        return `${day}-${month}-${year}`;
+    }
+
+    volver(): void {
+        this.location.back();
+    }
+}

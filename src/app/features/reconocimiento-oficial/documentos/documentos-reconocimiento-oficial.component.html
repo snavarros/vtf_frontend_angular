@@ -1,0 +1,95 @@
+<div class="min-h-screen bg-gray-100">
+    <app-navbar></app-navbar>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <button (click)="volver()" class="mr-4 text-gray-500 hover:text-gray-700">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">Documentos del Reconocimiento Oficial</h1>
+            @if (reconocimiento()) {
+              <p class="mt-2 text-gray-600">Gestiona los documentos asociados al reconocimiento oficial</p>
+            }
+          </div>
+        </div>
+        @if (puedeGestionarDocumentos()) {
+          <button (click)="navegarAAgregarDocumento()" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Agregar Documento
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    }
+
+    @if (error() && !loading()) {
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+        <p class="text-sm text-red-700">{{ error() }}</p>
+      </div>
+    }
+
+    @if (!loading() && reconocimiento()) {
+      <div class="mb-6 bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Información del Reconocimiento Oficial</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm font-medium text-gray-500">Establecimiento</p>
+            <p class="text-base text-gray-900">{{ reconocimiento()!.establecimiento.nombre }}</p>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500">Fecha Solicitud</p>
+            <p class="text-base text-gray-900">{{ reconocimiento()!.fecha_solicitud }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-semibold text-gray-900">Documentos ({{ documentos().length }})</h2>
+        </div>
+
+        @if (loadingDocumentos()) {
+          <div class="flex justify-center items-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        }
+
+        @if (!loadingDocumentos() && documentos().length > 0) {
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @for (documento of documentos(); track documento.documentacion.id) {
+              <div class="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition">
+                <div class="flex items-center space-x-3 mb-3">
+                  <div class="text-sm font-medium text-gray-900 truncate">{{ documento.documentacion.nombre }}</div>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t">
+                  <button (click)="descargarDocumento(documento)" class="text-green-600 hover:text-green-800">Descargar</button>
+                  @if (puedeGestionarDocumentos()) {
+                    <button (click)="eliminarDocumento(documento)" class="text-red-600 hover:text-red-800">Eliminar</button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (!loadingDocumentos() && documentos().length === 0) {
+          <div class="text-center py-12">
+            <h3 class="text-lg font-medium text-gray-900">No hay documentos</h3>
+            <p class="text-sm text-gray-500">Comienza subiendo un documento.</p>
+          </div>
+        }
+      </div>
+    }
+    </main>
+</div>

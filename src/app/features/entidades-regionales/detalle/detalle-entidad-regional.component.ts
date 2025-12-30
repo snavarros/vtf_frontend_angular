@@ -68,6 +68,12 @@ export class DetalleEntidadRegionalComponent implements OnInit {
   }
 
   cambiarTab(tab: string): void {
+    // Si es una tab de navegación a documentos, redirigir
+    if (tab === 'documentos') {
+      this.router.navigate(['/entidades-regionales', this.id, 'documentos']);
+      return;
+    }
+
     this.tabActual.set(tab);
 
     // Cargar datos según la tab seleccionada

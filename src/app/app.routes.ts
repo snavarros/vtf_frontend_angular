@@ -115,6 +115,15 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'establecimientos/:codigo/agregar-documento',
+    loadComponent: () =>
+      import('./features/establecimientos/agregar-documento/agregar-documento-establecimiento.component').then(m => m.AgregarDocumentoEstablecimientoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:crear', 'documentacion:gestionar']
+    }
+  },
+  {
     path: 'establecimientos/:codigo',
     loadComponent: () =>
       import('./features/establecimientos/detalle/detalle-establecimiento.component').then(m => m.DetalleEstablecimientoComponent),
@@ -247,6 +256,24 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'entidades-regionales/:id/documentos',
+    loadComponent: () =>
+      import('./features/entidades-regionales/documentos/documentos-entidad-regional.component').then(m => m.DocumentosEntidadRegionalComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:leer', 'documentacion:gestionar']
+    }
+  },
+  {
+    path: 'entidades-regionales/:id/agregar-documento',
+    loadComponent: () =>
+      import('./features/entidades-regionales/agregar-documento/agregar-documento-entidad-regional.component').then(m => m.AgregarDocumentoEntidadRegionalComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:crear', 'documentacion:gestionar']
+    }
+  },
+  {
     path: 'entidades-regionales/:id',
     loadComponent: () =>
       import('./features/entidades-regionales/detalle/detalle-entidad-regional.component').then(m => m.DetalleEntidadRegionalComponent),
@@ -323,6 +350,24 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'formacion-inicial/:id/documentos',
+    loadComponent: () =>
+      import('./features/formacion-inicial/documentos/documentos-formacion-inicial.component').then(m => m.DocumentosFormacionInicialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:leer', 'documentacion:gestionar']
+    }
+  },
+  {
+    path: 'formacion-inicial/:id/agregar-documento',
+    loadComponent: () =>
+      import('./features/formacion-inicial/agregar-documento/agregar-documento-formacion-inicial.component').then(m => m.AgregarDocumentoFormacionInicialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:crear', 'documentacion:gestionar']
+    }
+  },
+  {
     path: 'formacion-inicial/detalle/:id',
     loadComponent: () =>
       import('./features/formacion-inicial/detalle/detalle-formacion-inicial.component').then(m => m.DetalleFormacionInicialComponent),
@@ -387,6 +432,24 @@ export const routes: Routes = [
     canActivate: [authGuard, anyPermissionGuard],
     data: {
       permissions: ['reconocimiento_oficial:crear', 'reconocimiento_oficial:gestionar']
+    }
+  },
+  {
+    path: 'reconocimiento-oficial/:id/documentos',
+    loadComponent: () =>
+      import('./features/reconocimiento-oficial/documentos/documentos-reconocimiento-oficial.component').then(m => m.DocumentosReconocimientoOficialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:leer', 'documentacion:gestionar']
+    }
+  },
+  {
+    path: 'reconocimiento-oficial/:id/agregar-documento',
+    loadComponent: () =>
+      import('./features/reconocimiento-oficial/agregar-documento/agregar-documento-reconocimiento-oficial.component').then(m => m.AgregarDocumentoReconocimientoOficialComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:crear', 'documentacion:gestionar']
     }
   },
   {
@@ -463,6 +526,24 @@ export const routes: Routes = [
     canActivate: [authGuard, anyPermissionGuard],
     data: {
       permissions: ['contrato:editar', 'contrato:gestionar']
+    }
+  },
+  {
+    path: 'contratos/:id/documentos',
+    loadComponent: () =>
+      import('./features/contratos/documentos/documentos-contrato.component').then(m => m.DocumentosContratoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:leer', 'documentacion:gestionar']
+    }
+  },
+  {
+    path: 'contratos/:id/agregar-documento',
+    loadComponent: () =>
+      import('./features/contratos/agregar-documento/agregar-documento-contrato.component').then(m => m.AgregarDocumentoContratoComponent),
+    canActivate: [authGuard, anyPermissionGuard],
+    data: {
+      permissions: ['documentacion:crear', 'documentacion:gestionar']
     }
   },
   {

@@ -30,6 +30,9 @@ export class DetalleFormacionInicialComponent implements OnInit {
   puedeEditar = signal(false);
   puedeEliminar = signal(false);
 
+  // Sistema de tabs
+  tabActual = signal<string>('informacion-general');
+
   ngOnInit(): void {
     this.verificarPermisos();
 
@@ -98,5 +101,15 @@ export class DetalleFormacionInicialComponent implements OnInit {
 
   volver(): void {
     this.router.navigate(['/formacion-inicial']);
+  }
+
+  cambiarTab(tab: string): void {
+    // Si es una tab de navegación a documentos, redirigir
+    if (tab === 'documentos') {
+      this.router.navigate(['/formacion-inicial', this.formacionId(), 'documentos']);
+      return;
+    }
+    // Para tabs normales, simplemente cambiar la tab activa
+    this.tabActual.set(tab);
   }
 }

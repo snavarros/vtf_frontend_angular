@@ -47,6 +47,9 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
   puedeGestionar = signal(false);
   puedeEliminar = signal(false);
 
+  // Sistema de tabs
+  tabActual = signal<string>('informacion');
+
   ngOnInit(): void {
     this.verificarPermisos();
     this.inicializarFormularios();
@@ -257,5 +260,15 @@ export class DetalleReconocimientoOficialComponent implements OnInit {
 
   volver(): void {
     this.router.navigate(['/reconocimiento-oficial']);
+  }
+
+  cambiarTab(tab: string): void {
+    // Si es una tab de navegación a documentos, redirigir
+    if (tab === 'documentos') {
+      this.router.navigate(['/reconocimiento-oficial', this.reconocimientoId(), 'documentos']);
+      return;
+    }
+    // Para tabs normales, simplemente cambiar la tab activa
+    this.tabActual.set(tab);
   }
 }
