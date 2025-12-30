@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
 import { DocumentoService } from "../../../core/services/documento.service";
 import { AuthService } from "../../../core/services/auth.service";
+import { ContratoService } from "../../../core/services/contrato.service";
+import { Contrato } from "../../../core/models/contrato.model";
 
 @Component({
     selector: 'app-agregar-documento-contrato',
@@ -16,8 +18,10 @@ export class AgregarDocumentoContratoComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
+    private readonly contratoService = inject(ContratoService);
 
     contratoId = '';
+    contrato = signal<Contrato | null>(null);
     archivoSeleccionado: File | null = null;
     tipoDocumento = signal('');
     descripcionDocumento = signal('');
@@ -33,6 +37,17 @@ export class AgregarDocumentoContratoComponent implements OnInit {
         if (!this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])) {
             this.router.navigate(['/contratos', this.contratoId]);
         }
+
+        // Cargar el contrato para obtener los metadatos
+        this.contratoService.getContrato(this.contratoId).subscribe({
+            next: (contrato) => {
+                this.contrato.set(contrato);
+            },
+            error: (err) => {
+                console.error('Error al cargar contrato:', err);
+                this.error.set('Error al cargar la información del contrato');
+            }
+        });
     }
 
     onArchivoSeleccionado(event: any): void {
@@ -55,10 +70,15 @@ export class AgregarDocumentoContratoComponent implements OnInit {
             return;
         }
 
+        if (!this.contrato()) {
+            this.error.set('No se ha cargado la información del contrato');
+            return;
+        }
+
         this.subiendoDocumento.set(true);
         this.error.set('');
 
-        // Crear FormData para subir el archivo
+        // Crear FormData para subir el archivo con metadatos para MinIO
         const formData = new FormData();
         formData.append('archivo', this.archivoSeleccionado);
         formData.append('tipo', this.tipoDocumento());
@@ -66,6 +86,11 @@ export class AgregarDocumentoContratoComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
+
+        // Agregar metadatos para organización en MinIO
+        formData.append('tipo_doc', 'contrato');
+        formData.append('codigo_establecimiento', this.contrato()!.establecimiento.codigo);
+        formData.append('rut_funcionario', this.contrato()!.funcionario.rut);
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({

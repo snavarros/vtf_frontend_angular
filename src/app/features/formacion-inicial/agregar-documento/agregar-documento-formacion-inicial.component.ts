@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
 import { DocumentoService } from "../../../core/services/documento.service";
 import { AuthService } from "../../../core/services/auth.service";
+import { FormacionInicialService } from "../../../core/services/formacion-inicial.service";
+import { FormacionInicial } from "../../../core/models/formacion-inicial.model";
 
 @Component({
     selector: 'app-agregar-documento-formacion-inicial',
@@ -16,8 +18,10 @@ export class AgregarDocumentoFormacionInicialComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
+    private readonly formacionService = inject(FormacionInicialService);
 
     formacionInicialId = '';
+    formacion = signal<FormacionInicial | null>(null);
     archivoSeleccionado: File | null = null;
     tipoDocumento = signal('');
     descripcionDocumento = signal('');
@@ -33,6 +37,17 @@ export class AgregarDocumentoFormacionInicialComponent implements OnInit {
         if (!this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])) {
             this.router.navigate(['/formacion-inicial', this.formacionInicialId]);
         }
+
+        // Cargar la formación inicial para obtener los metadatos
+        this.formacionService.getFormacionInicialPorId(this.formacionInicialId).subscribe({
+            next: (formacion) => {
+                this.formacion.set(formacion);
+            },
+            error: (err) => {
+                console.error('Error al cargar formación inicial:', err);
+                this.error.set('Error al cargar la información de la formación inicial');
+            }
+        });
     }
 
     onArchivoSeleccionado(event: any): void {
@@ -55,10 +70,15 @@ export class AgregarDocumentoFormacionInicialComponent implements OnInit {
             return;
         }
 
+        if (!this.formacion()) {
+            this.error.set('No se ha cargado la información de la formación inicial');
+            return;
+        }
+
         this.subiendoDocumento.set(true);
         this.error.set('');
 
-        // Crear FormData para subir el archivo
+        // Crear FormData para subir el archivo con metadatos para MinIO
         const formData = new FormData();
         formData.append('archivo', this.archivoSeleccionado);
         formData.append('tipo', this.tipoDocumento());
@@ -66,6 +86,10 @@ export class AgregarDocumentoFormacionInicialComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
+
+        // Agregar metadatos para organización en MinIO
+        formData.append('tipo_doc', 'formacion_inicial');
+        formData.append('rut_funcionario', this.formacion()!.funcionario.rut);
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({

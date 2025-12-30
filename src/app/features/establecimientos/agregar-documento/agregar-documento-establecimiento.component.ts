@@ -58,7 +58,7 @@ export class AgregarDocumentoEstablecimientoComponent implements OnInit {
         this.subiendoDocumento.set(true);
         this.error.set('');
 
-        // Crear FormData para subir el archivo
+        // Crear FormData para subir el archivo con metadatos para MinIO
         const formData = new FormData();
         formData.append('archivo', this.archivoSeleccionado);
         formData.append('tipo', this.tipoDocumento());
@@ -66,6 +66,10 @@ export class AgregarDocumentoEstablecimientoComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
+
+        // Agregar metadatos para organización en MinIO
+        formData.append('tipo_doc', 'establecimiento');
+        formData.append('codigo_establecimiento', this.establecimientoCodigo);
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({

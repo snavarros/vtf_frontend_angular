@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
 import { DocumentoService } from "../../../core/services/documento.service";
 import { AuthService } from "../../../core/services/auth.service";
+import { ConvenioService } from "../../../core/services/convenio.service";
+import { Convenio } from "../../../core/models/convenio.model";
 
 @Component({
     selector: 'app-agregar-documento-convenio',
@@ -16,8 +18,10 @@ export class AgregarDocumentoConvenioComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
+    private readonly convenioService = inject(ConvenioService);
 
     convenioId = '';
+    convenio = signal<Convenio | null>(null);
     archivoSeleccionado: File | null = null;
     tipoDocumento = signal('');
     descripcionDocumento = signal('');
@@ -33,6 +37,17 @@ export class AgregarDocumentoConvenioComponent implements OnInit {
         if (!this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])) {
             this.router.navigate(['/convenios', this.convenioId]);
         }
+
+        // Cargar el convenio para obtener los metadatos
+        this.convenioService.getConvenio(this.convenioId).subscribe({
+            next: (convenio) => {
+                this.convenio.set(convenio);
+            },
+            error: (err) => {
+                console.error('Error al cargar convenio:', err);
+                this.error.set('Error al cargar la información del convenio');
+            }
+        });
     }
 
     onArchivoSeleccionado(event: any): void {
@@ -55,10 +70,15 @@ export class AgregarDocumentoConvenioComponent implements OnInit {
             return;
         }
 
+        if (!this.convenio()) {
+            this.error.set('No se ha cargado la información del convenio');
+            return;
+        }
+
         this.subiendoDocumento.set(true);
         this.error.set('');
 
-        // Crear FormData para subir el archivo
+        // Crear FormData para subir el archivo con metadatos para MinIO
         const formData = new FormData();
         formData.append('archivo', this.archivoSeleccionado);
         formData.append('tipo', this.tipoDocumento());
@@ -66,6 +86,10 @@ export class AgregarDocumentoConvenioComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
+
+        // Agregar metadatos para organización en MinIO
+        formData.append('tipo_doc', 'convenio');
+        formData.append('rut_entidad_regional', this.convenio()!.entidad_regional.entidad.rut);
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({

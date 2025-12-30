@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
 import { DocumentoService } from "../../../core/services/documento.service";
 import { AuthService } from "../../../core/services/auth.service";
+import { EntidadService } from "../../../core/services/entidad.service";
+import { EntidadRegional } from "../../../core/models/entidad.model";
 
 @Component({
     selector: 'app-agregar-documento-entidad-regional',
@@ -16,8 +18,10 @@ export class AgregarDocumentoEntidadRegionalComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
+    private readonly entidadService = inject(EntidadService);
 
     entidadRegionalId = '';
+    entidadRegional = signal<EntidadRegional | null>(null);
     archivoSeleccionado: File | null = null;
     tipoDocumento = signal('');
     descripcionDocumento = signal('');
@@ -33,6 +37,17 @@ export class AgregarDocumentoEntidadRegionalComponent implements OnInit {
         if (!this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])) {
             this.router.navigate(['/entidades-regionales', this.entidadRegionalId]);
         }
+
+        // Cargar la entidad regional para obtener los metadatos
+        this.entidadService.getEntidadRegional(this.entidadRegionalId).subscribe({
+            next: (entidad) => {
+                this.entidadRegional.set(entidad);
+            },
+            error: (err) => {
+                console.error('Error al cargar entidad regional:', err);
+                this.error.set('Error al cargar la información de la entidad regional');
+            }
+        });
     }
 
     onArchivoSeleccionado(event: any): void {
@@ -55,10 +70,15 @@ export class AgregarDocumentoEntidadRegionalComponent implements OnInit {
             return;
         }
 
+        if (!this.entidadRegional()) {
+            this.error.set('No se ha cargado la información de la entidad regional');
+            return;
+        }
+
         this.subiendoDocumento.set(true);
         this.error.set('');
 
-        // Crear FormData para subir el archivo
+        // Crear FormData para subir el archivo con metadatos para MinIO
         const formData = new FormData();
         formData.append('archivo', this.archivoSeleccionado);
         formData.append('tipo', this.tipoDocumento());
@@ -66,6 +86,11 @@ export class AgregarDocumentoEntidadRegionalComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
+
+        // Agregar metadatos para organización en MinIO
+        formData.append('tipo_doc', 'entidad_regional');
+        formData.append('rut_entidad_regional', this.entidadRegional()!.entidad.rut);
+        formData.append('region', this.entidadRegional()!.region.nombre);
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({

@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { NavbarComponent } from "../../../core/components/navbar/navbar.component";
 import { DocumentoService } from "../../../core/services/documento.service";
 import { AuthService } from "../../../core/services/auth.service";
+import { ReconocimientoOficialService } from "../../../core/services/reconocimiento-oficial.service";
+import { ReconocimientoOficial } from "../../../core/models/reconocimiento-oficial.model";
 
 @Component({
     selector: 'app-agregar-documento-reconocimiento-oficial',
@@ -16,8 +18,10 @@ export class AgregarDocumentoReconocimientoOficialComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly documentoService = inject(DocumentoService);
     private readonly authService = inject(AuthService);
+    private readonly reconocimientoService = inject(ReconocimientoOficialService);
 
     reconocimientoId = '';
+    reconocimiento = signal<ReconocimientoOficial | null>(null);
     archivoSeleccionado: File | null = null;
     tipoDocumento = signal('');
     descripcionDocumento = signal('');
@@ -33,6 +37,17 @@ export class AgregarDocumentoReconocimientoOficialComponent implements OnInit {
         if (!this.authService.hasAnyPermission(['documentacion:crear', 'documentacion:gestionar'])) {
             this.router.navigate(['/reconocimiento-oficial', this.reconocimientoId]);
         }
+
+        // Cargar el reconocimiento oficial para obtener los metadatos
+        this.reconocimientoService.getReconocimientoPorId(this.reconocimientoId).subscribe({
+            next: (reconocimiento) => {
+                this.reconocimiento.set(reconocimiento);
+            },
+            error: (err) => {
+                console.error('Error al cargar reconocimiento oficial:', err);
+                this.error.set('Error al cargar la información del reconocimiento oficial');
+            }
+        });
     }
 
     onArchivoSeleccionado(event: any): void {
@@ -55,10 +70,15 @@ export class AgregarDocumentoReconocimientoOficialComponent implements OnInit {
             return;
         }
 
+        if (!this.reconocimiento()) {
+            this.error.set('No se ha cargado la información del reconocimiento oficial');
+            return;
+        }
+
         this.subiendoDocumento.set(true);
         this.error.set('');
 
-        // Crear FormData para subir el archivo
+        // Crear FormData para subir el archivo con metadatos para MinIO
         const formData = new FormData();
         formData.append('archivo', this.archivoSeleccionado);
         formData.append('tipo', this.tipoDocumento());
@@ -66,6 +86,10 @@ export class AgregarDocumentoReconocimientoOficialComponent implements OnInit {
             formData.append('descripcion', this.descripcionDocumento());
         }
         formData.append('visibilidad', this.visibilidad());
+
+        // Agregar metadatos para organización en MinIO
+        formData.append('tipo_doc', 'reconocimiento_oficial');
+        formData.append('codigo_establecimiento', this.reconocimiento()!.establecimiento.codigo);
 
         // Primero subir el archivo
         this.documentoService.subirArchivo(formData).subscribe({
