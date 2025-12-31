@@ -89,6 +89,7 @@ export class SessionMonitorService {
         );
         // Redirigir al login
         setTimeout(() => {
+          this.notificationService.clear(); // Cerrar todas las notificaciones antes de redirigir
           this.router.navigate(['/login']);
         }, 2000);
       }
@@ -111,6 +112,7 @@ export class SessionMonitorService {
         'Tu sesión ha finalizado. Por favor, inicia sesión nuevamente.'
       );
       setTimeout(() => {
+        this.notificationService.clear(); // Cerrar todas las notificaciones antes de redirigir
         this.router.navigate(['/login']);
       }, 1500);
       return;
@@ -137,6 +139,7 @@ export class SessionMonitorService {
 
       // Redirigir al login
       setTimeout(() => {
+        this.notificationService.clear(); // Cerrar todas las notificaciones antes de redirigir
         this.router.navigate(['/login']);
       }, 1500);
       return;
@@ -231,6 +234,7 @@ export class SessionMonitorService {
         );
         // Esperar un momento para que se vea la notificación antes de redirigir
         setTimeout(() => {
+          this.notificationService.clear(); // Cerrar todas las notificaciones antes de redirigir
           this.router.navigate(['/login']);
         }, 2000);
       }

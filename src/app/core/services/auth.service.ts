@@ -10,6 +10,7 @@ import {
   ForgotPasswordRequest,
   ResetPasswordRequest
 } from '../models/auth.model';
+import { NotificationService } from './notification.service';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -19,6 +20,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private injector = inject(Injector);
+  private notificationService = inject(NotificationService);
   private apiUrl = `${environment.apiUrl}/auth`;
 
   // Signal para el usuario actual
@@ -103,7 +105,8 @@ export class AuthService {
     this.stopSessionMonitoring();
     // Limpiar tokens y estado
     this.clearAuth();
-    // Redirigir a login
+    // Cerrar todas las notificaciones y redirigir a login
+    this.notificationService.clear();
     this.router.navigate(['/login']);
   }
 
@@ -275,6 +278,7 @@ export class AuthService {
 
     if (redirectToLogin) {
       console.log('↪️ [AuthService] Redirigiendo a /login');
+      this.notificationService.clear(); // Cerrar todas las notificaciones antes de redirigir
       this.router.navigate(['/login']);
     }
   }

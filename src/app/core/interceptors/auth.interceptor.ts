@@ -59,9 +59,14 @@ function clearAuthAndRedirect(router: Router, notificationService?: Notification
 
   if (notificationService) {
     notificationService.warning('Sesión Expirada', 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
+    // Cerrar todas las notificaciones antes de redirigir
+    setTimeout(() => {
+      notificationService.clear();
+      router.navigate(['/login']);
+    }, 1500);
+  } else {
+    router.navigate(['/login']);
   }
-
-  router.navigate(['/login']);
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
