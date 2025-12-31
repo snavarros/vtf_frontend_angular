@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   EstadoTransitorioEstablecimiento,
@@ -16,10 +16,17 @@ export class EstadoTransitorioEstablecimientoService {
   private apiUrl = `${environment.apiUrl}/estados-transitorios`;
 
   /**
-   * Listar todos los estados transitorios
+   * Listar todos los estados transitorios (histórico completo: activos e inactivos)
    */
   listarEstadosTransitorios(): Observable<EstadoTransitorioEstablecimiento[]> {
     return this.http.get<EstadoTransitorioEstablecimiento[]>(this.apiUrl);
+  }
+
+  /**
+   * Listar solo estados transitorios activos
+   */
+  listarEstadosActivos(): Observable<EstadoTransitorioEstablecimiento[]> {
+    return this.http.get<EstadoTransitorioEstablecimiento[]>(`${this.apiUrl}/activos`);
   }
 
   /**
@@ -30,7 +37,7 @@ export class EstadoTransitorioEstablecimientoService {
   }
 
   /**
-   * Listar estados transitorios por establecimiento
+   * Listar estados transitorios por establecimiento (histórico completo)
    */
   listarPorEstablecimiento(codigoEstablecimiento: string): Observable<EstadoTransitorioEstablecimiento[]> {
     return this.http.get<EstadoTransitorioEstablecimiento[]>(
@@ -39,11 +46,12 @@ export class EstadoTransitorioEstablecimientoService {
   }
 
   /**
-   * Listar estados activos en una fecha específica
+   * Obtener estado transitorio activo de un establecimiento
    */
-  listarActivosEnFecha(fecha: string): Observable<EstadoTransitorioEstablecimiento[]> {
-    const params = new HttpParams().set('fecha', fecha);
-    return this.http.get<EstadoTransitorioEstablecimiento[]>(`${this.apiUrl}/activos`, { params });
+  obtenerEstadoActivoEstablecimiento(codigoEstablecimiento: string): Observable<EstadoTransitorioEstablecimiento | null> {
+    return this.http.get<EstadoTransitorioEstablecimiento | null>(
+      `${this.apiUrl}/establecimiento/${codigoEstablecimiento}/activo`
+    );
   }
 
   /**

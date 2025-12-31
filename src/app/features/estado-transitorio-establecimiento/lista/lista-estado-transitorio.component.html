@@ -28,7 +28,7 @@
     </div>
 
     <!-- Filtros -->
-    @if (!loading() && !error() && estadosOriginales().length > 0) {
+    @if (!loading() && !error()) {
       <div class="mb-6 bg-white rounded-lg shadow p-4">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-sm font-medium text-gray-700">Filtros</h3>
@@ -40,6 +40,36 @@
               Limpiar filtros
             </button>
           }
+        </div>
+
+        <!-- Filtro Activos/Histórico -->
+        <div class="mb-4">
+          <div class="inline-flex rounded-md shadow-sm" role="group">
+            <button
+              type="button"
+              (click)="cambiarFiltroEstado('activos')"
+              [class]="filtroEstado() === 'activos'
+                ? 'px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-l-lg hover:bg-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-500'
+                : 'px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-50 focus:z-10 focus:ring-2 focus:ring-blue-500'"
+            >
+              <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Activos
+            </button>
+            <button
+              type="button"
+              (click)="cambiarFiltroEstado('todos')"
+              [class]="filtroEstado() === 'todos'
+                ? 'px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-r-lg hover:bg-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-500'
+                : 'px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-50 focus:z-10 focus:ring-2 focus:ring-blue-500'"
+            >
+              <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Histórico Completo
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -254,6 +284,11 @@
                       }
                     </button>
                   </th>
+                  @if (filtroEstado() === 'todos') {
+                    <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Estado
+                    </th>
+                  }
                   <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Acciones
                   </th>
@@ -287,6 +322,18 @@
                         }
                       </span>
                     </td>
+                    @if (filtroEstado() === 'todos') {
+                      <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <span [class]="estado.activo
+                          ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800'
+                          : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800'">
+                          <svg [class]="estado.activo ? 'w-3 h-3 mr-1 text-green-600' : 'w-3 h-3 mr-1 text-gray-600'" fill="currentColor" viewBox="0 0 8 8">
+                            <circle cx="4" cy="4" r="3"/>
+                          </svg>
+                          {{ estado.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                      </td>
+                    }
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div class="flex justify-end space-x-2">
                         <a

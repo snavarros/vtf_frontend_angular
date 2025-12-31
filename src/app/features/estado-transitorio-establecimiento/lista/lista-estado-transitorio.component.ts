@@ -28,6 +28,7 @@ export class ListaEstadoTransitorioComponent implements OnInit {
   error = signal('');
 
   // Filtros
+  filtroEstado = signal<'activos' | 'todos'>('activos'); // Filtro para mostrar solo activos o histórico completo
   filtroTipoEstado = signal<string>('todos');
   filtroAlcance = signal<string>('todos');
   filtroTexto = signal<string>('');
@@ -135,7 +136,12 @@ export class ListaEstadoTransitorioComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    this.service.listarEstadosTransitorios().subscribe({
+    // Seleccionar el servicio correcto según el filtro
+    const observable = this.filtroEstado() === 'activos'
+      ? this.service.listarEstadosActivos()
+      : this.service.listarEstadosTransitorios();
+
+    observable.subscribe({
       next: (data) => {
         this.estadosOriginales.set(data);
         this.loading.set(false);
@@ -146,6 +152,11 @@ export class ListaEstadoTransitorioComponent implements OnInit {
         console.error('Error:', err);
       }
     });
+  }
+
+  cambiarFiltroEstado(filtro: 'activos' | 'todos'): void {
+    this.filtroEstado.set(filtro);
+    this.cargarEstados();
   }
 
   sortBy(field: SortField): void {

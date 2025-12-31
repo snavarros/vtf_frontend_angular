@@ -20,6 +20,7 @@ export interface EstadoTransitorioEstablecimiento {
   alcance_tipo: AlcanceTipo;
   grupos_afectados: number[] | null;
   motivo: string;
+  activo: boolean; // Indica si el estado transitorio está activo
   fecha_creacion: string;
   fecha_actualizacion: string | null;
 }
