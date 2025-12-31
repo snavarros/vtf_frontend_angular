@@ -26,6 +26,7 @@ export class DocumentosContratoComponent implements OnInit {
 
     contrato = signal<Contrato | null>(null);
     documentos = signal<ContratoDocumentacion[]>([]);
+    documentosFiltrados = signal<ContratoDocumentacion[]>([]);
     loading = signal(true);
     loadingDocumentos = signal(false);
     error = signal('');
@@ -67,12 +68,51 @@ export class DocumentosContratoComponent implements OnInit {
         this.documentoService.getDocumentosDeContrato(this.id).subscribe({
             next: (data) => {
                 this.documentos.set(data);
+                this.filtrarDocumentosSegunPermisos();
                 this.loadingDocumentos.set(false);
             },
             error: () => {
                 this.loadingDocumentos.set(false);
             }
         });
+    }
+
+    private filtrarDocumentosSegunPermisos(): void {
+        const usuarioActual = this.authService.currentUser();
+        if (!usuarioActual) {
+            this.documentosFiltrados.set([]);
+            return;
+        }
+
+        const usuarioId = parseInt(usuarioActual.id);
+
+        const documentosAccesibles = this.documentos().filter(doc => {
+            return this.puedeAccederAlDocumento(doc.documentacion, usuarioId);
+        });
+
+        this.documentosFiltrados.set(documentosAccesibles);
+    }
+
+    puedeAccederAlDocumento(documento: any, usuarioId: number): boolean {
+        if (documento.visibilidad === 'Publico') {
+            return true;
+        }
+
+        if (documento.visibilidad === 'Privado') {
+            return documento.usuario_id === usuarioId;
+        }
+
+        if (documento.visibilidad === 'Restringido') {
+            if (documento.usuario_id === usuarioId) {
+                return true;
+            }
+            if (documento.usuarios_con_acceso && Array.isArray(documento.usuarios_con_acceso)) {
+                return documento.usuarios_con_acceso.includes(usuarioId);
+            }
+            return false;
+        }
+
+        return false;
     }
 
     navegarAAgregarDocumento(): void {
