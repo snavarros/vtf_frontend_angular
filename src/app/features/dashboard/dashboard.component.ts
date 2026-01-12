@@ -81,7 +81,7 @@ export class DashboardComponent implements OnInit {
     // Cargar establecimientos si tiene permisos (usar permisos en singular)
     if (this.authService.hasAnyPermission(['establecimiento:leer', 'establecimiento:gestionar'])) {
       this.establecimientoService.getEstablecimientos().subscribe({
-        next: (establecimientos) => this.totalEstablecimientos.set(establecimientos.length),
+        next: (response) => this.totalEstablecimientos.set(response.total),
         error: () => this.totalEstablecimientos.set(0)
       });
     }

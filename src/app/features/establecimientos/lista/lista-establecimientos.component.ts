@@ -8,9 +8,6 @@ import { NavbarComponent } from '../../../core/components/navbar/navbar.componen
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 import * as XLSX from 'xlsx';
 
-type SortField = 'codigo' | 'nombre' | 'comuna' | 'modalidad' | 'estado' | 'dependencia';
-type SortDirection = 'asc' | 'desc';
-
 @Component({
   selector: 'app-lista-establecimientos',
   standalone: true,
@@ -23,106 +20,30 @@ export class ListaEstablecimientosComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly notificationService = inject(NotificationService);
 
-  // Datos originales
-  establecimientosOriginales = signal<Establecimiento[]>([]);
+  // Datos de la página actual
+  establecimientos = signal<Establecimiento[]>([]);
   loading = signal(true);
   error = signal('');
 
-  // Filtros
-  filtroEstado = signal<string>('todos');
-  filtroDependencia = signal<string>('todos');
-  filtroTexto = signal<string>('');
+  // Paginación
+  currentPage = signal<number>(1);
+  limit = signal<number>(10);
+  total = signal<number>(0);
 
-  // Ordenamiento
-  sortField = signal<SortField>('nombre');
-  sortDirection = signal<SortDirection>('asc');
+  // Computed: Total de páginas
+  totalPages = computed(() => Math.ceil(this.total() / this.limit()));
+
+  // Computed: Información de registros mostrados
+  registrosInfo = computed(() => {
+    const inicio = (this.currentPage() - 1) * this.limit() + 1;
+    const fin = Math.min(this.currentPage() * this.limit(), this.total());
+    return { inicio, fin, total: this.total() };
+  });
 
   // Permisos del usuario
   puedeCrear = signal(false);
   puedeEditar = signal(false);
   puedeEliminar = signal(false);
-
-  // Computed: Lista filtrada y ordenada
-  establecimientos = computed(() => {
-    let resultado = [...this.establecimientosOriginales()];
-
-    // Aplicar filtro de texto
-    const texto = this.filtroTexto().toLowerCase().trim();
-    if (texto) {
-      resultado = resultado.filter(est =>
-        est.nombre.toLowerCase().includes(texto) ||
-        est.codigo.toLowerCase().includes(texto) ||
-        est.comuna.nombre.toLowerCase().includes(texto) ||
-        (est.rbd && est.rbd.toLowerCase().includes(texto))
-      );
-    }
-
-    // Aplicar filtro de estado
-    if (this.filtroEstado() !== 'todos') {
-      resultado = resultado.filter(est => est.estado === this.filtroEstado());
-    }
-
-    // Aplicar filtro de dependencia
-    if (this.filtroDependencia() !== 'todos') {
-      resultado = resultado.filter(est => est.dependencia === this.filtroDependencia());
-    }
-
-    // Aplicar ordenamiento
-    const field = this.sortField();
-    const direction = this.sortDirection();
-
-    resultado.sort((a, b) => {
-      let valueA: string | number;
-      let valueB: string | number;
-
-      switch (field) {
-        case 'codigo':
-          valueA = a.codigo;
-          valueB = b.codigo;
-          break;
-        case 'nombre':
-          valueA = a.nombre.toLowerCase();
-          valueB = b.nombre.toLowerCase();
-          break;
-        case 'comuna':
-          valueA = a.comuna.nombre.toLowerCase();
-          valueB = b.comuna.nombre.toLowerCase();
-          break;
-        case 'modalidad':
-          valueA = a.modalidad.nombre.toLowerCase();
-          valueB = b.modalidad.nombre.toLowerCase();
-          break;
-        case 'estado':
-          valueA = a.estado.toLowerCase();
-          valueB = b.estado.toLowerCase();
-          break;
-        case 'dependencia':
-          valueA = a.dependencia.toLowerCase();
-          valueB = b.dependencia.toLowerCase();
-          break;
-        default:
-          valueA = a.nombre.toLowerCase();
-          valueB = b.nombre.toLowerCase();
-      }
-
-      if (valueA < valueB) return direction === 'asc' ? -1 : 1;
-      if (valueA > valueB) return direction === 'asc' ? 1 : -1;
-      return 0;
-    });
-
-    return resultado;
-  });
-
-  // Computed: Opciones únicas para filtros
-  estadosUnicos = computed(() => {
-    const estados = new Set(this.establecimientosOriginales().map(e => e.estado));
-    return Array.from(estados).sort();
-  });
-
-  dependenciasUnicas = computed(() => {
-    const dependencias = new Set(this.establecimientosOriginales().map(e => e.dependencia));
-    return Array.from(dependencias).sort();
-  });
 
   ngOnInit(): void {
     this.verificarPermisos();
@@ -145,9 +66,10 @@ export class ListaEstablecimientosComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    this.establecimientoService.getEstablecimientos().subscribe({
-      next: (data) => {
-        this.establecimientosOriginales.set(data);
+    this.establecimientoService.getEstablecimientos(this.currentPage(), this.limit()).subscribe({
+      next: (response) => {
+        this.establecimientos.set(response.data);
+        this.total.set(response.total);
         this.loading.set(false);
       },
       error: (err) => {
@@ -158,40 +80,102 @@ export class ListaEstablecimientosComponent implements OnInit {
     });
   }
 
-  sortBy(field: SortField): void {
-    if (this.sortField() === field) {
-      // Toggle direction
-      this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
-    } else {
-      this.sortField.set(field);
-      this.sortDirection.set('asc');
+  // Métodos de navegación de páginas
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages() || page === this.currentPage()) {
+      return;
+    }
+    this.currentPage.set(page);
+    this.cargarEstablecimientos();
+  }
+
+  nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.set(this.currentPage() + 1);
+      this.cargarEstablecimientos();
     }
   }
 
-  onFiltroTextoInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.filtroTexto.set(value);
+  prevPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.set(this.currentPage() - 1);
+      this.cargarEstablecimientos();
+    }
   }
 
-  limpiarFiltros(): void {
-    this.filtroEstado.set('todos');
-    this.filtroDependencia.set('todos');
-    this.filtroTexto.set('');
+  firstPage(): void {
+    if (this.currentPage() !== 1) {
+      this.currentPage.set(1);
+      this.cargarEstablecimientos();
+    }
   }
 
-  get tieneFiltrosActivos(): boolean {
-    return this.filtroEstado() !== 'todos' ||
-           this.filtroDependencia() !== 'todos' ||
-           this.filtroTexto() !== '';
+  lastPage(): void {
+    const last = this.totalPages();
+    if (this.currentPage() !== last) {
+      this.currentPage.set(last);
+      this.cargarEstablecimientos();
+    }
+  }
+
+  changeLimit(event: Event): void {
+    const newLimit = parseInt((event.target as HTMLSelectElement).value, 10);
+    this.limit.set(newLimit);
+    this.currentPage.set(1); // Volver a la primera página
+    this.cargarEstablecimientos();
+  }
+
+  // Array de páginas para mostrar en la paginación
+  getPageNumbers(): number[] {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    const pages: number[] = [];
+
+    if (total <= 7) {
+      // Mostrar todas las páginas si son 7 o menos
+      for (let i = 1; i <= total; i++) {
+        pages.push(i);
+      }
+    } else {
+      // Siempre mostrar primera página
+      pages.push(1);
+
+      if (current > 3) {
+        pages.push(-1); // -1 representa "..."
+      }
+
+      // Mostrar páginas alrededor de la actual
+      const start = Math.max(2, current - 1);
+      const end = Math.min(total - 1, current + 1);
+
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+
+      if (current < total - 2) {
+        pages.push(-1); // -1 representa "..."
+      }
+
+      // Siempre mostrar última página
+      pages.push(total);
+    }
+
+    return pages;
   }
 
   exportarAExcel(): void {
-    // Obtener los establecimientos actuales (respetando filtros)
+    // Exportar la página actual de establecimientos
     const establecimientosAExportar = this.establecimientos();
 
     if (establecimientosAExportar.length === 0) {
       this.notificationService.warning('No hay datos', 'No hay establecimientos para exportar');
       return;
+    }
+
+    // Advertir al usuario que se exporta la página actual
+    if (this.totalPages() > 1) {
+      const confirmar = confirm(`Se exportará la página actual (${this.registrosInfo().inicio} - ${this.registrosInfo().fin} de ${this.total()}). ¿Desea continuar?`);
+      if (!confirmar) return;
     }
 
     // Preparar los datos para Excel
@@ -265,8 +249,7 @@ export class ListaEstablecimientosComponent implements OnInit {
 
     // Generar nombre de archivo con fecha
     const fecha = new Date().toISOString().split('T')[0];
-    const filtrosActivos = this.tieneFiltrosActivos ? '_filtrado' : '';
-    const nombreArchivo = `establecimientos${filtrosActivos}_${fecha}.xlsx`;
+    const nombreArchivo = `establecimientos_pagina${this.currentPage()}_${fecha}.xlsx`;
 
     // Descargar archivo
     XLSX.writeFile(workbook, nombreArchivo);

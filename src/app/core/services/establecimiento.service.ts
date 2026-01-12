@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import {
   Establecimiento,
   CrearEstablecimientoRequest,
-  ActualizarEstablecimientoRequest
+  ActualizarEstablecimientoRequest,
+  EstablecimientosPaginados
 } from '../models/establecimiento.model';
 import { EstablecimientoAutocomplete } from '../models/establecimiento-autocomplete.model';
 import { environment } from '../../../environments/environment';
@@ -17,10 +18,19 @@ export class EstablecimientoService {
   private apiUrl = `${environment.apiUrl}/establecimientos`;
 
   /**
-   * Obtener todos los establecimientos
+   * Obtener establecimientos con paginación
+   * @param page Número de página (opcional, por defecto 1)
+   * @param limit Límite de resultados por página (opcional, por defecto 10)
    */
-  getEstablecimientos(): Observable<Establecimiento[]> {
-    return this.http.get<Establecimiento[]>(this.apiUrl);
+  getEstablecimientos(page?: number, limit?: number): Observable<EstablecimientosPaginados> {
+    let params = new HttpParams();
+    if (page !== undefined) {
+      params = params.set('page', page.toString());
+    }
+    if (limit !== undefined) {
+      params = params.set('limit', limit.toString());
+    }
+    return this.http.get<EstablecimientosPaginados>(this.apiUrl, { params });
   }
 
   /**

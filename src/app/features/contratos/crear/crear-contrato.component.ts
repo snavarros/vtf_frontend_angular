@@ -130,8 +130,8 @@ export class CrearContratoComponent implements OnInit {
     }
 
     this.establecimientoService.getEstablecimientos().subscribe({
-      next: (data: Establecimiento[]) => {
-        const filtrados = data.filter(est =>
+      next: (response) => {
+        const filtrados = response.data.filter(est =>
           est.codigo.toLowerCase().includes(termino.toLowerCase()) ||
           est.nombre.toLowerCase().includes(termino.toLowerCase())
         ).slice(0, 15);

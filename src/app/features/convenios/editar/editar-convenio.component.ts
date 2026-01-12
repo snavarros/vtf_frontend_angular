@@ -58,7 +58,7 @@ export class EditarConvenioComponent implements OnInit {
 
     // Cargar establecimientos
     this.establecimientoService.getEstablecimientos().subscribe({
-      next: (data) => this.establecimientos.set(data),
+      next: (response) => this.establecimientos.set(response.data),
       error: (err) => console.error('Error al cargar establecimientos:', err)
     });
 

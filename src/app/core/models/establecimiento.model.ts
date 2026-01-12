@@ -79,3 +79,10 @@ export interface ActualizarEstablecimientoRequest {
   capacidad_atencion: number;
   capacidad_fisica: number;
 }
+
+export interface EstablecimientosPaginados {
+  data: Establecimiento[];
+  total: number;
+  page: number;
+  limit: number;
+}
