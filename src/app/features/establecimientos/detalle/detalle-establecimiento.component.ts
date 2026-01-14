@@ -11,6 +11,7 @@ import { NavbarComponent } from '../../../core/components/navbar/navbar.componen
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 import { Grupo } from '../../../core/models/grupo.model';
 import { Nivel } from '../../../core/models/nivel.model';
+import { AuditLog } from '../../../core/models/audit-log.model';
 import { environment } from '../../../../environments/environment';
 
 @Component({
@@ -33,16 +34,23 @@ export class DetalleEstablecimientoComponent implements OnInit {
   establecimiento = signal<Establecimiento | null>(null);
   grupos = signal<Grupo[]>([]);
   niveles = signal<Nivel[]>([]);
+  historial = signal<AuditLog[]>([]);
+  historialGrupos = signal<AuditLog[]>([]);
   loading = signal(true);
   loadingGrupos = signal(false);
+  loadingHistorial = signal(false);
+  loadingHistorialGrupos = signal(false);
   error = signal('');
   codigo = '';
 
   puedeEditar = signal(false);
   puedeGestionarGrupos = signal(false);
+  puedeVerGrupos = signal(false);
+  puedeVerFuncionarios = signal(false);
+  puedeVerDocumentos = signal(false);
 
   // Sistema de tabs
-  tabActual = signal<string>('informacion-basica');
+  tabActual = signal<string>('informacion-general');
 
   // Configuración del mapa
   apiLoaded = signal(false);
@@ -70,6 +78,8 @@ export class DetalleEstablecimientoComponent implements OnInit {
     this.cargarEstablecimiento();
     this.cargarGrupos();
     this.cargarNiveles();
+    this.cargarHistorial();
+    this.cargarHistorialGrupos();
     this.cargarGoogleMapsApi();
   }
 
@@ -108,6 +118,15 @@ export class DetalleEstablecimientoComponent implements OnInit {
     );
     this.puedeGestionarGrupos.set(
       this.authService.hasAnyPermission(['grupo:crear', 'grupo:gestionar', 'establecimiento:gestionar'])
+    );
+    this.puedeVerGrupos.set(
+      this.authService.hasAnyPermission(['grupo:leer', 'grupo:crear', 'grupo:editar', 'grupo:gestionar', 'establecimiento:gestionar'])
+    );
+    this.puedeVerFuncionarios.set(
+      this.authService.hasAnyPermission(['funcionario:leer', 'funcionario:crear', 'funcionario:editar', 'funcionario:gestionar', 'establecimiento:gestionar'])
+    );
+    this.puedeVerDocumentos.set(
+      this.authService.hasAnyPermission(['documento:leer', 'documento:crear', 'documento:editar', 'documento:gestionar', 'establecimiento:gestionar'])
     );
   }
 
@@ -153,7 +172,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   }
 
   cambiarTab(tab: string): void {
-    // Si es una tab de navegación, redirigir
+    // Si es una tab de navegación externa, redirigir
     if (tab === 'grupos') {
       this.router.navigate(['/establecimientos', this.codigo, 'grupos']);
       return;
@@ -166,7 +185,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
       this.router.navigate(['/establecimientos', this.codigo, 'documentos']);
       return;
     }
-    // Para tabs normales, simplemente cambiar la tab activa
+    // Para tabs internas, simplemente cambiar la tab activa
     this.tabActual.set(tab);
   }
 
@@ -191,6 +210,34 @@ export class DetalleEstablecimientoComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar niveles:', err);
+      }
+    });
+  }
+
+  private cargarHistorial(): void {
+    this.loadingHistorial.set(true);
+    this.establecimientoService.getHistorial(this.codigo).subscribe({
+      next: (data) => {
+        this.historial.set(data);
+        this.loadingHistorial.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar historial:', err);
+        this.loadingHistorial.set(false);
+      }
+    });
+  }
+
+  private cargarHistorialGrupos(): void {
+    this.loadingHistorialGrupos.set(true);
+    this.grupoService.getHistorialGruposPorEstablecimiento(this.codigo).subscribe({
+      next: (data) => {
+        this.historialGrupos.set(data);
+        this.loadingHistorialGrupos.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar historial de grupos:', err);
+        this.loadingHistorialGrupos.set(false);
       }
     });
   }
@@ -271,5 +318,45 @@ export class DetalleEstablecimientoComponent implements OnInit {
       return 'Otros Publicos';
     }
     return dependencia;
+  }
+
+  /**
+   * Formatea el timestamp del historial a un formato legible
+   */
+  formatearFechaHistorial(timestamp: string): string {
+    if (!timestamp) return 'N/A';
+    const fecha = new Date(timestamp);
+    return fecha.toLocaleString('es-CL', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  }
+
+  /**
+   * Obtiene la etiqueta legible de la acción
+   */
+  obtenerEtiquetaAccion(accion: string): string {
+    const etiquetas: { [key: string]: string } = {
+      'CREATE': 'Creación',
+      'UPDATE': 'Actualización',
+      'DELETE': 'Eliminación'
+    };
+    return etiquetas[accion] || accion;
+  }
+
+  /**
+   * Obtiene la clase de color según la acción
+   */
+  obtenerClaseAccion(accion: string): string {
+    const clases: { [key: string]: string } = {
+      'CREATE': 'bg-green-100 text-green-800',
+      'UPDATE': 'bg-blue-100 text-blue-800',
+      'DELETE': 'bg-red-100 text-red-800'
+    };
+    return clases[accion] || 'bg-gray-100 text-gray-800';
   }
 }

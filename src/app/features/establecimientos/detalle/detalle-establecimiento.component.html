@@ -5,7 +5,7 @@
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Header -->
-    <div class="mb-8">
+    <div class="mb-6">
       <div class="flex items-center justify-between">
         <div class="flex items-center">
           <button
@@ -37,6 +37,7 @@
       </div>
     </div>
 
+
     <!-- Loading State -->
     @if (loading()) {
       <div class="flex justify-center items-center py-12">
@@ -63,11 +64,11 @@
       <!-- Tabs Navigation -->
       <div class="bg-white shadow-md rounded-lg mb-6">
         <div class="border-b border-gray-200">
-          <nav class="-mb-px flex space-x-4 px-6" aria-label="Tabs">
-            <!-- Tab Información Básica -->
+          <nav class="-mb-px flex space-x-6 px-6 overflow-x-auto" aria-label="Tabs">
+            <!-- Tab Información General -->
             <button
-              (click)="cambiarTab('informacion-basica')"
-              [class]="tabActual() === 'informacion-basica'
+              (click)="cambiarTab('informacion-general')"
+              [class]="tabActual() === 'informacion-general'
                 ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'"
             >
@@ -75,7 +76,7 @@
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                Información Básica
+                Información General
               </span>
             </button>
 
@@ -95,114 +96,204 @@
               </span>
             </button>
 
-            <!-- Tab Información Administrativa -->
+            <!-- Tab Grupos (con permiso) -->
+            @if (puedeVerGrupos()) {
+              <button
+                (click)="cambiarTab('grupos')"
+                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+              >
+                <span class="flex items-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                  </svg>
+                  Grupos
+                  <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                  </svg>
+                </span>
+              </button>
+            }
+
+            <!-- Tab Funcionarios (con permiso) -->
+            @if (puedeVerFuncionarios()) {
+              <button
+                (click)="cambiarTab('funcionarios')"
+                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+              >
+                <span class="flex items-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                  Funcionarios
+                  <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                  </svg>
+                </span>
+              </button>
+            }
+
+            <!-- Tab Documentos (con permiso) -->
+            @if (puedeVerDocumentos()) {
+              <button
+                (click)="cambiarTab('documentos')"
+                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+              >
+                <span class="flex items-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                  </svg>
+                  Documentos
+                  <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                  </svg>
+                </span>
+              </button>
+            }
+
+            <!-- Tab Historial -->
             <button
-              (click)="cambiarTab('administrativa')"
-              [class]="tabActual() === 'administrativa'
+              (click)="cambiarTab('historial')"
+              [class]="tabActual() === 'historial'
                 ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'"
             >
               <span class="flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                Información Administrativa
+                Historial
               </span>
             </button>
 
-            <!-- Tab Grupos -->
-            <button
-              (click)="cambiarTab('grupos')"
-              class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
-            >
-              <span class="flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                </svg>
-                Grupos
-                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
-              </span>
-            </button>
-
-            <!-- Tab Funcionarios -->
-            <button
-              (click)="cambiarTab('funcionarios')"
-              class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
-            >
-              <span class="flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                </svg>
-                Funcionarios
-                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
-              </span>
-            </button>
-
-            <!-- Tab Documentos -->
-            <button
-              (click)="cambiarTab('documentos')"
-              class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
-            >
-              <span class="flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                </svg>
-                Documentos
-                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
-              </span>
-            </button>
+            <!-- Tab Historial de Grupos (con permiso) -->
+            @if (puedeVerGrupos()) {
+              <button
+                (click)="cambiarTab('historial-grupos')"
+                [class]="tabActual() === 'historial-grupos'
+                  ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'"
+              >
+                <span class="flex items-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Historial de Grupos
+                </span>
+              </button>
+            }
           </nav>
         </div>
       </div>
 
       <!-- Tab Content -->
       <div class="space-y-6">
-        <!-- Tab Información Básica -->
-        @if (tabActual() === 'informacion-basica') {
+        <!-- Tab Información General (Básica + Administrativa) -->
+        @if (tabActual() === 'informacion-general') {
           <div class="bg-white shadow-md rounded-lg p-6">
-          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-            </svg>
-            Información Básica
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Código</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.codigo }}</p>
+            <!-- Información Básica -->
+            <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+              <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+              </svg>
+              Información Básica
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Código</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.codigo }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">RBD</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.rbd || 'N/A' }}</p>
+              </div>
+              <div class="md:col-span-2">
+                <p class="text-sm font-medium text-gray-500 mb-1">Nombre</p>
+                <p class="text-base text-gray-900 font-semibold">{{ establecimiento()!.nombre }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Estado</p>
+                <span [class]="establecimiento()!.estado === 'Activo'
+                  ? 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800'
+                  : 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800'">
+                  {{ establecimiento()!.estado }}
+                </span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Programa</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.modalidad.programa.nombre }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Modalidad</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.modalidad.nombre }}</p>
+              </div>
             </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">RBD</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.rbd || 'N/A' }}</p>
+
+            <!-- Información Administrativa -->
+            <h2 class="text-xl font-semibold text-gray-900 mb-4 mt-8 flex items-center">
+              <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Información Administrativa
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Dependencia</p>
+                <p class="text-base text-gray-900">{{ formatearDependencia(establecimiento()!.dependencia) }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Jornada</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.jornada }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Administración</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.administracion }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Financiamiento</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.financiamiento }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Capacidad de Atención</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.capacidad_atencion }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Capacidad Física</p>
+                <p class="text-base text-gray-900">{{ establecimiento()!.capacidad_fisica }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Creación</p>
+                <p class="text-base text-gray-900">{{ formatearFecha(establecimiento()!.fecha_creacion) }}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Apertura</p>
+                <p class="text-base text-gray-900">{{ formatearFecha(establecimiento()!.fecha_apertura) }}</p>
+              </div>
             </div>
-            <div class="md:col-span-2">
-              <p class="text-sm font-medium text-gray-500 mb-1">Nombre</p>
-              <p class="text-base text-gray-900 font-semibold">{{ establecimiento()!.nombre }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Estado</p>
-              <span [class]="establecimiento()!.estado === 'Activo'
-                ? 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800'
-                : 'inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800'">
-                {{ establecimiento()!.estado }}
-              </span>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Programa</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.modalidad.programa.nombre }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Modalidad</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.modalidad.nombre }}</p>
-            </div>
+
+            <!-- Información de Contacto -->
+            @if (establecimiento()!.telefono || establecimiento()!.email) {
+              <h2 class="text-xl font-semibold text-gray-900 mb-4 mt-8 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                Información de Contacto
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (establecimiento()!.telefono) {
+                  <div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Teléfono</p>
+                    <a href="tel:{{ establecimiento()!.telefono }}" class="text-base text-blue-600 hover:text-blue-800">{{ establecimiento()!.telefono }}</a>
+                  </div>
+                }
+                @if (establecimiento()!.email) {
+                  <div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Email</p>
+                    <a href="mailto:{{ establecimiento()!.email }}" class="text-base text-blue-600 hover:text-blue-800">{{ establecimiento()!.email }}</a>
+                  </div>
+                }
+              </div>
+            }
           </div>
-        </div>
         }
 
         <!-- Tab Ubicación -->
@@ -273,74 +364,222 @@
         </div>
         }
 
-        <!-- Tab Información Administrativa -->
-        @if (tabActual() === 'administrativa') {
-          <div class="bg-white shadow-md rounded-lg p-6">
-          <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-            Información Administrativa
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Dependencia</p>
-              <p class="text-base text-gray-900">{{ formatearDependencia(establecimiento()!.dependencia) }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Jornada</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.jornada }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Administración</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.administracion }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Financiamiento</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.financiamiento }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Capacidad de Atención</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.capacidad_atencion }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Capacidad Física</p>
-              <p class="text-base text-gray-900">{{ establecimiento()!.capacidad_fisica }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Creación</p>
-              <p class="text-base text-gray-900">{{ formatearFecha(establecimiento()!.fecha_creacion) }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Fecha de Apertura</p>
-              <p class="text-base text-gray-900">{{ formatearFecha(establecimiento()!.fecha_apertura) }}</p>
-            </div>
-          </div>
 
-          <!-- Información de Contacto dentro del mismo tab -->
-          @if (establecimiento()!.telefono || establecimiento()!.email) {
-            <h2 class="text-xl font-semibold text-gray-900 mb-4 mt-6 flex items-center">
+        <!-- Tab Historial -->
+        @if (tabActual() === 'historial') {
+          <div class="bg-white shadow-md rounded-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
               <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-              Información de Contacto
+              Historial de Cambios
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              @if (establecimiento()!.telefono) {
-                <div>
-                  <p class="text-sm font-medium text-gray-500 mb-1">Teléfono</p>
-                  <a href="tel:{{ establecimiento()!.telefono }}" class="text-base text-blue-600 hover:text-blue-800">{{ establecimiento()!.telefono }}</a>
-                </div>
-              }
-              @if (establecimiento()!.email) {
-                <div>
-                  <p class="text-sm font-medium text-gray-500 mb-1">Email</p>
-                  <a href="mailto:{{ establecimiento()!.email }}" class="text-base text-blue-600 hover:text-blue-800">{{ establecimiento()!.email }}</a>
-                </div>
-              }
-            </div>
-          }
-        </div>
+
+            <!-- Loading State -->
+            @if (loadingHistorial()) {
+              <div class="flex justify-center items-center py-8">
+                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+              </div>
+            }
+
+            <!-- Empty State -->
+            @if (!loadingHistorial() && historial().length === 0) {
+              <div class="text-center py-8">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p class="mt-2 text-sm text-gray-500">No hay cambios registrados para este establecimiento</p>
+              </div>
+            }
+
+            <!-- Timeline de Historial -->
+            @if (!loadingHistorial() && historial().length > 0) {
+              <div class="flow-root">
+                <ul class="-mb-8">
+                  @for (entrada of historial(); track entrada.id; let ultimo = $last) {
+                    <li>
+                      <div class="relative pb-8">
+                        @if (!ultimo) {
+                          <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+                        }
+                        <div class="relative flex space-x-3">
+                          <div>
+                            <span [class]="'h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ' + obtenerClaseAccion(entrada.accion)">
+                              @if (entrada.accion === 'CREATE') {
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                              }
+                              @if (entrada.accion === 'UPDATE') {
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                              }
+                              @if (entrada.accion === 'DELETE') {
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                              }
+                            </span>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div>
+                              <div class="text-sm">
+                                <span class="font-medium text-gray-900">{{ entrada.usuario_email }}</span>
+                                <span class="text-gray-500 ml-2">{{ obtenerEtiquetaAccion(entrada.accion) }}</span>
+                              </div>
+                              <p class="mt-0.5 text-sm text-gray-500">
+                                {{ formatearFechaHistorial(entrada.timestamp) }}
+                              </p>
+                            </div>
+                            <!-- Detalles de los cambios -->
+                            <div class="mt-2 text-sm text-gray-700">
+                              @if (entrada.accion === 'CREATE') {
+                                <div class="bg-green-50 rounded-md p-3 border border-green-200">
+                                  <p class="font-medium text-green-900 mb-1">Registro creado</p>
+                                  <pre class="text-xs overflow-auto max-h-40">{{ entrada.cambios.nuevo | json }}</pre>
+                                </div>
+                              }
+                              @if (entrada.accion === 'UPDATE' && entrada.cambios.anterior) {
+                                <div class="bg-blue-50 rounded-md p-3 border border-blue-200">
+                                  <p class="font-medium text-blue-900 mb-2">Cambios realizados</p>
+                                  <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Anterior:</p>
+                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.anterior | json }}</pre>
+                                    </div>
+                                    <div>
+                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Nuevo:</p>
+                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.nuevo | json }}</pre>
+                                    </div>
+                                  </div>
+                                </div>
+                              }
+                              @if (entrada.accion === 'DELETE' && entrada.cambios.anterior) {
+                                <div class="bg-red-50 rounded-md p-3 border border-red-200">
+                                  <p class="font-medium text-red-900 mb-1">Registro eliminado</p>
+                                  <pre class="text-xs overflow-auto max-h-40">{{ entrada.cambios.anterior | json }}</pre>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Tab Historial de Grupos -->
+        @if (tabActual() === 'historial-grupos') {
+          <div class="bg-white shadow-md rounded-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+              <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Historial de Cambios de Grupos
+            </h2>
+
+            <!-- Loading State -->
+            @if (loadingHistorialGrupos()) {
+              <div class="flex justify-center items-center py-8">
+                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+              </div>
+            }
+
+            <!-- Empty State -->
+            @if (!loadingHistorialGrupos() && historialGrupos().length === 0) {
+              <div class="text-center py-8">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p class="mt-2 text-sm text-gray-500">No hay cambios registrados en los grupos de este establecimiento</p>
+              </div>
+            }
+
+            <!-- Timeline de Historial -->
+            @if (!loadingHistorialGrupos() && historialGrupos().length > 0) {
+              <div class="flow-root">
+                <ul class="-mb-8">
+                  @for (entrada of historialGrupos(); track entrada.id; let ultimo = $last) {
+                    <li>
+                      <div class="relative pb-8">
+                        @if (!ultimo) {
+                          <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+                        }
+                        <div class="relative flex space-x-3">
+                          <div>
+                            <span [class]="'h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ' + obtenerClaseAccion(entrada.accion)">
+                              @if (entrada.accion === 'CREATE') {
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                              }
+                              @if (entrada.accion === 'UPDATE') {
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                              }
+                              @if (entrada.accion === 'DELETE') {
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                              }
+                            </span>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div>
+                              <div class="text-sm">
+                                <span class="font-medium text-gray-900">{{ entrada.usuario_email }}</span>
+                                <span class="text-gray-500 ml-2">{{ obtenerEtiquetaAccion(entrada.accion) }}</span>
+                                <span class="text-gray-400 ml-2">• Grupo ID: {{ entrada.registro_id }}</span>
+                              </div>
+                              <p class="mt-0.5 text-sm text-gray-500">
+                                {{ formatearFechaHistorial(entrada.timestamp) }}
+                              </p>
+                            </div>
+                            <!-- Detalles de los cambios -->
+                            <div class="mt-2 text-sm text-gray-700">
+                              @if (entrada.accion === 'CREATE') {
+                                <div class="bg-green-50 rounded-md p-3 border border-green-200">
+                                  <p class="font-medium text-green-900 mb-1">Grupo creado</p>
+                                  <pre class="text-xs overflow-auto max-h-40">{{ entrada.cambios.nuevo | json }}</pre>
+                                </div>
+                              }
+                              @if (entrada.accion === 'UPDATE' && entrada.cambios.anterior) {
+                                <div class="bg-blue-50 rounded-md p-3 border border-blue-200">
+                                  <p class="font-medium text-blue-900 mb-2">Cambios realizados en el grupo</p>
+                                  <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Anterior:</p>
+                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.anterior | json }}</pre>
+                                    </div>
+                                    <div>
+                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Nuevo:</p>
+                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.nuevo | json }}</pre>
+                                    </div>
+                                  </div>
+                                </div>
+                              }
+                              @if (entrada.accion === 'DELETE' && entrada.cambios.anterior) {
+                                <div class="bg-red-50 rounded-md p-3 border border-red-200">
+                                  <p class="font-medium text-red-900 mb-1">Grupo eliminado</p>
+                                  <pre class="text-xs overflow-auto max-h-40">{{ entrada.cambios.anterior | json }}</pre>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
         }
       </div>
     }

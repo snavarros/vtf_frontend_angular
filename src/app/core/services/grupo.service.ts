@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Grupo, CrearGrupoRequest, ActualizarGrupoRequest } from '../models/grupo.model';
+import { AuditLog } from '../models/audit-log.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -51,5 +52,13 @@ export class GrupoService {
    */
   eliminarGrupo(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
+  }
+
+  /**
+   * Obtener historial de cambios de todos los grupos de un establecimiento
+   * @param codigo Código del establecimiento
+   */
+  getHistorialGruposPorEstablecimiento(codigo: string): Observable<AuditLog[]> {
+    return this.http.get<AuditLog[]>(`${this.apiUrl}/establecimiento/${codigo}/historial`);
   }
 }

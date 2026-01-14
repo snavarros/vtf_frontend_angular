@@ -8,6 +8,7 @@ import {
   EstablecimientosPaginados
 } from '../models/establecimiento.model';
 import { EstablecimientoAutocomplete } from '../models/establecimiento-autocomplete.model';
+import { AuditLog } from '../models/audit-log.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -72,5 +73,13 @@ export class EstablecimientoService {
       params = params.set('limit', limite.toString());
     }
     return this.http.get<EstablecimientoAutocomplete[]>(`${this.apiUrl}/buscar`, { params });
+  }
+
+  /**
+   * Obtener historial de cambios de un establecimiento
+   * @param codigo Código del establecimiento
+   */
+  getHistorial(codigo: string): Observable<AuditLog[]> {
+    return this.http.get<AuditLog[]>(`${this.apiUrl}/${codigo}/historial`);
   }
 }
