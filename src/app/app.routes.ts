@@ -600,6 +600,14 @@ export const routes: Routes = [
       import('./features/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
   },
 
+  // Reportes
+  {
+    path: 'reportes',
+    loadComponent: () =>
+      import('./features/reportes/reportes.component').then(m => m.ReportesComponent),
+    canActivate: [authGuard]
+  },
+
   // Ruta 404 - wildcard debe ir al final
   {
     path: '**',
