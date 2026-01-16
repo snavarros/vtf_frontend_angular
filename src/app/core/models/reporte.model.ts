@@ -2,10 +2,13 @@
  * Modelos para el sistema de reportes PDF
  */
 
+export type TipoReporte = 'entidades_regionales' | 'grupos';
+
 export interface SolicitudReporteEntidadesRegionalesRequest {
   periodo: string; // Formato: 'YYYY-MM' ej: '2025-01'
   programa_id?: number; // ID del programa (i32) opcional
   formato: 'PDF' | 'XLSX';
+  tipo?: TipoReporte; // Tipo de reporte (default: 'entidades_regionales')
 }
 
 export interface SolicitudReporteResponse {

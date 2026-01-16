@@ -6,7 +6,7 @@ import { NavbarComponent } from '../../core/components/navbar/navbar.component';
 import { ReporteService } from '../../core/services/reporte.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ProgramaService } from '../../core/services/programa.service';
-import { FormatoReporte, EstadoReporteJob } from '../../core/models/reporte.model';
+import { FormatoReporte, EstadoReporteJob, TipoReporte } from '../../core/models/reporte.model';
 import { Programa } from '../../core/models/programa.model';
 
 @Component({
@@ -24,7 +24,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
   currentUser = this.authService.currentUser;
 
   // Estado del formulario
-  tipoReporte = signal<string>('entidades_regionales');
+  tipoReporte = signal<TipoReporte>('entidades_regionales');
   periodo = signal(this.reporteService.obtenerPeriodoActual());
   programaId = signal<number | null>(null);
   formato = signal<FormatoReporte>('PDF');
@@ -108,7 +108,8 @@ export class ReportesComponent implements OnInit, OnDestroy {
 
     const request: any = {
       periodo: this.periodo(),
-      formato: this.formato()
+      formato: this.formato(),
+      tipo: this.tipoReporte()
     };
 
     const programaIdValue = this.programaId();
@@ -234,6 +235,16 @@ export class ReportesComponent implements OnInit, OnDestroy {
   onProgramaChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.programaId.set(value ? parseInt(value, 10) : null);
+  }
+
+  onTipoReporteChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as TipoReporte;
+    this.tipoReporte.set(value);
+
+    // Si el tipo es "grupos", forzar formato XLSX
+    if (value === 'grupos') {
+      this.formato.set('XLSX');
+    }
   }
 
   volver(): void {

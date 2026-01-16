@@ -43,11 +43,12 @@
             <select
               id="tipo-reporte"
               [value]="tipoReporte()"
-              (change)="tipoReporte.set($any($event.target).value)"
+              (change)="onTipoReporteChange($event)"
               class="block w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               [disabled]="generandoReporte()"
             >
               <option value="entidades_regionales">Entidades Regionales</option>
+              <option value="grupos">Grupos por Establecimiento</option>
             </select>
           </div>
 
@@ -100,10 +101,12 @@
               id="formato"
               [value]="formato()"
               (change)="formato.set($any($event.target).value)"
-              class="block w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              [disabled]="generandoReporte()"
+              [class]="'block w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ' + (tipoReporte() === 'grupos' ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : '')"
+              [disabled]="generandoReporte() || tipoReporte() === 'grupos'"
             >
-              <option value="PDF">PDF</option>
+              @if (tipoReporte() !== 'grupos') {
+                <option value="PDF">PDF</option>
+              }
               <option value="XLSX">Excel (XLSX)</option>
             </select>
           </div>
