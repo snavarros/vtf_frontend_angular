@@ -1,0 +1,35 @@
+# Docker Compose para Frontend Angular - ambiente STAGING
+# Comparte la red vtf_staging_network con el backend
+#
+# USO:
+# 1. Primero levantar el backend desde vtf_workspace/docker:
+#    cd /path/to/vtf_workspace/docker && docker compose -f docker-compose.staging.yml up -d
+#
+# 2. Luego levantar el frontend:
+#    cd /path/to/vtf-angular && docker compose -f docker-compose.staging.yml up -d
+#
+# El frontend estara disponible en: http://localhost:4200
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.staging
+    image: vtf_frontend:staging
+    container_name: vtf_staging_frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"  # Frontend accesible en http://localhost:4200
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - vtf_staging_network
+
+networks:
+  vtf_staging_network:
+    external: true
+    name: vtf_staging_network
