@@ -89,14 +89,9 @@ export class DetalleEstadoTransitorioComponent implements OnInit {
 
   formatearFecha(fecha: string | null): string {
     if (!fecha) return 'Sin fecha definida';
-    const date = new Date(fecha);
-    return date.toLocaleDateString('es-CL', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    const soloFecha = fecha.split('T')[0];
+    const [year, month, day] = soloFecha.split('-');
+    return `${day}-${month}-${year}`;
   }
 
   volver(): void {

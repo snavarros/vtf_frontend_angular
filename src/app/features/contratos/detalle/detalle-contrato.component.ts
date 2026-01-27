@@ -74,8 +74,9 @@ export class DetalleContratoComponent implements OnInit {
 
   formatearFecha(fecha: string | null): string {
     if (!fecha) return 'N/A';
-    const date = new Date(fecha);
-    return new Intl.DateTimeFormat('es-CL').format(date);
+    const soloFecha = fecha.split('T')[0];
+    const [year, month, day] = soloFecha.split('-');
+    return `${day}-${month}-${year}`;
   }
 
   formatearHora(hora: string): string {

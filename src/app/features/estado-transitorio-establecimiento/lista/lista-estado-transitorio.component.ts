@@ -192,12 +192,9 @@ export class ListaEstadoTransitorioComponent implements OnInit {
 
   formatearFecha(fecha: string | null): string {
     if (!fecha) return '-';
-    const date = new Date(fecha);
-    return date.toLocaleDateString('es-CL', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    });
+    const soloFecha = fecha.split('T')[0];
+    const [year, month, day] = soloFecha.split('-');
+    return `${day}-${month}-${year}`;
   }
 
   eliminarEstado(id: string, establecimientoNombre: string): void {
