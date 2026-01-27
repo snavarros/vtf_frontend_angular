@@ -8,7 +8,7 @@
 # 2. Luego levantar el frontend:
 #    cd /path/to/vtf-angular && docker compose -f docker-compose.staging.yml up -d
 #
-# El frontend estara disponible en: http://localhost:4200
+# El frontend estara disponible en: http://${STAGING_HOST:-172.16.36.245}
 
 services:
   frontend:
@@ -19,7 +19,7 @@ services:
     container_name: vtf_staging_frontend
     restart: unless-stopped
     ports:
-      - "4200:80"  # Frontend accesible en http://localhost:4200
+      - "80:80"  # Frontend accesible en http://172.16.36.245 (sin puerto)
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/health"]
       interval: 30s
