@@ -188,9 +188,9 @@
             </select>
           </div>
 
-          <!-- Entidad (Autocomplete) -->
+          <!-- Entidad Regional (Autocomplete) -->
           <div class="relative">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Entidad</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Entidad Regional</label>
             @if (formulario.get('entidad_id')?.value) {
               <div class="flex items-center gap-2">
                 <div class="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm">
@@ -212,18 +212,18 @@
                 type="text"
                 (input)="onEntidadInput($event)"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Buscar por nombre o RUT..."
+                placeholder="Buscar por nombre, RUT o región..."
               />
-              @if (mostrarAutocompleteEntidad() && entidadesFiltradas().length > 0) {
+              @if (mostrarAutocompleteEntidad() && entidadesRegionalesFiltradas().length > 0) {
                 <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                  @for (entidad of entidadesFiltradas(); track entidad.id) {
+                  @for (entidadRegional of entidadesRegionalesFiltradas(); track entidadRegional.id) {
                     <button
                       type="button"
-                      (click)="seleccionarEntidad(entidad)"
+                      (click)="seleccionarEntidadRegional(entidadRegional)"
                       class="w-full px-4 py-3 text-left hover:bg-blue-50 transition border-b border-gray-100 last:border-b-0"
                     >
-                      <div class="font-medium text-gray-900">{{ entidad.nombre }}</div>
-                      <div class="text-sm text-gray-500">RUT: {{ entidad.rut }} • {{ entidad.tipo }}</div>
+                      <div class="font-medium text-gray-900">{{ entidadRegional.entidad.nombre }}</div>
+                      <div class="text-sm text-gray-500">RUT: {{ entidadRegional.entidad.rut }} • {{ entidadRegional.region.nombre }}</div>
                     </button>
                   }
                 </div>
