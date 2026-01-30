@@ -359,4 +359,83 @@ export class DetalleEstablecimientoComponent implements OnInit {
     };
     return clases[accion] || 'bg-gray-100 text-gray-800';
   }
+
+  /**
+   * Obtiene solo los campos que cambiaron entre el estado anterior y nuevo
+   */
+  obtenerCambios(anterior: any, nuevo: any): { campo: string; valorAnterior: any; valorNuevo: any }[] {
+    if (!anterior || !nuevo) return [];
+
+    const cambios: { campo: string; valorAnterior: any; valorNuevo: any }[] = [];
+    const todasLasClaves = new Set([...Object.keys(anterior), ...Object.keys(nuevo)]);
+
+    todasLasClaves.forEach(campo => {
+      const valorAnterior = anterior[campo];
+      const valorNuevo = nuevo[campo];
+
+      // Comparar valores (stringify para objetos/arrays)
+      const anteriorStr = JSON.stringify(valorAnterior);
+      const nuevoStr = JSON.stringify(valorNuevo);
+
+      if (anteriorStr !== nuevoStr) {
+        cambios.push({
+          campo: this.formatearNombreCampo(campo),
+          valorAnterior: this.formatearValor(valorAnterior),
+          valorNuevo: this.formatearValor(valorNuevo)
+        });
+      }
+    });
+
+    return cambios;
+  }
+
+  /**
+   * Formatea el nombre del campo para mostrarlo de forma legible
+   */
+  private formatearNombreCampo(campo: string): string {
+    const nombres: { [key: string]: string } = {
+      'codigo': 'Código',
+      'rbd': 'RBD',
+      'nombre': 'Nombre',
+      'estado': 'Estado',
+      'programa': 'Programa',
+      'modalidad': 'Modalidad',
+      'dependencia': 'Dependencia',
+      'jornada': 'Jornada',
+      'direccion': 'Dirección',
+      'telefono': 'Teléfono',
+      'email': 'Email',
+      'latitud': 'Latitud',
+      'longitud': 'Longitud',
+      'fecha_incorporacion': 'Fecha Incorporación',
+      'fecha_retiro': 'Fecha Retiro',
+      'fecha_reapertura': 'Fecha Reapertura',
+      'fecha_creacion': 'Fecha Creación',
+      'updated_at': 'Última Actualización',
+      'entidad_regional_id': 'Entidad Regional',
+      'comuna_id': 'Comuna',
+      'correl_grupo': 'Correlativo Grupo',
+      'nivel_id': 'Nivel',
+      'establecimiento_codigo': 'Código Establecimiento',
+      'capacidad_atencion': 'Capacidad Atención',
+      'capacidad_fisica': 'Capacidad Física'
+    };
+    return nombres[campo] || campo.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  }
+
+  /**
+   * Formatea el valor para mostrarlo de forma legible
+   */
+  private formatearValor(valor: any): string {
+    if (valor === null || valor === undefined) {
+      return 'N/A';
+    }
+    if (typeof valor === 'boolean') {
+      return valor ? 'Sí' : 'No';
+    }
+    if (typeof valor === 'object') {
+      return JSON.stringify(valor);
+    }
+    return String(valor);
+  }
 }

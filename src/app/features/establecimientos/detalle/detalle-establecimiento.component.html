@@ -443,16 +443,24 @@
                               @if (entrada.accion === 'UPDATE' && entrada.cambios.anterior) {
                                 <div class="bg-blue-50 rounded-md p-3 border border-blue-200">
                                   <p class="font-medium text-blue-900 mb-2">Cambios realizados</p>
-                                  <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Anterior:</p>
-                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.anterior | json }}</pre>
+                                  @if (obtenerCambios(entrada.cambios.anterior, entrada.cambios.nuevo).length > 0) {
+                                    <div class="space-y-2">
+                                      @for (cambio of obtenerCambios(entrada.cambios.anterior, entrada.cambios.nuevo); track cambio.campo) {
+                                        <div class="bg-white rounded border border-gray-200 p-2">
+                                          <p class="text-xs font-semibold text-gray-700">{{ cambio.campo }}</p>
+                                          <div class="flex items-center gap-2 mt-1">
+                                            <span class="text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded line-through">{{ cambio.valorAnterior }}</span>
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                            </svg>
+                                            <span class="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded">{{ cambio.valorNuevo }}</span>
+                                          </div>
+                                        </div>
+                                      }
                                     </div>
-                                    <div>
-                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Nuevo:</p>
-                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.nuevo | json }}</pre>
-                                    </div>
-                                  </div>
+                                  } @else {
+                                    <p class="text-xs text-gray-500">No se detectaron cambios</p>
+                                  }
                                 </div>
                               }
                               @if (entrada.accion === 'DELETE' && entrada.cambios.anterior) {
@@ -552,16 +560,24 @@
                               @if (entrada.accion === 'UPDATE' && entrada.cambios.anterior) {
                                 <div class="bg-blue-50 rounded-md p-3 border border-blue-200">
                                   <p class="font-medium text-blue-900 mb-2">Cambios realizados en el grupo</p>
-                                  <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Anterior:</p>
-                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.anterior | json }}</pre>
+                                  @if (obtenerCambios(entrada.cambios.anterior, entrada.cambios.nuevo).length > 0) {
+                                    <div class="space-y-2">
+                                      @for (cambio of obtenerCambios(entrada.cambios.anterior, entrada.cambios.nuevo); track cambio.campo) {
+                                        <div class="bg-white rounded border border-gray-200 p-2">
+                                          <p class="text-xs font-semibold text-gray-700">{{ cambio.campo }}</p>
+                                          <div class="flex items-center gap-2 mt-1">
+                                            <span class="text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded line-through">{{ cambio.valorAnterior }}</span>
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                            </svg>
+                                            <span class="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded">{{ cambio.valorNuevo }}</span>
+                                          </div>
+                                        </div>
+                                      }
                                     </div>
-                                    <div>
-                                      <p class="text-xs font-semibold text-gray-700 mb-1">Estado Nuevo:</p>
-                                      <pre class="text-xs bg-white p-2 rounded border border-gray-200 overflow-auto max-h-32">{{ entrada.cambios.nuevo | json }}</pre>
-                                    </div>
-                                  </div>
+                                  } @else {
+                                    <p class="text-xs text-gray-500">No se detectaron cambios</p>
+                                  }
                                 </div>
                               }
                               @if (entrada.accion === 'DELETE' && entrada.cambios.anterior) {

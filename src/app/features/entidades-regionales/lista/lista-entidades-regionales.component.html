@@ -304,9 +304,10 @@
               <tbody class="bg-white divide-y divide-gray-200">
                 @for (er of entidadesRegionalesFiltradas(); track er.id) {
                   <tr class="hover:bg-gray-50 transition duration-150">
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td class="px-6 py-4">
+                      <div class="text-sm text-gray-500">{{ er.entidad.rut }} | Subtítulo {{ er.entidad.subtitulo }}</div>
                       <div class="text-sm font-medium text-gray-900">{{ er.entidad.nombre }}</div>
-                      <div class="text-sm text-gray-500">{{ er.entidad.tipo }}</div>
+                      <div class="text-xs text-gray-400">{{ er.entidad.tipo }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-sm text-gray-900">{{ er.region.nombre }}</div>

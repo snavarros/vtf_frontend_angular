@@ -37,6 +37,7 @@ export class ListaConveniosComponent implements OnInit {
   sortDirection = signal<SortDirection>('asc');
 
   // Permisos del usuario
+  puedeVer = signal(false);
   puedeCrear = signal(false);
   puedeEditar = signal(false);
   puedeEliminar = signal(false);
@@ -116,6 +117,9 @@ export class ListaConveniosComponent implements OnInit {
   }
 
   private verificarPermisos(): void {
+    this.puedeVer.set(
+      this.authService.hasAnyPermission(['convenio:leer', 'convenio:gestionar'])
+    );
     this.puedeCrear.set(
       this.authService.hasAnyPermission(['convenio:crear', 'convenio:gestionar'])
     );
