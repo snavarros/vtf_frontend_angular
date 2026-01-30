@@ -14,7 +14,7 @@ import { CustomValidators } from '../../../core/validators/custom-validators';
 import { RolDisponible } from '../../../core/models/usuario.model';
 import { Region } from '../../../core/models/region.model';
 import { Programa } from '../../../core/models/programa.model';
-import { EntidadRegional } from '../../../core/models/entidad.model';
+import { Entidad } from '../../../core/models/entidad.model';
 import { EstablecimientoAutocomplete } from '../../../core/models/establecimiento-autocomplete.model';
 
 @Component({
@@ -38,15 +38,15 @@ export class CrearUsuarioComponent implements OnInit {
   rolesDisponibles = signal<RolDisponible[]>([]);
   regiones = signal<Region[]>([]);
   programas = signal<Programa[]>([]);
-  entidadesRegionales = signal<EntidadRegional[]>([]);
+  entidades = signal<Entidad[]>([]);
 
   // Autocomplete de establecimientos
   establecimientosBuscados = signal<EstablecimientoAutocomplete[]>([]);
   mostrarAutocompleteEstablecimiento = signal(false);
   busquedaEstablecimiento$ = new Subject<string>();
 
-  // Autocomplete de entidades regionales
-  entidadesRegionalesFiltradas = signal<EntidadRegional[]>([]);
+  // Autocomplete de entidades
+  entidadesFiltradas = signal<Entidad[]>([]);
   mostrarAutocompleteEntidad = signal(false);
   busquedaEntidad$ = new Subject<string>();
 
@@ -55,7 +55,7 @@ export class CrearUsuarioComponent implements OnInit {
     this.cargarRoles();
     this.cargarRegiones();
     this.cargarProgramas();
-    this.cargarEntidadesRegionales();
+    this.cargarEntidades();
     this.configurarAutocompletes();
   }
 
@@ -118,13 +118,13 @@ export class CrearUsuarioComponent implements OnInit {
     });
   }
 
-  private cargarEntidadesRegionales(): void {
-    this.entidadService.getEntidadesRegionales().subscribe({
-      next: (entidadesRegionales) => {
-        this.entidadesRegionales.set(entidadesRegionales);
+  private cargarEntidades(): void {
+    this.entidadService.getEntidades({ limit: 1000 }).subscribe({
+      next: (response) => {
+        this.entidades.set(response.data);
       },
       error: (err) => {
-        console.error('Error al cargar entidades regionales:', err);
+        console.error('Error al cargar entidades:', err);
       }
     });
   }
@@ -151,13 +151,13 @@ export class CrearUsuarioComponent implements OnInit {
       }
     });
 
-    // Autocomplete para entidades regionales
+    // Autocomplete para entidades
     this.busquedaEntidad$.pipe(
       debounceTime(300),
       distinctUntilChanged()
     ).subscribe(termino => {
       if (termino.trim().length < 2) {
-        this.entidadesRegionalesFiltradas.set([]);
+        this.entidadesFiltradas.set([]);
         this.mostrarAutocompleteEntidad.set(false);
         return;
       }
@@ -166,15 +166,14 @@ export class CrearUsuarioComponent implements OnInit {
       // Limpiar RUT para búsqueda (sin puntos ni guiones)
       const terminoRutLimpio = termino.replace(/\./g, '').replace(/-/g, '');
 
-      const filtradas = this.entidadesRegionales().filter(er => {
-        const rutLimpio = er.entidad.rut.replace(/\./g, '').replace(/-/g, '');
-        return er.entidad.nombre.toLowerCase().includes(terminoLower) ||
-               er.entidad.rut.includes(termino) ||
-               rutLimpio.includes(terminoRutLimpio) ||
-               er.region.nombre.toLowerCase().includes(terminoLower);
+      const filtradas = this.entidades().filter(entidad => {
+        const rutLimpio = entidad.rut.replace(/\./g, '').replace(/-/g, '');
+        return entidad.nombre.toLowerCase().includes(terminoLower) ||
+               entidad.rut.includes(termino) ||
+               rutLimpio.includes(terminoRutLimpio);
       }).slice(0, 10);
 
-      this.entidadesRegionalesFiltradas.set(filtradas);
+      this.entidadesFiltradas.set(filtradas);
       this.mostrarAutocompleteEntidad.set(filtradas.length > 0);
     });
   }
@@ -241,23 +240,23 @@ export class CrearUsuarioComponent implements OnInit {
     this.establecimientosBuscados.set([]);
   }
 
-  // Métodos para autocomplete de entidades regionales
+  // Métodos para autocomplete de entidades
   onEntidadInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     const valor = input.value;
     this.busquedaEntidad$.next(valor);
   }
 
-  seleccionarEntidadRegional(entidadRegional: EntidadRegional): void {
-    this.formulario.patchValue({ entidad_id: entidadRegional.id });
+  seleccionarEntidad(entidad: Entidad): void {
+    this.formulario.patchValue({ entidad_id: entidad.id });
     this.mostrarAutocompleteEntidad.set(false);
-    this.entidadesRegionalesFiltradas.set([]);
+    this.entidadesFiltradas.set([]);
   }
 
   limpiarEntidad(): void {
     this.formulario.patchValue({ entidad_id: null });
     this.mostrarAutocompleteEntidad.set(false);
-    this.entidadesRegionalesFiltradas.set([]);
+    this.entidadesFiltradas.set([]);
   }
 
   getEstablecimientoSeleccionado(): string {
@@ -270,8 +269,8 @@ export class CrearUsuarioComponent implements OnInit {
   getEntidadSeleccionada(): string {
     const id = this.formulario.get('entidad_id')?.value;
     if (!id) return '';
-    const entidadRegional = this.entidadesRegionales().find(er => er.id === id);
-    return entidadRegional ? `${entidadRegional.entidad.nombre} - ${entidadRegional.region.nombre}` : id;
+    const entidad = this.entidades().find(e => e.id === id);
+    return entidad ? entidad.nombre : id;
   }
 
   hasError(field: string): boolean {

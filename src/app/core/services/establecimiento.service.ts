@@ -11,6 +11,14 @@ import { EstablecimientoAutocomplete } from '../models/establecimiento-autocompl
 import { AuditLog } from '../models/audit-log.model';
 import { environment } from '../../../environments/environment';
 
+export interface EstablecimientoFiltros {
+  estado?: string;
+  modalidad_id?: number;
+  limit?: number;
+  offset?: number;
+  page?: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -19,17 +27,27 @@ export class EstablecimientoService {
   private apiUrl = `${environment.apiUrl}/establecimientos`;
 
   /**
-   * Obtener establecimientos con paginación
-   * @param page Número de página (opcional, por defecto 1)
-   * @param limit Límite de resultados por página (opcional, por defecto 10)
+   * Obtener establecimientos con filtros y paginación
+   * @param filtros Filtros opcionales: estado, modalidad_id, limit, offset, page
    */
-  getEstablecimientos(page?: number, limit?: number): Observable<EstablecimientosPaginados> {
+  getEstablecimientos(filtros?: EstablecimientoFiltros): Observable<EstablecimientosPaginados> {
     let params = new HttpParams();
-    if (page !== undefined) {
-      params = params.set('page', page.toString());
-    }
-    if (limit !== undefined) {
-      params = params.set('limit', limit.toString());
+    if (filtros) {
+      if (filtros.estado) {
+        params = params.set('estado', filtros.estado);
+      }
+      if (filtros.modalidad_id !== undefined) {
+        params = params.set('modalidad_id', filtros.modalidad_id.toString());
+      }
+      if (filtros.limit !== undefined) {
+        params = params.set('limit', filtros.limit.toString());
+      }
+      if (filtros.offset !== undefined) {
+        params = params.set('offset', filtros.offset.toString());
+      }
+      if (filtros.page !== undefined) {
+        params = params.set('page', filtros.page.toString());
+      }
     }
     return this.http.get<EstablecimientosPaginados>(this.apiUrl, { params });
   }

@@ -48,8 +48,8 @@ export class EditarEntidadRegionalComponent implements OnInit {
 
   private cargarDatos(): void {
     // Cargar entidades
-    this.entidadService.getEntidades().subscribe({
-      next: (data) => this.entidades.set(data),
+    this.entidadService.getEntidades({ limit: 1000 }).subscribe({
+      next: (response) => this.entidades.set(response.data),
       error: (err) => console.error('Error al cargar entidades:', err)
     });
 

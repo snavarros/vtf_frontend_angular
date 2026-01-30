@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
@@ -13,24 +14,40 @@ type SortDirection = 'asc' | 'desc';
 @Component({
   selector: 'app-lista-entidades',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, RouterLink, NavbarComponent, FormsModule],
   templateUrl: './lista-entidades.component.html'
 })
 export class ListaEntidadesComponent implements OnInit {
   private readonly entidadService = inject(EntidadService);
   private readonly authService = inject(AuthService);
 
-  // Datos originales
-  entidadesOriginales = signal<Entidad[]>([]);
+  // Datos
+  entidades = signal<Entidad[]>([]);
   loading = signal(true);
   error = signal('');
 
-  // Filtros
-  filtroEstado = signal<string>('todos');
-  filtroTipo = signal<string>('todos');
-  filtroTexto = signal<string>('');
+  // Filtros (para backend)
+  filtroActiva = signal<boolean | null>(true); // Inicialmente solo activas
+  filtroTipo = signal<string>('');
+  filtroTexto = signal<string>(''); // Filtro local adicional
 
-  // Ordenamiento
+  // Paginación
+  currentPage = signal<number>(1);
+  limit = signal<number>(15);
+  total = signal<number>(0);
+
+  // Opciones de tipos
+  opcionesTipo = [
+    { value: '', label: 'Todos' },
+    { value: 'Municipalidad', label: 'Municipalidad' },
+    { value: 'CorporacionMunicipal', label: 'Corporación Municipal' },
+    { value: 'ONG', label: 'ONG' },
+    { value: 'SLEP', label: 'SLEP' },
+    { value: 'UniversidadPrivada', label: 'Universidad Privada' },
+    { value: 'UniversidadEstatal', label: 'Universidad Estatal' }
+  ];
+
+  // Ordenamiento local
   sortField = signal<SortField>('nombre');
   sortDirection = signal<SortDirection>('asc');
 
@@ -39,31 +56,29 @@ export class ListaEntidadesComponent implements OnInit {
   puedeEditar = signal(false);
   puedeEliminar = signal(false);
 
-  // Computed: Lista filtrada y ordenada
-  entidades = computed(() => {
-    let resultado = [...this.entidadesOriginales()];
+  // Computed: Total de páginas
+  totalPages = computed(() => Math.ceil(this.total() / this.limit()));
 
-    // Aplicar filtro de texto
+  // Computed: Información de registros mostrados
+  registrosInfo = computed(() => {
+    const inicio = this.total() > 0 ? (this.currentPage() - 1) * this.limit() + 1 : 0;
+    const fin = Math.min(this.currentPage() * this.limit(), this.total());
+    return { inicio, fin, total: this.total() };
+  });
+
+  // Computed: Lista filtrada localmente (por texto) y ordenada
+  entidadesFiltradas = computed(() => {
+    let resultado = [...this.entidades()];
+
+    // Aplicar filtro de texto local
     const texto = this.filtroTexto().toLowerCase().trim();
     if (texto) {
       resultado = resultado.filter(ent =>
         ent.nombre.toLowerCase().includes(texto) ||
         ent.rut.toLowerCase().includes(texto) ||
         ent.nombre_representante.toLowerCase().includes(texto) ||
-        ent.rut_representante.toLowerCase().includes(texto) ||
         ent.comuna.nombre.toLowerCase().includes(texto)
       );
-    }
-
-    // Aplicar filtro de estado
-    if (this.filtroEstado() !== 'todos') {
-      const estadoFiltro = this.filtroEstado() === 'activa';
-      resultado = resultado.filter(ent => ent.activa === estadoFiltro);
-    }
-
-    // Aplicar filtro de tipo
-    if (this.filtroTipo() !== 'todos') {
-      resultado = resultado.filter(ent => ent.tipo === this.filtroTipo());
     }
 
     // Aplicar ordenamiento
@@ -112,12 +127,6 @@ export class ListaEntidadesComponent implements OnInit {
     return resultado;
   });
 
-  // Computed: Opciones únicas para filtros
-  tiposUnicos = computed(() => {
-    const tipos = new Set(this.entidadesOriginales().map(e => e.tipo));
-    return Array.from(tipos).sort();
-  });
-
   ngOnInit(): void {
     this.verificarPermisos();
     this.cargarEntidades();
@@ -139,9 +148,22 @@ export class ListaEntidadesComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    this.entidadService.getEntidades().subscribe({
-      next: (data) => {
-        this.entidadesOriginales.set(data);
+    const filtros: any = {
+      limit: this.limit(),
+      offset: (this.currentPage() - 1) * this.limit()
+    };
+
+    if (this.filtroActiva() !== null) {
+      filtros.activa = this.filtroActiva();
+    }
+    if (this.filtroTipo()) {
+      filtros.tipo = this.filtroTipo();
+    }
+
+    this.entidadService.getEntidades(filtros).subscribe({
+      next: (response) => {
+        this.entidades.set(response.data);
+        this.total.set(response.total);
         this.loading.set(false);
       },
       error: (err) => {
@@ -152,14 +174,21 @@ export class ListaEntidadesComponent implements OnInit {
     });
   }
 
-  sortBy(field: SortField): void {
-    if (this.sortField() === field) {
-      // Toggle direction
-      this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
+  // Métodos para filtros
+  onFiltroActivaChange(value: string): void {
+    if (value === '') {
+      this.filtroActiva.set(null);
     } else {
-      this.sortField.set(field);
-      this.sortDirection.set('asc');
+      this.filtroActiva.set(value === 'true');
     }
+    this.currentPage.set(1);
+    this.cargarEntidades();
+  }
+
+  onFiltroTipoChange(tipo: string): void {
+    this.filtroTipo.set(tipo);
+    this.currentPage.set(1);
+    this.cargarEntidades();
   }
 
   onFiltroTextoInput(event: Event): void {
@@ -168,27 +197,75 @@ export class ListaEntidadesComponent implements OnInit {
   }
 
   limpiarFiltros(): void {
-    this.filtroEstado.set('todos');
-    this.filtroTipo.set('todos');
+    this.filtroActiva.set(null);
+    this.filtroTipo.set('');
     this.filtroTexto.set('');
+    this.currentPage.set(1);
+    this.cargarEntidades();
   }
 
   get tieneFiltrosActivos(): boolean {
-    return this.filtroEstado() !== 'todos' ||
-           this.filtroTipo() !== 'todos' ||
+    return this.filtroActiva() !== null ||
+           this.filtroTipo() !== '' ||
            this.filtroTexto() !== '';
   }
 
+  // Métodos de ordenamiento
+  sortBy(field: SortField): void {
+    if (this.sortField() === field) {
+      this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortField.set(field);
+      this.sortDirection.set('asc');
+    }
+  }
+
+  // Métodos de paginación
+  goToPage(page: number): void {
+    if (page < 1 || page === this.currentPage()) {
+      return;
+    }
+    this.currentPage.set(page);
+    this.cargarEntidades();
+  }
+
+  nextPage(): void {
+    if (this.entidades().length === this.limit()) {
+      this.currentPage.set(this.currentPage() + 1);
+      this.cargarEntidades();
+    }
+  }
+
+  prevPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.set(this.currentPage() - 1);
+      this.cargarEntidades();
+    }
+  }
+
+  firstPage(): void {
+    if (this.currentPage() !== 1) {
+      this.currentPage.set(1);
+      this.cargarEntidades();
+    }
+  }
+
+  changeLimit(event: Event): void {
+    const newLimit = parseInt((event.target as HTMLSelectElement).value, 10);
+    this.limit.set(newLimit);
+    this.currentPage.set(1);
+    this.cargarEntidades();
+  }
+
+  // Exportar a Excel
   exportarAExcel(): void {
-    // Obtener las entidades actuales (respetando filtros)
-    const entidadesAExportar = this.entidades();
+    const entidadesAExportar = this.entidadesFiltradas();
 
     if (entidadesAExportar.length === 0) {
       alert('No hay entidades para exportar');
       return;
     }
 
-    // Preparar los datos para Excel
     const datosExcel = entidadesAExportar.map(ent => ({
       'ID': ent.id,
       'RUT': ent.rut,
@@ -207,40 +284,24 @@ export class ListaEntidadesComponent implements OnInit {
       'Fecha de Creación': ent.fecha_creacion
     }));
 
-    // Crear libro de trabajo
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExcel);
     const workbook: XLSX.WorkBook = {
       Sheets: { 'Entidades': worksheet },
       SheetNames: ['Entidades']
     };
 
-    // Ajustar anchos de columnas
     const maxWidth = 50;
     const wscols = [
-      { wch: 36 }, // ID
-      { wch: 15 }, // RUT
-      { wch: maxWidth }, // Nombre
-      { wch: 25 }, // Tipo
-      { wch: 12 }, // Subtítulo
-      { wch: 25 }, // Comuna
-      { wch: 25 }, // Provincia
-      { wch: 30 }, // Región
-      { wch: 12 }, // Código Región
-      { wch: 30 }, // Representante
-      { wch: 15 }, // RUT Representante
-      { wch: maxWidth }, // Emails Representante
-      { wch: maxWidth }, // Teléfonos Representante
-      { wch: 12 }, // Estado
-      { wch: 18 }, // Fecha de Creación
+      { wch: 36 }, { wch: 15 }, { wch: maxWidth }, { wch: 25 }, { wch: 12 },
+      { wch: 25 }, { wch: 25 }, { wch: 30 }, { wch: 12 }, { wch: 30 },
+      { wch: 15 }, { wch: maxWidth }, { wch: maxWidth }, { wch: 12 }, { wch: 18 }
     ];
     worksheet['!cols'] = wscols;
 
-    // Generar nombre de archivo con fecha
     const fecha = new Date().toISOString().split('T')[0];
     const filtrosActivos = this.tieneFiltrosActivos ? '_filtrado' : '';
     const nombreArchivo = `entidades${filtrosActivos}_${fecha}.xlsx`;
 
-    // Descargar archivo
     XLSX.writeFile(workbook, nombreArchivo);
   }
 

@@ -40,36 +40,84 @@
       </div>
     </div>
 
-    <!-- Controles de paginación superiores -->
-    @if (!loading() && !error() && total() > 0) {
-      <div class="mb-6 bg-white rounded-lg shadow p-4">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-4">
-            <!-- Selector de límite -->
-            <div class="flex items-center space-x-2">
-              <label for="limit" class="text-sm text-gray-700">Mostrar:</label>
-              <select
-                id="limit"
-                [value]="limit()"
-                (change)="changeLimit($event)"
-                class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+    <!-- Filtros y controles -->
+    <div class="mb-6 bg-white rounded-lg shadow p-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Filtro Estado - Toggle Buttons -->
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</span>
+          <div class="inline-flex rounded-lg shadow-sm">
+            <button
+              type="button"
+              (click)="onFiltroEstadoChange('')"
+              [class]="filtroEstado() === ''
+                ? 'px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-l-lg border border-blue-600'
+                : 'px-4 py-2 text-sm font-medium text-gray-700 bg-white rounded-l-lg border border-gray-300 hover:bg-gray-50'"
+            >
+              Todos
+            </button>
+            @for (estado of opcionesEstado; track estado) {
+              <button
+                type="button"
+                (click)="onFiltroEstadoChange(estado)"
+                [class]="filtroEstado() === estado
+                  ? 'px-4 py-2 text-sm font-medium text-white border border-blue-600 ' + (estado === 'Activo' ? 'bg-green-600 border-green-600' : estado === 'Inactivo' ? 'bg-red-600 border-red-600' : 'bg-blue-600')
+                  : 'px-4 py-2 text-sm font-medium text-gray-700 bg-white border-t border-b border-r border-gray-300 hover:bg-gray-50'"
+                [class.rounded-r-lg]="estado === 'Cerrado'"
               >
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-              </select>
-              <span class="text-sm text-gray-700">por página</span>
-            </div>
-          </div>
-
-          <!-- Información de registros -->
-          <div class="text-sm text-gray-700">
-            Mostrando {{ registrosInfo().inicio }} - {{ registrosInfo().fin }} de {{ registrosInfo().total }} establecimientos
+                {{ estado }}
+              </button>
+            }
           </div>
         </div>
+
+        <!-- Selector de cantidad - Chips -->
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Por página</span>
+          <div class="inline-flex gap-2">
+            @for (cantidad of opcionesLimit; track cantidad) {
+              <button
+                type="button"
+                (click)="onLimitChange(cantidad)"
+                [class]="limit() === cantidad
+                  ? 'px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-full shadow-sm'
+                  : 'px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-full hover:bg-gray-200 transition'"
+              >
+                {{ cantidad }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Botón limpiar -->
+        @if (filtroEstado()) {
+          <button
+            (click)="limpiarFiltros()"
+            class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-500 hover:text-gray-700 transition"
+          >
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Limpiar
+          </button>
+        }
       </div>
-    }
+
+      <!-- Información de registros -->
+      @if (!loading() && total() > 0) {
+        <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+          <p class="text-sm text-gray-600">
+            Mostrando <span class="font-medium">{{ registrosInfo().inicio }}</span> - <span class="font-medium">{{ registrosInfo().fin }}</span> de <span class="font-medium">{{ registrosInfo().total }}</span> establecimientos
+          </p>
+          @if (filtroEstado()) {
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+              [class]="filtroEstado() === 'Activo' ? 'bg-green-100 text-green-800' : filtroEstado() === 'Inactivo' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'">
+              {{ filtroEstado() }}
+            </span>
+          }
+        </div>
+      }
+    </div>
 
     <!-- Loading State -->
     @if (loading()) {

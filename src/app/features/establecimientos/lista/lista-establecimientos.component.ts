@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -11,7 +12,7 @@ import * as XLSX from 'xlsx';
 @Component({
   selector: 'app-lista-establecimientos',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, RouterLink, NavbarComponent, FormsModule],
   templateUrl: './lista-establecimientos.component.html',
   styleUrl: './lista-establecimientos.component.css'
 })
@@ -25,9 +26,16 @@ export class ListaEstablecimientosComponent implements OnInit {
   loading = signal(true);
   error = signal('');
 
+  // Filtros
+  filtroEstado = signal<string>('Activo');
+
+  // Opciones de filtros
+  opcionesEstado = ['Activo', 'Inactivo', 'Suspendido', 'Cerrado'];
+  opcionesLimit = [15, 25, 50, 100];
+
   // Paginación
   currentPage = signal<number>(1);
-  limit = signal<number>(10);
+  limit = signal<number>(15);
   total = signal<number>(0);
 
   // Computed: Total de páginas
@@ -66,7 +74,16 @@ export class ListaEstablecimientosComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    this.establecimientoService.getEstablecimientos(this.currentPage(), this.limit()).subscribe({
+    const filtros: any = {
+      page: this.currentPage(),
+      limit: this.limit()
+    };
+
+    if (this.filtroEstado()) {
+      filtros.estado = this.filtroEstado();
+    }
+
+    this.establecimientoService.getEstablecimientos(filtros).subscribe({
       next: (response) => {
         this.establecimientos.set(response.data);
         this.total.set(response.total);
@@ -78,6 +95,25 @@ export class ListaEstablecimientosComponent implements OnInit {
         console.error('Error:', err);
       }
     });
+  }
+
+  // Métodos para filtros
+  onFiltroEstadoChange(estado: string): void {
+    this.filtroEstado.set(estado);
+    this.currentPage.set(1);
+    this.cargarEstablecimientos();
+  }
+
+  onLimitChange(newLimit: number): void {
+    this.limit.set(newLimit);
+    this.currentPage.set(1);
+    this.cargarEstablecimientos();
+  }
+
+  limpiarFiltros(): void {
+    this.filtroEstado.set('');
+    this.currentPage.set(1);
+    this.cargarEstablecimientos();
   }
 
   // Métodos de navegación de páginas
