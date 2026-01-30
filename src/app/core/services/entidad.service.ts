@@ -1,16 +1,31 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Entidad,
+  EntidadesPaginadas,
   CrearEntidadRequest,
   ActualizarEntidadRequest,
   EntidadRegional,
+  EntidadesRegionalesPaginadas,
   CrearEntidadRegionalRequest,
   ActualizarEntidadRegionalRequest
 } from '../models/entidad.model';
 import { Establecimiento } from '../models/establecimiento.model';
 import { environment } from '../../../environments/environment';
+
+export interface EntidadFiltros {
+  activa?: boolean;
+  tipo?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface EntidadRegionalFiltros {
+  activa?: boolean;
+  limit?: number;
+  offset?: number;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -23,17 +38,33 @@ export class EntidadService {
   // ============= ENTIDADES =============
 
   /**
-   * Obtener todas las entidades
+   * Obtener entidades con filtros opcionales (respuesta paginada)
+   * @param filtros Filtros opcionales: activa, tipo, limit, offset
    */
-  getEntidades(): Observable<Entidad[]> {
-    return this.http.get<Entidad[]>(this.apiUrl);
+  getEntidades(filtros?: EntidadFiltros): Observable<EntidadesPaginadas> {
+    let params = new HttpParams();
+    if (filtros) {
+      if (filtros.activa !== undefined) {
+        params = params.set('activa', filtros.activa.toString());
+      }
+      if (filtros.tipo) {
+        params = params.set('tipo', filtros.tipo);
+      }
+      if (filtros.limit !== undefined) {
+        params = params.set('limit', filtros.limit.toString());
+      }
+      if (filtros.offset !== undefined) {
+        params = params.set('offset', filtros.offset.toString());
+      }
+    }
+    return this.http.get<EntidadesPaginadas>(this.apiUrl, { params });
   }
 
   /**
-   * Obtener solo entidades activas
+   * Obtener solo entidades activas (atajo para getEntidades con activa=true)
    */
-  getEntidadesActivas(): Observable<Entidad[]> {
-    return this.http.get<Entidad[]>(`${this.apiUrl}/activas`);
+  getEntidadesActivas(): Observable<EntidadesPaginadas> {
+    return this.getEntidades({ activa: true });
   }
 
   /**
@@ -74,10 +105,23 @@ export class EntidadService {
   // ============= ENTIDADES REGIONALES =============
 
   /**
-   * Obtener todas las entidades regionales
+   * Obtener entidades regionales con filtros opcionales (respuesta paginada)
+   * @param filtros Filtros opcionales: activa, limit, offset
    */
-  getEntidadesRegionales(): Observable<EntidadRegional[]> {
-    return this.http.get<EntidadRegional[]>(this.apiUrlRegionales);
+  getEntidadesRegionales(filtros?: EntidadRegionalFiltros): Observable<EntidadesRegionalesPaginadas> {
+    let params = new HttpParams();
+    if (filtros) {
+      if (filtros.activa !== undefined) {
+        params = params.set('activa', filtros.activa.toString());
+      }
+      if (filtros.limit !== undefined) {
+        params = params.set('limit', filtros.limit.toString());
+      }
+      if (filtros.offset !== undefined) {
+        params = params.set('offset', filtros.offset.toString());
+      }
+    }
+    return this.http.get<EntidadesRegionalesPaginadas>(this.apiUrlRegionales, { params });
   }
 
   /**

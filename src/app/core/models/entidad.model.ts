@@ -43,6 +43,13 @@ export interface ActualizarEntidadRequest {
   activa: boolean;
 }
 
+export interface EntidadesPaginadas {
+  data: Entidad[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 // ============= ENTIDAD REGIONAL =============
 
 import { Region } from './region.model';
@@ -70,4 +77,11 @@ export interface ActualizarEntidadRegionalRequest {
   fecha_inicio: string;
   fecha_termino: string | null;
   activa: boolean;
+}
+
+export interface EntidadesRegionalesPaginadas {
+  data: EntidadRegional[];
+  total: number;
+  page: number;
+  limit: number;
 }

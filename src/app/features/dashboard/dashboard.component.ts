@@ -89,7 +89,7 @@ export class DashboardComponent implements OnInit {
     // Cargar entidades si tiene permisos (usar permisos en singular)
     if (this.authService.hasAnyPermission(['entidad:leer', 'entidad:gestionar'])) {
       this.entidadService.getEntidades().subscribe({
-        next: (entidades) => this.totalEntidades.set(entidades.length),
+        next: (response) => this.totalEntidades.set(response.total),
         error: () => this.totalEntidades.set(0)
       });
     }
@@ -97,7 +97,7 @@ export class DashboardComponent implements OnInit {
     // Cargar entidades_regionales si tiene permisos (usar permisos en singular)
     if (this.authService.hasAnyPermission(['entidad:leer', 'entidad:gestionar'])) {
       this.entidadService.getEntidadesRegionales().subscribe({
-        next: (entidades) => this.totalEntidadesRegionales.set(entidades.length),
+        next: (response) => this.totalEntidadesRegionales.set(response.total),
         error: () => this.totalEntidadesRegionales.set(0)
       });
     }

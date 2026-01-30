@@ -13,7 +13,7 @@
         </div>
         <div class="flex items-center space-x-3">
           <!-- Botón Exportar a Excel -->
-          @if (entidadesRegionalesOriginales().length > 0) {
+          @if (entidadesRegionales().length > 0) {
             <button
               (click)="exportarAExcel()"
               class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
@@ -40,101 +40,129 @@
       </div>
     </div>
 
-    <!-- Filtros -->
-    @if (!loading() && !error() && entidadesRegionalesOriginales().length > 0) {
-      <div class="mb-6 bg-white rounded-lg shadow p-4">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-sm font-medium text-gray-700">Filtros</h3>
-          @if (tieneFiltrosActivos) {
+    <!-- Filtros y controles -->
+    <div class="mb-6 bg-white rounded-lg shadow p-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Filtro Estado (Activa) -->
+        <div>
+          <label for="filtroActiva" class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+          <select
+            id="filtroActiva"
+            [ngModel]="filtroActiva() === null ? '' : filtroActiva()?.toString()"
+            (ngModelChange)="onFiltroActivaChange($event)"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="">Todos</option>
+            <option value="true">Activa</option>
+            <option value="false">Inactiva</option>
+          </select>
+        </div>
+
+        <!-- Filtro de texto local -->
+        <div>
+          <label for="filtroTexto" class="block text-sm font-medium text-gray-700 mb-1">Buscar en página</label>
+          <input
+            id="filtroTexto"
+            type="text"
+            [value]="filtroTexto()"
+            (input)="onFiltroTextoInput($event)"
+            placeholder="Entidad, región, RUT..."
+            class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+
+        <!-- Selector de límite -->
+        <div>
+          <label for="limit" class="block text-sm font-medium text-gray-700 mb-1">Mostrar</label>
+          <select
+            id="limit"
+            [value]="limit()"
+            (change)="changeLimit($event)"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="15">15 por página</option>
+            <option value="25">25 por página</option>
+            <option value="50">50 por página</option>
+            <option value="100">100 por página</option>
+          </select>
+        </div>
+
+        <!-- Botón limpiar filtros -->
+        <div class="flex items-end">
+          <button
+            (click)="limpiarFiltros()"
+            class="w-full px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Información de registros y filtros activos -->
+      @if (!loading()) {
+        <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+          <div class="text-sm text-gray-700">
+            Mostrando {{ entidadesRegionalesFiltradas().length }} entidad(es) regional(es) - Página {{ currentPage() }}
+            @if (filtroActiva() !== null) {
+              <span class="ml-2 px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+                {{ filtroActiva() ? 'Activas' : 'Inactivas' }}
+              </span>
+            }
+            @if (filtroTexto()) {
+              <span class="ml-2 px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">
+                Búsqueda: "{{ filtroTexto() }}"
+              </span>
+            }
+          </div>
+
+          <!-- Paginación simple -->
+          <div class="flex items-center space-x-2">
             <button
-              (click)="limpiarFiltros()"
-              class="text-sm text-blue-600 hover:text-blue-800 font-medium"
+              (click)="firstPage()"
+              [disabled]="currentPage() === 1"
+              [class.opacity-50]="currentPage() === 1"
+              [class.cursor-not-allowed]="currentPage() === 1"
+              class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
+              title="Primera página"
             >
-              Limpiar filtros
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+              </svg>
             </button>
-          }
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <!-- Filtro de texto en tabla -->
-          <div>
-            <label for="filtroTexto" class="block text-xs font-medium text-gray-600 mb-1">
-              Filtrar en tabla
-            </label>
-            <input
-              id="filtroTexto"
-              type="text"
-              [value]="filtroTexto()"
-              (input)="onFiltroTextoInput($event)"
-              placeholder="Buscar en resultados..."
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-
-          <!-- Filtro de Estado -->
-          <div>
-            <label for="filtroEstado" class="block text-xs font-medium text-gray-600 mb-1">
-              Estado
-            </label>
-            <select
-              id="filtroEstado"
-              [value]="filtroEstado()"
-              (change)="filtroEstado.set($any($event.target).value)"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+            <button
+              (click)="prevPage()"
+              [disabled]="currentPage() === 1"
+              [class.opacity-50]="currentPage() === 1"
+              [class.cursor-not-allowed]="currentPage() === 1"
+              class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
             >
-              <option value="todos">Todos</option>
-              <option value="activa">Activa</option>
-              <option value="inactiva">Inactiva</option>
-            </select>
-          </div>
-
-          <!-- Filtro de Región -->
-          <div>
-            <label for="filtroRegion" class="block text-xs font-medium text-gray-600 mb-1">
-              Región
-            </label>
-            <select
-              id="filtroRegion"
-              [value]="filtroRegion()"
-              (change)="filtroRegion.set($any($event.target).value)"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+              Anterior
+            </button>
+            <span class="px-3 py-1 text-sm font-medium">Página {{ currentPage() }}</span>
+            <button
+              (click)="nextPage()"
+              [disabled]="entidadesRegionales().length < limit()"
+              [class.opacity-50]="entidadesRegionales().length < limit()"
+              [class.cursor-not-allowed]="entidadesRegionales().length < limit()"
+              class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
             >
-              <option value="todos">Todas</option>
-              @for (region of regionesUnicas(); track region) {
-                <option [value]="region">{{ region }}</option>
-              }
-            </select>
-          </div>
-
-          <!-- Filtro de Tipo -->
-          <div>
-            <label for="filtroTipo" class="block text-xs font-medium text-gray-600 mb-1">
-              Tipo de Entidad
-            </label>
-            <select
-              id="filtroTipo"
-              [value]="filtroTipo()"
-              (change)="filtroTipo.set($any($event.target).value)"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
-            >
-              <option value="todos">Todos</option>
-              @for (tipo of tiposUnicos(); track tipo) {
-                <option [value]="tipo">{{ tipo }}</option>
-              }
-            </select>
+              Siguiente
+            </button>
           </div>
         </div>
+      }
+    </div>
 
-        <!-- Resultados contador -->
-        <div class="mt-3 text-sm text-gray-600">
-          Mostrando {{ entidadesRegionales().length }} de {{ entidadesRegionalesOriginales().length }} entidades regionales
-        </div>
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     }
 
-    <!-- Error Message -->
-    @if (error()) {
-      <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+    <!-- Error State -->
+    @if (error() && !loading()) {
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
         <div class="flex items-start">
           <svg class="h-5 w-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -146,54 +174,36 @@
       </div>
     }
 
-    <!-- Loading State -->
-    @if (loading()) {
-      <div class="flex justify-center items-center py-12">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    }
-
-    <!-- Empty States -->
+    <!-- Entidades Regionales List -->
     @if (!loading() && !error()) {
-      @if (entidadesRegionales().length === 0 && entidadesRegionalesOriginales().length === 0) {
-        <!-- No hay entidades regionales -->
-        <div class="bg-white rounded-lg shadow p-8 text-center">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          <h3 class="mt-2 text-sm font-medium text-gray-900">No hay entidades regionales</h3>
-          <p class="mt-1 text-sm text-gray-500">Comienza creando una nueva relación entidad-región.</p>
-          @if (puedeCrear()) {
+      @if (entidadesRegionalesFiltradas().length === 0) {
+        @if (entidadesRegionales().length === 0) {
+          <!-- No hay entidades regionales -->
+          <div class="bg-white rounded-lg shadow p-8 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No hay entidades regionales</h3>
+            <p class="mt-1 text-sm text-gray-500">No se encontraron entidades regionales con los filtros aplicados.</p>
             <div class="mt-6">
-              <a
-                routerLink="/entidades-regionales/crear"
-                class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              <button
+                (click)="limpiarFiltros()"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700"
               >
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                Nueva Relación
-              </a>
+                Limpiar filtros
+              </button>
             </div>
-          }
-        </div>
-      } @else if (entidadesRegionales().length === 0 && tieneFiltrosActivos) {
-        <!-- No hay resultados con filtros -->
-        <div class="bg-white rounded-lg shadow p-8 text-center">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
-          <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron entidades regionales</h3>
-          <p class="mt-1 text-sm text-gray-500">Intenta ajustar los filtros para ver más resultados.</p>
-          <div class="mt-6">
-            <button
-              (click)="limpiarFiltros()"
-              class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-            >
-              Limpiar filtros
-            </button>
           </div>
-        </div>
+        } @else {
+          <!-- Filtro local no encontró resultados -->
+          <div class="bg-white rounded-lg shadow p-8 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron resultados</h3>
+            <p class="mt-1 text-sm text-gray-500">La búsqueda "{{ filtroTexto() }}" no coincide con ninguna entidad regional en esta página.</p>
+          </div>
+        }
       } @else {
         <!-- Table -->
         <div class="bg-white shadow-md rounded-lg overflow-hidden">
@@ -292,7 +302,7 @@
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-200">
-                @for (er of entidadesRegionales(); track er.id) {
+                @for (er of entidadesRegionalesFiltradas(); track er.id) {
                   <tr class="hover:bg-gray-50 transition duration-150">
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-sm font-medium text-gray-900">{{ er.entidad.nombre }}</div>
@@ -358,6 +368,50 @@
                 }
               </tbody>
             </table>
+          </div>
+
+          <!-- Paginación inferior -->
+          <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-700">
+                Página {{ currentPage() }}
+              </div>
+              <div class="flex items-center space-x-2">
+                <button
+                  (click)="firstPage()"
+                  [disabled]="currentPage() === 1"
+                  [class.opacity-50]="currentPage() === 1"
+                  [class.cursor-not-allowed]="currentPage() === 1"
+                  class="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
+                  title="Primera página"
+                >
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <button
+                  (click)="prevPage()"
+                  [disabled]="currentPage() === 1"
+                  [class.opacity-50]="currentPage() === 1"
+                  [class.cursor-not-allowed]="currentPage() === 1"
+                  class="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
+                >
+                  Anterior
+                </button>
+                <span class="px-4 py-2 text-sm font-medium bg-blue-50 border border-blue-200 rounded-md">
+                  {{ currentPage() }}
+                </span>
+                <button
+                  (click)="nextPage()"
+                  [disabled]="entidadesRegionales().length < limit()"
+                  [class.opacity-50]="entidadesRegionales().length < limit()"
+                  [class.cursor-not-allowed]="entidadesRegionales().length < limit()"
+                  class="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
+                >
+                  Siguiente
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       }

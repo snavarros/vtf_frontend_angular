@@ -77,7 +77,7 @@ export class EditarContratoComponent implements OnInit {
 
     // Cargar entidades regionales
     this.entidadService.getEntidadesRegionales().subscribe({
-      next: (data) => this.entidadesRegionales.set(data),
+      next: (response) => this.entidadesRegionales.set(response.data),
       error: (err) => console.error('Error al cargar entidades regionales:', err)
     });
 

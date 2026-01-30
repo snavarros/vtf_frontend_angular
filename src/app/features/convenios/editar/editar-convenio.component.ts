@@ -83,9 +83,9 @@ export class EditarConvenioComponent implements OnInit {
 
   private cargarDatos(): void {
     // Cargar entidades regionales
-    this.entidadService.getEntidadesRegionales().subscribe({
-      next: (data) => {
-        this.entidadesRegionalesCompletas = data.filter(er => er.activa);
+    this.entidadService.getEntidadesRegionales({ activa: true }).subscribe({
+      next: (response) => {
+        this.entidadesRegionalesCompletas = response.data;
       },
       error: (err) => console.error('Error al cargar entidades regionales:', err)
     });

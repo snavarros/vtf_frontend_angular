@@ -160,8 +160,8 @@ export class CrearContratoComponent implements OnInit {
     }
 
     this.entidadService.getEntidadesRegionales().subscribe({
-      next: (data: EntidadRegional[]) => {
-        const filtrados = data.filter(ent =>
+      next: (response) => {
+        const filtrados = response.data.filter(ent =>
           ent.entidad.rut.toLowerCase().includes(termino.toLowerCase()) ||
           ent.entidad.nombre.toLowerCase().includes(termino.toLowerCase()) ||
           ent.region.nombre.toLowerCase().includes(termino.toLowerCase())
