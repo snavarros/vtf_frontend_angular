@@ -193,7 +193,7 @@ export class EditarFuncionarioComponent implements OnInit {
                   comuna_id: Number(funcionario.comuna.id),
                   fecha_nacimiento: funcionario.fecha_nacimiento,
                   sexo: funcionario.sexo,
-                  nacionalidad: funcionario.nacionalidad,
+                  nacionalidad: funcionario.nacionalidad?.[0] || '',
                   etnia: funcionario.etnia,
                   estado_civil: funcionario.estado_civil
                 }, { emitEvent: false }); // Esto evita que columna sea sobreescribida
@@ -235,7 +235,7 @@ export class EditarFuncionarioComponent implements OnInit {
       comuna_id: Number(formValue.comuna_id),
       fecha_nacimiento: formValue.fecha_nacimiento,
       sexo: formValue.sexo,
-      nacionalidad: formValue.nacionalidad,
+      nacionalidad: formValue.nacionalidad ? [formValue.nacionalidad] : [],
       etnia: formValue.etnia || null,
       estado_civil: formValue.estado_civil
     };

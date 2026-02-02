@@ -7,6 +7,7 @@ import { FuncionarioService } from '../../../core/services/funcionario.service';
 import { EstablecimientoService } from '../../../core/services/establecimiento.service';
 import { EntidadService } from '../../../core/services/entidad.service';
 import { NavbarComponent } from '../../../core/components/navbar/navbar.component';
+import { RutFormatDirective } from '../../../core/directives/rut-format.directive';
 import { Funcionario } from '../../../core/models/funcionario.model';
 import { Establecimiento } from '../../../core/models/establecimiento.model';
 import { EntidadRegional } from '../../../core/models/entidad.model';
@@ -16,7 +17,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 @Component({
   selector: 'app-crear-contrato',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, NavbarComponent, RutFormatDirective],
   templateUrl: './crear-contrato.component.html'
 })
 export class CrearContratoComponent implements OnInit {
@@ -30,6 +31,10 @@ export class CrearContratoComponent implements OnInit {
   formulario!: FormGroup;
   loading = signal(false);
   error = signal('');
+
+  // Datos completos (para filtrado local)
+  private establecimientosCompletos: Establecimiento[] = [];
+  private entidadesRegionalesCompletas: EntidadRegional[] = [];
 
   // Autocomplete data
   funcionariosFiltrados = signal<Funcionario[]>([]);
@@ -46,10 +51,32 @@ export class CrearContratoComponent implements OnInit {
   mostrarAutocompleteEstablecimiento = signal(false);
   mostrarAutocompleteEntidad = signal(false);
 
+  // Estado de búsqueda de funcionario
+  buscandoFuncionario = signal(false);
+  funcionarioNoEncontrado = signal(false);
+  rutBuscado = signal('');
+
   tiposContrato: TipoContrato[] = ['Indefinido', 'Plazo Fijo', 'Honorarios', 'Reemplazo'];
 
   ngOnInit(): void {
     this.inicializarFormulario();
+    this.cargarDatos();
+  }
+
+  private cargarDatos(): void {
+    this.establecimientoService.getEstablecimientos().subscribe({
+      next: (response) => {
+        this.establecimientosCompletos = response.data;
+      },
+      error: (err) => console.error('Error al cargar establecimientos:', err)
+    });
+
+    this.entidadService.getEntidadesRegionales({ activa: true }).subscribe({
+      next: (response) => {
+        this.entidadesRegionalesCompletas = response.data;
+      },
+      error: (err) => console.error('Error al cargar entidades regionales:', err)
+    });
   }
 
   private inicializarFormulario(): void {
@@ -90,26 +117,47 @@ export class CrearContratoComponent implements OnInit {
     ).subscribe(valor => this.buscarEntidadesRegionales(valor));
   }
 
-  // Búsqueda de Funcionarios
+  // Búsqueda de Funcionario por RUT
   buscarFuncionarios(termino: string): void {
-    if (!termino || termino.trim().length < 2) {
+    // El RUT debe enviarse con formato (puntos y guión) como está guardado en BD
+    const rutLimpio = termino.replace(/[.-]/g, '');
+
+    if (!rutLimpio || rutLimpio.length < 8) {
       this.funcionariosFiltrados.set([]);
       this.mostrarAutocompleteFuncionario.set(false);
+      this.funcionarioNoEncontrado.set(false);
+      this.rutBuscado.set('');
       return;
     }
 
-    this.funcionarioService.getFuncionarios().subscribe({
-      next: (data: Funcionario[]) => {
-        const filtrados = data.filter(func =>
-          func.rut.toLowerCase().includes(termino.toLowerCase()) ||
-          func.nombre.toLowerCase().includes(termino.toLowerCase()) ||
-          func.primer_apellido.toLowerCase().includes(termino.toLowerCase())
-        ).slice(0, 15);
-        this.funcionariosFiltrados.set(filtrados);
-        this.mostrarAutocompleteFuncionario.set(filtrados.length > 0);
+    this.buscandoFuncionario.set(true);
+    this.funcionarioNoEncontrado.set(false);
+    this.rutBuscado.set(termino);
+
+    // Enviar el RUT con formato (como viene del input con rutFormat directive)
+    this.funcionarioService.buscarPorRut(termino).subscribe({
+      next: (funcionario: Funcionario) => {
+        // El endpoint devuelve un solo funcionario
+        this.funcionariosFiltrados.set([funcionario]);
+        this.mostrarAutocompleteFuncionario.set(true);
+        this.funcionarioNoEncontrado.set(false);
+        this.buscandoFuncionario.set(false);
       },
-      error: (err: any) => console.error('Error al buscar funcionarios:', err)
+      error: (err: any) => {
+        console.error('Error al buscar funcionario:', err);
+        this.funcionariosFiltrados.set([]);
+        this.mostrarAutocompleteFuncionario.set(false);
+        // Si es error 404, el funcionario no existe
+        this.funcionarioNoEncontrado.set(true);
+        this.buscandoFuncionario.set(false);
+      }
     });
+  }
+
+  // Navegar a crear funcionario con el RUT pre-llenado
+  crearNuevoFuncionario(): void {
+    const rut = this.rutBuscado();
+    this.router.navigate(['/funcionarios/crear'], { queryParams: { rut } });
   }
 
   seleccionarFuncionario(funcionario: Funcionario): void {
@@ -121,7 +169,7 @@ export class CrearContratoComponent implements OnInit {
     this.mostrarAutocompleteFuncionario.set(false);
   }
 
-  // Búsqueda de Establecimientos
+  // Búsqueda de Establecimientos (filtrado local)
   buscarEstablecimientos(termino: string): void {
     if (!termino || termino.trim().length < 2) {
       this.establecimientosFiltrados.set([]);
@@ -129,17 +177,13 @@ export class CrearContratoComponent implements OnInit {
       return;
     }
 
-    this.establecimientoService.getEstablecimientos().subscribe({
-      next: (response) => {
-        const filtrados = response.data.filter(est =>
-          est.codigo.toLowerCase().includes(termino.toLowerCase()) ||
-          est.nombre.toLowerCase().includes(termino.toLowerCase())
-        ).slice(0, 15);
-        this.establecimientosFiltrados.set(filtrados);
-        this.mostrarAutocompleteEstablecimiento.set(filtrados.length > 0);
-      },
-      error: (err: any) => console.error('Error al buscar establecimientos:', err)
-    });
+    const filtrados = this.establecimientosCompletos.filter(est =>
+      est.codigo.toLowerCase().includes(termino.toLowerCase()) ||
+      est.nombre.toLowerCase().includes(termino.toLowerCase())
+    ).slice(0, 15);
+
+    this.establecimientosFiltrados.set(filtrados);
+    this.mostrarAutocompleteEstablecimiento.set(filtrados.length > 0);
   }
 
   seleccionarEstablecimiento(establecimiento: Establecimiento): void {
@@ -151,7 +195,16 @@ export class CrearContratoComponent implements OnInit {
     this.mostrarAutocompleteEstablecimiento.set(false);
   }
 
-  // Búsqueda de Entidades Regionales
+  limpiarEstablecimiento(): void {
+    this.establecimientoSeleccionado.set(null);
+    this.formulario.patchValue({
+      establecimiento_codigo: '',
+      establecimiento_busqueda: ''
+    });
+    this.establecimientosFiltrados.set([]);
+  }
+
+  // Búsqueda de Entidades Regionales (filtrado local)
   buscarEntidadesRegionales(termino: string): void {
     if (!termino || termino.trim().length < 2) {
       this.entidadesRegionalesFiltradas.set([]);
@@ -159,18 +212,14 @@ export class CrearContratoComponent implements OnInit {
       return;
     }
 
-    this.entidadService.getEntidadesRegionales().subscribe({
-      next: (response) => {
-        const filtrados = response.data.filter(ent =>
-          ent.entidad.rut.toLowerCase().includes(termino.toLowerCase()) ||
-          ent.entidad.nombre.toLowerCase().includes(termino.toLowerCase()) ||
-          ent.region.nombre.toLowerCase().includes(termino.toLowerCase())
-        ).slice(0, 15);
-        this.entidadesRegionalesFiltradas.set(filtrados);
-        this.mostrarAutocompleteEntidad.set(filtrados.length > 0);
-      },
-      error: (err: any) => console.error('Error al buscar entidades regionales:', err)
-    });
+    const filtrados = this.entidadesRegionalesCompletas.filter(ent =>
+      ent.entidad.rut.toLowerCase().includes(termino.toLowerCase()) ||
+      ent.entidad.nombre.toLowerCase().includes(termino.toLowerCase()) ||
+      ent.region.nombre.toLowerCase().includes(termino.toLowerCase())
+    ).slice(0, 15);
+
+    this.entidadesRegionalesFiltradas.set(filtrados);
+    this.mostrarAutocompleteEntidad.set(filtrados.length > 0);
   }
 
   seleccionarEntidadRegional(entidad: EntidadRegional): void {
@@ -180,6 +229,15 @@ export class CrearContratoComponent implements OnInit {
       entidad_regional_busqueda: `${entidad.entidad.rut} - ${entidad.entidad.nombre} - ${entidad.region.nombre}`
     });
     this.mostrarAutocompleteEntidad.set(false);
+  }
+
+  limpiarEntidadRegional(): void {
+    this.entidadRegionalSeleccionada.set(null);
+    this.formulario.patchValue({
+      entidad_regional_id: '',
+      entidad_regional_busqueda: ''
+    });
+    this.entidadesRegionalesFiltradas.set([]);
   }
 
   onSubmit(): void {

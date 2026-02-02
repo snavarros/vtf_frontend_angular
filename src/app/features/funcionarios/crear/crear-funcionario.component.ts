@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FuncionarioService } from '../../../core/services/funcionario.service';
 import { RegionService } from '../../../core/services/region.service';
@@ -21,6 +21,7 @@ import { CustomValidators } from '../../../core/validators/custom-validators';
 export class CrearFuncionarioComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly funcionarioService = inject(FuncionarioService);
   private readonly regionService = inject(RegionService);
   private readonly provinciaService = inject(ProvinciaService);
@@ -37,7 +38,14 @@ export class CrearFuncionarioComponent implements OnInit {
   ngOnInit(): void {
     this.inicializarFormulario();
     this.cargarDatos();
+    this.cargarRutDesdeUrl();
+  }
 
+  private cargarRutDesdeUrl(): void {
+    const rut = this.route.snapshot.queryParamMap.get('rut');
+    if (rut) {
+      this.formulario.patchValue({ rut });
+    }
   }
 
   private inicializarFormulario(): void {
@@ -175,7 +183,7 @@ export class CrearFuncionarioComponent implements OnInit {
       comuna_id: Number(formValue.comuna_id),
       fecha_nacimiento: formValue.fecha_nacimiento || null,
       sexo: formValue.sexo,
-      nacionalidad: formValue.nacionalidad || null,
+      nacionalidad: formValue.nacionalidad ? [formValue.nacionalidad] : [],
       etnia: formValue.etnia || null,
       estado_civil: formValue.estado_civil || null
     };

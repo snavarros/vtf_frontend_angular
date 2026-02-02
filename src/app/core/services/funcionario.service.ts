@@ -48,10 +48,10 @@ export class FuncionarioService {
   }
 
   /**
-   * Buscar funcionarios por término de búsqueda
+   * Buscar funcionario por RUT
    */
-  buscarFuncionarios(termino: string): Observable<Funcionario[]> {
-    return this.http.get<Funcionario[]>(`${this.apiUrl}/buscar?q=${encodeURIComponent(termino)}`);
+  buscarPorRut(rut: string): Observable<Funcionario> {
+    return this.http.get<Funcionario>(`${this.apiUrl}/rut/${encodeURIComponent(rut)}`);
   }
 
 }

@@ -14,7 +14,7 @@ export interface Funcionario {
   comuna: Comuna;
   fecha_nacimiento: string | null;
   sexo: string;
-  nacionalidad: string | null;
+  nacionalidad: string[];
   etnia: string | null;
   estado_civil: string | null;
 }
@@ -31,7 +31,7 @@ export interface CrearFuncionarioRequest {
   comuna_id: number;
   fecha_nacimiento: string | null; // "YYYY-MM-DD"
   sexo: string;
-  nacionalidad: string | null;
+  nacionalidad: string[];
   etnia: string | null;
   estado_civil: string | null;
 }
@@ -48,7 +48,7 @@ export interface ActualizarFuncionarioRequest {
   comuna_id: number;
   fecha_nacimiento: string | null; // "YYYY-MM-DD"
   sexo: string;
-  nacionalidad: string | null;
+  nacionalidad: string[];
   etnia: string | null;
   estado_civil: string | null;
 }
